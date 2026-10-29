@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
-import type { OutgoingHistoryMessage, OutgoingMessage, SecurityIntervention } from '$lib/api';
+import type { HistoryFrame, MessageFrame, SecurityFrame, SecurityIntervention } from '$lib/api';
 import SecurityInterventionModal from '$lib/components/interview/SecurityInterventionModal.svelte';
 import TimedMessageModal from '$lib/components/interview/TimedMessageModal.svelte';
 import WaitingNotice from '$lib/components/interview/WaitingNotice.svelte';
@@ -16,15 +16,8 @@ const TEXT = 'Our automated safety system has triggered an intervention.';
 function intervention(
 	respondent_override: boolean,
 	action: SecurityIntervention['action'] = 'skip_probes'
-): OutgoingMessage {
-	return {
-		type: 'message',
-		content: TEXT,
-		role: 'assistant',
-		message_id: 3,
-		can_answer: false,
-		security_intervention: { action, respondent_override }
-	};
+): SecurityFrame {
+	return { type: 'security', content: TEXT, message_id: 3, action, respondent_override };
 }
 
 /** A client on an open socket, recording what it sends. */
@@ -57,7 +50,7 @@ describe('ChatClient security interventions', () => {
 
 		chat.respondToIntervention('override');
 
-		expect(sent()).toEqual([{ type: 'message', content: 'override' }]);
+		expect(sent()).toEqual([{ type: 'security_override', answer: 'override' }]);
 		expect(chat.securityIntervention).toBeNull();
 		expect(chat.messages).toEqual([{ type: 'system', text: TEXT }]);
 		// The server speaks next, whichever way it was answered.
@@ -80,7 +73,7 @@ describe('ChatClient security interventions', () => {
 
 	test('a replayed intervention is a note, not a modal', async () => {
 		const { chat } = connectedClient();
-		const replayed: OutgoingHistoryMessage = {
+		const replayed: HistoryFrame = {
 			type: 'history',
 			content: TEXT,
 			role: 'assistant',
@@ -92,6 +85,41 @@ describe('ChatClient security interventions', () => {
 
 		expect(chat.securityIntervention).toBeNull();
 		expect(chat.messages).toEqual([{ type: 'system', text: TEXT }]);
+	});
+});
+
+describe('ChatClient frames', () => {
+	test('answers, skips and recordings go out as their own frames', () => {
+		const { chat, sent } = connectedClient();
+
+		chat.sendMessage('Fine');
+		chat.sendMessage('Spoken', 'a.webm');
+		chat.sendSkip();
+		chat.sendSurveyResponse('Yes', 4);
+
+		expect(sent()).toEqual([
+			{ type: 'answer', content: 'Fine' },
+			{ type: 'answer', content: 'Spoken', audio_filename: 'a.webm' },
+			{ type: 'skip' },
+			{ type: 'answer', content: 'Yes' }
+		]);
+	});
+
+	test('progress is its own frame', async () => {
+		const { chat } = connectedClient();
+
+		await chat.processSingleMessage({ type: 'progress', progress: 40 });
+
+		expect(chat.progress).toBe(40);
+	});
+
+	test('an error ends the session', async () => {
+		const { chat } = connectedClient();
+
+		await chat.processSingleMessage({ type: 'error' });
+
+		expect(chat.isReconnecting).toBe(false);
+		expect(chat.serviceUnavailable).toBe(true);
 	});
 });
 
@@ -135,7 +163,6 @@ describe('ChatClient opening message', () => {
 		await chat.processSingleMessage({
 			type: 'message',
 			content: 'Anything to add?',
-			role: 'assistant',
 			message_id: 1,
 			can_answer: true
 		});
@@ -150,7 +177,6 @@ describe('ChatClient opening message', () => {
 		await chat.processSingleMessage({
 			type: 'message',
 			content: 'Welcome!',
-			role: 'assistant',
 			message_id: 1,
 			can_answer: false
 		});
@@ -165,7 +191,6 @@ describe('ChatClient waiting on the model', () => {
 		({
 			type: 'message',
 			content,
-			role: 'assistant',
 			message_id: 2,
 			can_answer: true
 		}) as const;
@@ -218,7 +243,7 @@ describe('ChatClient waiting on the model', () => {
 		const { chat } = connectedClient();
 		await chat.processSingleMessage({ type: 'waiting', reason: 'starting', retry_after: 30 });
 
-		await chat.processSingleMessage({ type: 'data', error: 'InferenceError' });
+		await chat.processSingleMessage({ type: 'error' });
 
 		expect(chat.serviceUnavailable).toBe(true);
 		expect(chat.waitingNotice).toBeNull();
@@ -239,7 +264,7 @@ describe('WaitingNotice', () => {
 });
 
 describe('ChatClient replayed surveys', () => {
-	const grid: NonNullable<OutgoingHistoryMessage['survey_item']> = {
+	const grid: NonNullable<HistoryFrame['survey_item']> = {
 		type: 'likert_grid',
 		options: ['Bad', 'Good'],
 		rows: [{ id: '00000000-0000-0000-0000-000000000001', text: 'Food' }]
@@ -250,8 +275,8 @@ describe('ChatClient replayed surveys', () => {
 		role: 'assistant' | 'user',
 		content: string,
 		message_id: number,
-		survey_item?: OutgoingHistoryMessage['survey_item']
-	): OutgoingHistoryMessage {
+		survey_item?: HistoryFrame['survey_item']
+	): HistoryFrame {
 		return { type: 'history', role, content, message_id, survey_item };
 	}
 
@@ -292,11 +317,10 @@ describe('ChatClient replayed surveys', () => {
 });
 
 describe('ChatClient timed messages', () => {
-	function timed(as_modal: boolean): OutgoingMessage {
+	function timed(as_modal: boolean): MessageFrame {
 		return {
 			type: 'message',
 			content: 'Halfway there',
-			role: 'assistant',
 			message_id: 4,
 			can_answer: false,
 			as_modal
@@ -329,6 +353,24 @@ describe('ChatClient timed messages', () => {
 		expect(chat.timedNotices).toEqual([]);
 		expect(chat.messages.map((m) => m.text)).toEqual(['Halfway there']);
 	});
+
+	test('what it goes out with waits until it could be read', async () => {
+		vi.useFakeTimers();
+		try {
+			const { chat } = connectedClient();
+
+			// Sent together: the server stores both or neither.
+			chat.queueMessage({ ...timed(false), timed: true });
+			chat.queueMessage({ type: 'message', content: 'Next?', message_id: 5 });
+			await vi.advanceTimersByTimeAsync(0);
+			expect(chat.messages.map((m) => m.text)).toEqual(['Halfway there']);
+
+			await vi.advanceTimersByTimeAsync(2500);
+			expect(chat.messages.map((m) => m.text)).toEqual(['Halfway there', 'Next?']);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });
 
 describe('TimedMessageModal', () => {
@@ -357,17 +399,15 @@ class FakeSocket {
 
 describe('ChatClient reconnecting', () => {
 	// What the server resends on a reconnect while it waits on the respondent.
-	const question: OutgoingMessage = {
+	const question: MessageFrame = {
 		type: 'message',
 		content: 'Why?',
-		role: 'assistant',
 		message_id: 2,
 		can_answer: true
 	};
-	const survey: OutgoingMessage = {
+	const survey: MessageFrame = {
 		type: 'message',
 		content: 'Rate:',
-		role: 'assistant',
 		message_id: 4,
 		can_answer: true,
 		survey_item: { type: 'radio', options: ['Bad', 'Good'] }

@@ -7686,7 +7686,7 @@ export type ChatMessage = {
 /**
  * CustomToken
  */
-export type CustomToken = '<|endofprobe|>' | '<|endofsection|>' | '<|endofinterview|>' | '<|skipquestion|>' | '<|skipsection|>' | '<|noanswer|>' | '<|restartinterview|>';
+export type CustomToken = '<|endofprobe|>' | '<|endofsection|>' | '<|endofinterview|>' | '<|skipquestion|>' | '<|skipsection|>';
 
 /**
  * InterviewRole
@@ -7710,41 +7710,112 @@ export type InterviewToken = {
 };
 
 /**
- * OutgoingData
+ * AnswerFrame
+ *
+ * The respondent's answer to the question waiting: typed, transcribed
+ * from a recording, or a survey item's value.
  */
-export type OutgoingData = {
+export type AnswerFrame = {
     /**
      * Type
      */
-    type?: 'data';
-    /**
-     * Content
-     */
-    content?: string | null;
-    /**
-     * Progress
-     */
-    progress?: number | null;
-    /**
-     * Error
-     */
-    error?: 'InstanceInitializing' | 'InferenceError' | null;
-};
-
-/**
- * OutgoingHistoryMessage
- */
-export type OutgoingHistoryMessage = {
+    type: 'answer';
     /**
      * Content
      */
     content: string;
-    role: MessageRole;
+    /**
+     * Audio Filename
+     */
+    audio_filename?: string | null;
+};
+
+/**
+ * SecurityOverrideFrame
+ *
+ * The respondent's answer to a security intervention that waits for one.
+ */
+export type SecurityOverrideFrame = {
+    /**
+     * Type
+     */
+    type: 'security_override';
+    answer: SecurityOverride;
+};
+
+/**
+ * SkipFrame
+ *
+ * The respondent skips the question waiting.
+ */
+export type SkipFrame = {
+    /**
+     * Type
+     */
+    type: 'skip';
+};
+
+/**
+ * ClientFrame
+ */
+export type ClientFrame = ({
+    type: 'answer';
+} & AnswerFrame) | ({
+    type: 'skip';
+} & SkipFrame) | ({
+    type: 'security_override';
+} & SecurityOverrideFrame);
+
+/**
+ * ControlFrame
+ *
+ * The session is over: the interview `end`ed, or the client must
+ * `restart` with a new one -- this one is gone or was never there.
+ */
+export type ControlFrame = {
+    /**
+     * Type
+     */
+    type: 'control';
+    /**
+     * Action
+     */
+    action: 'end' | 'restart';
+};
+
+/**
+ * ErrorFrame
+ *
+ * The interview cannot continue: trying again would fail the same way,
+ * or waiting for its model has gone on too long. The cause stays in the
+ * backend's log.
+ */
+export type ErrorFrame = {
+    /**
+     * Type
+     */
+    type: 'error';
+};
+
+/**
+ * HistoryFrame
+ *
+ * A message from an earlier session, replayed on reconnect.
+ */
+export type HistoryFrame = {
+    /**
+     * Type
+     */
+    type: 'history';
     /**
      * Message Id
      */
     message_id: number;
-    feedback?: Feedback | null;
+    role: MessageRole;
+    /**
+     * Content
+     */
+    content: string;
     /**
      * Image
      */
@@ -7775,27 +7846,28 @@ export type OutgoingHistoryMessage = {
     } & DatetimeItem) | ({
         type: 'time';
     } & TimeItem) | null;
+    feedback?: Feedback | null;
     security_intervention?: SecurityIntervention | null;
-    /**
-     * Type
-     */
-    type?: 'history';
 };
 
 /**
- * OutgoingMessage
+ * MessageFrame
+ *
+ * A message from the interviewer, shown as it arrives.
  */
-export type OutgoingMessage = {
+export type MessageFrame = {
     /**
-     * Content
+     * Type
      */
-    content: string;
-    role: MessageRole;
+    type: 'message';
     /**
      * Message Id
      */
     message_id: number;
-    feedback?: Feedback | null;
+    /**
+     * Content
+     */
+    content: string;
     /**
      * Image
      */
@@ -7826,11 +7898,7 @@ export type OutgoingMessage = {
     } & DatetimeItem) | ({
         type: 'time';
     } & TimeItem) | null;
-    security_intervention?: SecurityIntervention | null;
-    /**
-     * Type
-     */
-    type?: 'message';
+    feedback?: Feedback | null;
     /**
      * Can Answer
      */
@@ -7844,10 +7912,6 @@ export type OutgoingMessage = {
      */
     user_image?: boolean;
     /**
-     * Progress
-     */
-    progress?: number | null;
-    /**
      * Is Probe
      */
     is_probe?: boolean;
@@ -7856,31 +7920,126 @@ export type OutgoingMessage = {
      */
     question_id?: string | null;
     /**
+     * Timed
+     */
+    timed?: boolean;
+    /**
      * As Modal
      */
     as_modal?: boolean;
 };
 
 /**
- * ReceivedData
+ * ProgressFrame
  */
-export type ReceivedData = {
+export type ProgressFrame = {
     /**
      * Type
      */
-    type: 'message' | 'image' | 'audio';
-    message_type?: MessageType | null;
+    type: 'progress';
+    /**
+     * Progress
+     */
+    progress: number;
+};
+
+/**
+ * RedirectFrame
+ *
+ * After the end of a distributed interview whose project redirects that
+ * ending: the client leaves for `url` once `delay_seconds` have passed.
+ */
+export type RedirectFrame = {
+    /**
+     * Type
+     */
+    type: 'redirect';
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Delay Seconds
+     */
+    delay_seconds: number;
+};
+
+/**
+ * SecurityFrame
+ *
+ * A security intervention, shown in a modal rather than in the chat.
+ *
+ * With `respondent_override` the interview waits for a
+ * `SecurityOverrideFrame`; without it, it goes on by itself.
+ */
+export type SecurityFrame = {
+    /**
+     * Type
+     */
+    type: 'security';
+    /**
+     * Message Id
+     */
+    message_id: number;
     /**
      * Content
      */
     content: string;
+    action: SecurityAction;
     /**
-     * Filename
-     *
-     * filename for media asset
+     * Respondent Override
      */
-    filename?: string | null;
+    respondent_override: boolean;
 };
+
+/**
+ * WaitingFrame
+ *
+ * The interview's model cannot answer yet -- an instance starting
+ * (`starting`), or a provider turning requests away for now (`busy`) --
+ * sent the moment the backend hears of it.
+ *
+ * The backend runs the turn again after `retry_after` seconds on the same
+ * socket, and sends another should it have to wait again; the client keeps
+ * the socket, says why the reply is late, and takes the notice down when
+ * the next message arrives. When waiting will not help, or has gone on too
+ * long, an `ErrorFrame` follows instead.
+ */
+export type WaitingFrame = {
+    /**
+     * Type
+     */
+    type: 'waiting';
+    /**
+     * Reason
+     */
+    reason: 'starting' | 'busy';
+    /**
+     * Retry After
+     */
+    retry_after: number;
+};
+
+/**
+ * ServerFrame
+ */
+export type ServerFrame = ({
+    type: 'message';
+} & MessageFrame) | ({
+    type: 'history';
+} & HistoryFrame) | ({
+    type: 'progress';
+} & ProgressFrame) | ({
+    type: 'security';
+} & SecurityFrame) | ({
+    type: 'control';
+} & ControlFrame) | ({
+    type: 'waiting';
+} & WaitingFrame) | ({
+    type: 'redirect';
+} & RedirectFrame) | ({
+    type: 'error';
+} & ErrorFrame);
 
 /**
  * TemplatePlaceholder

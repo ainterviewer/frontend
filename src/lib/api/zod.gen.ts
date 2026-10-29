@@ -4290,9 +4290,7 @@ export const zCustomToken = z.enum([
     '<|endofsection|>',
     '<|endofinterview|>',
     '<|skipquestion|>',
-    '<|skipsection|>',
-    '<|noanswer|>',
-    '<|restartinterview|>'
+    '<|skipsection|>'
 ]);
 
 /**
@@ -4311,23 +4309,77 @@ export const zInterviewToken = z.object({
 });
 
 /**
- * OutgoingData
+ * AnswerFrame
+ *
+ * The respondent's answer to the question waiting: typed, transcribed
+ * from a recording, or a survey item's value.
  */
-export const zOutgoingData = z.object({
-    type: z.literal('data').optional().default('data'),
-    content: z.string().nullish().default(null),
-    progress: z.number().gte(0).lte(100).nullish().default(null),
-    error: z.enum(['InstanceInitializing', 'InferenceError']).nullish().default(null)
+export const zAnswerFrame = z.object({
+    type: z.literal('answer').default('answer'),
+    content: z.string(),
+    audio_filename: z.string().nullish().default(null)
 });
 
 /**
- * OutgoingHistoryMessage
+ * SecurityOverrideFrame
+ *
+ * The respondent's answer to a security intervention that waits for one.
  */
-export const zOutgoingHistoryMessage = z.object({
-    content: z.string(),
-    role: zMessageRole,
+export const zSecurityOverrideFrame = z.object({
+    type: z.literal('security_override').default('security_override'),
+    answer: zSecurityOverride
+});
+
+/**
+ * SkipFrame
+ *
+ * The respondent skips the question waiting.
+ */
+export const zSkipFrame = z.object({
+    type: z.literal('skip').default('skip')
+});
+
+/**
+ * ClientFrame
+ */
+export const zClientFrame = z.discriminatedUnion('type', [
+    zAnswerFrame,
+    zSkipFrame,
+    zSecurityOverrideFrame
+]);
+
+/**
+ * ControlFrame
+ *
+ * The session is over: the interview `end`ed, or the client must
+ * `restart` with a new one -- this one is gone or was never there.
+ */
+export const zControlFrame = z.object({
+    type: z.literal('control').default('control'),
+    action: z.enum(['end', 'restart'])
+});
+
+/**
+ * ErrorFrame
+ *
+ * The interview cannot continue: trying again would fail the same way,
+ * or waiting for its model has gone on too long. The cause stays in the
+ * backend's log.
+ */
+export const zErrorFrame = z.object({
+    type: z.literal('error').default('error')
+});
+
+/**
+ * HistoryFrame
+ *
+ * A message from an earlier session, replayed on reconnect.
+ */
+export const zHistoryFrame = z.object({
+    type: z.literal('history').default('history'),
     message_id: z.int(),
-    feedback: zFeedback.nullish().default(null),
+    role: zMessageRole,
+    content: z.string(),
     image: z.union([
         zImage,
         z.array(zImage)
@@ -4345,18 +4397,19 @@ export const zOutgoingHistoryMessage = z.object({
         zDatetimeItem,
         zTimeItem
     ]).nullish().default(null),
-    security_intervention: zSecurityIntervention.nullish().default(null),
-    type: z.literal('history').optional().default('history')
+    feedback: zFeedback.nullish().default(null),
+    security_intervention: zSecurityIntervention.nullish().default(null)
 });
 
 /**
- * OutgoingMessage
+ * MessageFrame
+ *
+ * A message from the interviewer, shown as it arrives.
  */
-export const zOutgoingMessage = z.object({
-    content: z.string(),
-    role: zMessageRole,
+export const zMessageFrame = z.object({
+    type: z.literal('message').default('message'),
     message_id: z.int(),
-    feedback: zFeedback.nullish().default(null),
+    content: z.string(),
     image: z.union([
         zImage,
         z.array(zImage)
@@ -4374,30 +4427,84 @@ export const zOutgoingMessage = z.object({
         zDatetimeItem,
         zTimeItem
     ]).nullish().default(null),
-    security_intervention: zSecurityIntervention.nullish().default(null),
-    type: z.literal('message').optional().default('message'),
+    feedback: zFeedback.nullish().default(null),
     can_answer: z.boolean().optional().default(true),
     can_skip: z.boolean().optional().default(true),
     user_image: z.boolean().optional().default(false),
-    progress: z.number().gte(0).lte(100).nullish().default(null),
     is_probe: z.boolean().optional().default(false),
     question_id: z.uuid().nullish().default(null),
+    timed: z.boolean().optional().default(false),
     as_modal: z.boolean().optional().default(false)
 });
 
 /**
- * ReceivedData
+ * ProgressFrame
  */
-export const zReceivedData = z.object({
-    type: z.enum([
-        'message',
-        'image',
-        'audio'
-    ]),
-    message_type: zMessageType.nullish().default(null),
-    content: z.string(),
-    filename: z.string().nullish().default(null)
+export const zProgressFrame = z.object({
+    type: z.literal('progress').default('progress'),
+    progress: z.number().gte(0).lte(100)
 });
+
+/**
+ * RedirectFrame
+ *
+ * After the end of a distributed interview whose project redirects that
+ * ending: the client leaves for `url` once `delay_seconds` have passed.
+ */
+export const zRedirectFrame = z.object({
+    type: z.literal('redirect').default('redirect'),
+    url: z.string(),
+    delay_seconds: z.int()
+});
+
+/**
+ * SecurityFrame
+ *
+ * A security intervention, shown in a modal rather than in the chat.
+ *
+ * With `respondent_override` the interview waits for a
+ * `SecurityOverrideFrame`; without it, it goes on by itself.
+ */
+export const zSecurityFrame = z.object({
+    type: z.literal('security').default('security'),
+    message_id: z.int(),
+    content: z.string(),
+    action: zSecurityAction,
+    respondent_override: z.boolean()
+});
+
+/**
+ * WaitingFrame
+ *
+ * The interview's model cannot answer yet -- an instance starting
+ * (`starting`), or a provider turning requests away for now (`busy`) --
+ * sent the moment the backend hears of it.
+ *
+ * The backend runs the turn again after `retry_after` seconds on the same
+ * socket, and sends another should it have to wait again; the client keeps
+ * the socket, says why the reply is late, and takes the notice down when
+ * the next message arrives. When waiting will not help, or has gone on too
+ * long, an `ErrorFrame` follows instead.
+ */
+export const zWaitingFrame = z.object({
+    type: z.literal('waiting').default('waiting'),
+    reason: z.enum(['starting', 'busy']),
+    retry_after: z.int()
+});
+
+/**
+ * ServerFrame
+ */
+export const zServerFrame = z.discriminatedUnion('type', [
+    zMessageFrame,
+    zHistoryFrame,
+    zProgressFrame,
+    zSecurityFrame,
+    zControlFrame,
+    zWaitingFrame,
+    zRedirectFrame,
+    zErrorFrame
+]);
 
 /**
  * TemplatePlaceholder

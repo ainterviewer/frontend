@@ -3,16 +3,19 @@ import { tick } from 'svelte';
 import { browser } from '$app/environment';
 import {
 	Auth,
+	type ClientFrame,
+	type HistoryFrame,
 	Interviews,
 	type InterviewToken,
 	type InterviewType,
-	type OutgoingData,
-	type OutgoingHistoryMessage,
-	type OutgoingMessage,
-	type ReceivedData,
+	type MessageFrame,
+	type RedirectFrame,
 	type ReportReason,
+	type SecurityFrame,
 	type SecurityIntervention,
-	type SecurityOverride
+	type SecurityOverride,
+	type ServerFrame,
+	type WaitingFrame
 } from '$lib/api';
 import {
 	type Message,
@@ -26,30 +29,14 @@ import { backendWsUrl } from '$lib/utils/urls';
 
 const SKIP_QUESTION = '<|skipquestion|>';
 
-// Messages arriving over the interview WebSocket. `OutgoingData` is extended
-// with the session identifiers the server includes on `data` frames.
-type ServerMessage =
-	| OutgoingMessage
-	| OutgoingHistoryMessage
-	| (OutgoingData & { interview_id?: string; project_id?: string })
-	| RedirectFrame
-	| WaitingFrame;
-
-/** Sent the moment the interview's model cannot answer yet -- starting up,
- *  or busy -- with the seconds until the server tries again by itself, on
- *  this socket. The backend's own frame (`WaitingFrame` in its
- *  `app/schemas/interviews.py`), so it is not in the generated client. */
-type WaitingFrame = { type: 'waiting'; reason: 'starting' | 'busy'; retry_after: number };
-
-/** Sent after the end of a distributed interview whose project sends
- *  respondents on, e.g. to a survey panel's return link. The backend's own
- *  frame (`RedirectFrame` in its `app/schemas/interviews.py`), so it is not in
- *  the generated client. */
-type RedirectFrame = { type: 'redirect'; url: string; delay_seconds: number };
+/** How long a timed message is left to be read before what follows. The
+ *  server sends it together with the question or probe it precedes, so that
+ *  both are stored or neither is, and the pause is the client's. */
+const TIMED_MESSAGE_PAUSE = 2500;
 
 // The server schema allows a list of images, but interview messages carry at
 // most one. It comes by name; the browser loads it from the interview's images.
-function toMessageImage(image: OutgoingMessage['image']): Message['image'] {
+function toMessageImage(image: MessageFrame['image']): Message['image'] {
 	const img = Array.isArray(image) ? image[0] : image;
 	if (!img?.name) return undefined;
 	return { src: interviewImageUrl(img.name), alt: img.alt, primer: img.primer ?? undefined };
@@ -246,7 +233,7 @@ export class ChatClient {
 	is_synthetic: boolean;
 	ws_path: string | null;
 
-	messageQueue: ServerMessage[] = [];
+	messageQueue: ServerFrame[] = [];
 	isProcessingQueue = false;
 
 	constructor(
@@ -660,10 +647,11 @@ export class ChatClient {
 		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
 
 		// A transcribed voice message references its server-side recording.
-		const msg: ReceivedData = audioFilename
-			? { type: 'audio', content: text, filename: audioFilename }
-			: { type: 'message', content: text };
-		this.ws.send(JSON.stringify(msg));
+		this.send(
+			audioFilename
+				? { type: 'answer', content: text, audio_filename: audioFilename }
+				: { type: 'answer', content: text }
+		);
 
 		// The respondent got far enough to answer, so this connection is doing
 		// its job whatever its age -- forgive the retries that led here.
@@ -684,7 +672,7 @@ export class ChatClient {
 
 	sendSkip(): boolean {
 		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
-		this.ws.send(JSON.stringify({ type: 'message', content: SKIP_QUESTION }));
+		this.send({ type: 'skip' });
 
 		this.markHealthy();
 
@@ -713,8 +701,7 @@ export class ChatClient {
 	respondToIntervention(choice: SecurityOverride) {
 		if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.securityIntervention) return;
 
-		const msg: ReceivedData = { type: 'message', content: choice };
-		this.ws.send(JSON.stringify(msg));
+		this.send({ type: 'security_override', answer: choice });
 
 		this.markHealthy();
 		this.closeIntervention();
@@ -745,7 +732,7 @@ export class ChatClient {
 	 * left: the item, read-only, with the answer in it -- or faded, followed
 	 * by the skip, if it was skipped. Under the question's id, as live.
 	 */
-	private replayAnswer(data: OutgoingHistoryMessage) {
+	private replayAnswer(data: HistoryFrame) {
 		const survey = this.replayedSurvey;
 		this.replayedSurvey = null;
 		const skipped = data.content === SKIP_QUESTION;
@@ -771,13 +758,8 @@ export class ChatClient {
 	sendSurveyResponse(response: unknown, originalMessageId: string | number): boolean {
 		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
 
-		this.ws.send(
-			JSON.stringify({
-				type: 'message',
-				content: response,
-				responds_to: originalMessageId
-			})
-		);
+		// A survey item's value is a string; a multiple choice joins its picks.
+		this.send({ type: 'answer', content: String(response) });
 
 		// A survey-only interview never calls `sendMessage`, so this is where its
 		// completed turns register as progress.
@@ -801,8 +783,13 @@ export class ChatClient {
 		return true;
 	}
 
+	/** One frame to the server; callers check the socket is open. */
+	private send(frame: ClientFrame) {
+		this.ws?.send(JSON.stringify(frame));
+	}
+
 	// Message Queue Processing
-	queueMessage(data: ServerMessage) {
+	queueMessage(data: ServerFrame) {
 		this.messageQueue.push(data);
 		this.processQueue();
 	}
@@ -823,37 +810,28 @@ export class ChatClient {
 		}
 	}
 
-	async processSingleMessage(data: ServerMessage) {
+	async processSingleMessage(data: ServerFrame) {
 		// Server is speaking — drop any forced indicator from a prior send.
 		this.forceTypingIndicator = false;
 
 		// The interview is running again, so it is no longer waiting on the
 		// model. Only on what the interview says: the socket opening proves
 		// nothing, as the server may answer it with another wait.
-		if (data.type === 'message' || data.type === 'history') {
+		if (data.type === 'message' || data.type === 'history' || data.type === 'security') {
 			this.clearWaitingNotice();
 		}
 
 		switch (data.type) {
+			case 'security':
+				this.openIntervention(data);
+				break;
+
+			case 'progress':
+				this.progress = data.progress;
+				break;
+
 			case 'message':
 				if (await this.resumeQuestion(data)) break;
-
-				if (data.security_intervention) {
-					if (this.securityIntervention?.text === data.content) {
-						// Still open: resent on a reconnect.
-						break;
-					}
-					// Answered, but the answer was lost in a dropped connection: the
-					// modal opens again, so the note its closing left goes.
-					const last = this.messages[this.messages.length - 1];
-					if (last?.type === 'system' && last.text === data.content) this.messages.pop();
-					this.securityIntervention = { ...data.security_intervention, text: data.content };
-					this.inputEnabled = false;
-					// Unless the respondent has to answer first, the server goes on
-					// straight away -- the next question, or the end of the interview.
-					this.forceTypingIndicator = !data.security_intervention.respondent_override;
-					break;
-				}
 
 				// Never part of the conversation; what it precedes follows.
 				if (data.as_modal) {
@@ -862,7 +840,6 @@ export class ChatClient {
 					break;
 				}
 
-				if (data.progress) this.progress = data.progress;
 				if (data.image) {
 					const image = toMessageImage(data.image);
 					if (image?.primer) {
@@ -967,45 +944,60 @@ export class ChatClient {
 				this.handleWaiting(data);
 				break;
 
-			case 'data':
-				if (data.interview_id) this.interview_id = data.interview_id;
-				if (data.project_id) this.project_id = data.project_id;
-				if (data.progress) this.progress = data.progress;
+			case 'error':
+				// Whatever it was, the server has judged it unservable: a
+				// model that is not coming, a wait that went on too long, a
+				// retired model, a bug on our side. Waits it handles itself,
+				// with `waiting` frames, so reconnecting would only repeat it.
+				this.clearWaitingNotice();
+				this.handleServiceFailure();
+				break;
 
-				if (data.error) {
-					// Whatever it was, the server has judged it unservable: a
-					// model that is not coming, a wait that went on too long, a
-					// retired model, a bug on our side. Waits it handles itself,
-					// with `waiting` frames, so reconnecting would only repeat it.
-					this.clearWaitingNotice();
-					this.handleServiceFailure();
+			case 'control': {
+				this.disableReconnect();
+				const { error: exitError } = await Auth.exit();
+				if (exitError) {
+					console.error('Error during exit', exitError);
 				}
 
-				if (data.content === '<|restartinterview|>') {
-					this.disableReconnect();
-					const { error: exitError } = await Auth.exit();
-					if (exitError) {
-						console.error('Error during exit', exitError);
-					}
+				if (data.action === 'restart') {
+					// This interview is gone or never existed: start a new one.
 					window.location.reload();
 					return;
 				}
 
-				if (data.content === '<|endofinterview|>') {
-					this.disableReconnect();
-
-					const { error: exitError } = await Auth.exit();
-					if (exitError) {
-						console.error('Error during exit', exitError);
-					}
-					// NOTE:
-					// Type received to have styling applied, consider styling special
-					// tokens for system as well
-
-					this.messages.push({ type: 'received', text: '<|endofinterview|>' });
-				}
+				// NOTE:
+				// Type received to have styling applied, consider styling special
+				// tokens for system as well
+				this.messages.push({ type: 'received', text: '<|endofinterview|>' });
 				break;
+			}
 		}
+
+		// The question it went out with is already here: held back until the
+		// timed message could be read, as it would have been on its own.
+		if (data.type === 'message' && data.timed) await this.sleep(TIMED_MESSAGE_PAUSE);
+	}
+
+	/** A security intervention's modal. */
+	private openIntervention(data: SecurityFrame) {
+		if (this.securityIntervention?.text === data.content) {
+			// Still open: resent on a reconnect.
+			return;
+		}
+		// Answered, but the answer was lost in a dropped connection: the modal
+		// opens again, so the note its closing left goes.
+		const last = this.messages[this.messages.length - 1];
+		if (last?.type === 'system' && last.text === data.content) this.messages.pop();
+		this.securityIntervention = {
+			action: data.action,
+			respondent_override: data.respondent_override,
+			text: data.content
+		};
+		this.inputEnabled = false;
+		// Unless the respondent has to answer first, the server goes on straight
+		// away -- the next question, or the end of the interview.
+		this.forceTypingIndicator = !data.respondent_override;
 	}
 
 	/**
@@ -1015,8 +1007,8 @@ export class ChatClient {
 	 * field, a survey reopened -- and the turn is theirs again. Returns false for
 	 * a message the chat does not have, which is drawn as usual.
 	 */
-	private async resumeQuestion(data: OutgoingMessage): Promise<boolean> {
-		if (data.message_id == null || data.security_intervention) return false;
+	private async resumeQuestion(data: MessageFrame): Promise<boolean> {
+		if (data.message_id == null) return false;
 		const id = String(data.message_id);
 		const ownsId = (m: Message) => m.type !== 'system' && String(m.message_id) === id;
 

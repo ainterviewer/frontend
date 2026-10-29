@@ -65,23 +65,10 @@
 			label: 'Section skipped',
 			color: 'text-amber-600 bg-amber-50',
 			justify: 'justify-center'
-		},
-		'<|noanswer|>': {
-			icon: 'fa-solid fa-minus',
-			label: 'No answer',
-			color: 'text-gray-500 bg-gray-100',
-			justify: 'justify-center'
-		},
-		'<|restartinterview|>': {
-			icon: 'fa-solid fa-rotate',
-			label: 'Interview restarted',
-			color: 'text-purple-600 bg-purple-50',
-			justify: 'justify-center'
 		}
 	};
 
-	const TOKEN_PATTERN =
-		/<\|(endofprobe|endofsection|endofinterview|skipquestion|skipsection|noanswer|restartinterview)\|>/;
+	const TOKEN_PATTERN = /<\|(endofprobe|endofsection|endofinterview|skipquestion|skipsection)\|>/;
 
 	/** Written out, because Tailwind only sees class names it can read in the
 	 *  source — an interpolated `justify-{...}` compiles to nothing. */
