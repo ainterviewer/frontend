@@ -5,12 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Projects } from '$lib/api';
-	import type {
-		CompletionRedirects,
-		ExternalParam,
-		InterviewConfig,
-		ProbingStrategy
-	} from '$lib/api/types.gen';
+	import type { CompletionRedirects, ExternalParam, InterviewConfig } from '$lib/api/types.gen';
 	import type { PreviewFeature } from '$lib/api/types.gen';
 	import PreviewBadge from '$lib/components/PreviewBadge.svelte';
 	import { contentRevision, saveWithRevision } from '$lib/content/revision.svelte';
@@ -34,16 +29,6 @@
 	let savingParams = $state(false);
 
 	// Interview config state
-	const probingOptions: { value: ProbingStrategy; label: string }[] = [
-		{ value: 'standard', label: 'Standard' },
-		{ value: 'dice_master_to_one_probe', label: 'DICE: master to one probe' },
-		{ value: 'dice_ensemble_to_master_probe', label: 'DICE: ensemble to master probe' },
-		{
-			value: 'dice_master_to_ensemble_to_one_probe',
-			label: 'DICE: master to ensemble to one probe'
-		}
-	];
-
 	const configToggles: {
 		key: 'with_consent' | 'with_welcome' | 'with_audio';
 		label: string;
@@ -80,15 +65,6 @@
 	$effect(() => {
 		config = structuredClone(data.config ?? {});
 	});
-
-	function toggleProbing(strategy: ProbingStrategy, checked: boolean) {
-		const current = config.probing_strategy ?? [];
-		if (checked) {
-			if (!current.includes(strategy)) config.probing_strategy = [...current, strategy];
-		} else {
-			config.probing_strategy = current.filter((s) => s !== strategy);
-		}
-	}
 
 	async function saveConfig() {
 		savingConfig = true;
@@ -411,30 +387,6 @@
 						{/if}
 					{/each}
 				</div>
-
-				{#if hasPreview(user, 'probing')}
-					<div class="mt-5">
-						<span class="block text-sm font-medium text-gray-700">
-							Probing strategy <PreviewBadge />
-						</span>
-						<p class="mb-2 text-xs text-gray-500">
-							Select which probing strategies are available for this interview.
-						</p>
-						<div class="space-y-2">
-							{#each probingOptions as option (option.value)}
-								<label class="flex items-center gap-2 text-sm text-gray-700">
-									<input
-										type="checkbox"
-										checked={config.probing_strategy?.includes(option.value) ?? false}
-										onchange={(e) => toggleProbing(option.value, e.currentTarget.checked)}
-										class="rounded border-gray-300 text-primary focus:ring-blue-500"
-									/>
-									{option.label}
-								</label>
-							{/each}
-						</div>
-					</div>
-				{/if}
 
 				<div class="mt-4 flex justify-end">
 					<button

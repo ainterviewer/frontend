@@ -7,10 +7,12 @@
 		AgentConfigs,
 		ModelOption,
 		ProbingAgentConfig,
-		ProbingPromptSlots
+		ProbingPromptSlots,
+		ProbingStrategy
 	} from '$lib/api/types.gen';
 	import ActionBar from '$lib/components/ActionBar.svelte';
 	import ModelPicker from '$lib/components/ModelPicker.svelte';
+	import PreviewBadge from '$lib/components/PreviewBadge.svelte';
 	import { Autosaver, saveContent } from '$lib/content/autosave.svelte';
 	import AutosavePill from '$lib/content/AutosavePill.svelte';
 	import { isTestOnly, testOnlyUseLabel } from '$lib/content/models';
@@ -25,8 +27,30 @@
 	let { data }: { data: PageData } = $props();
 	let user = $derived(page.data.user);
 	let hasSafetyCheck = $derived(hasPreview(user, 'safety'));
+	let hasProbingPreview = $derived(hasPreview(user, 'probing'));
 
 	let mode = $state<'basic' | 'advanced'>('basic');
+
+	// How the probing agent probes: part of the agent configs, so versioned and
+	// published with them. A preview feature; the backend keeps the stored
+	// strategies when someone without it saves.
+	const probingOptions: { value: ProbingStrategy; label: string }[] = [
+		{ value: 'standard', label: 'Standard' },
+		{ value: 'dice_master_to_one_probe', label: 'DICE: master to one probe' },
+		{ value: 'dice_ensemble_to_master_probe', label: 'DICE: ensemble to master probe' },
+		{
+			value: 'dice_master_to_ensemble_to_one_probe',
+			label: 'DICE: master to ensemble to one probe'
+		}
+	];
+
+	function toggleProbing(strategy: ProbingStrategy, checked: boolean) {
+		if (!agents.probing) return;
+		const current = agents.probing.strategies ?? [];
+		agents.probing.strategies = checked
+			? [...new Set([...current, strategy])]
+			: current.filter((s) => s !== strategy);
+	}
 	let agents = $state<AgentConfigs>(untrack(() => data.agents));
 	// The revision the configuration on screen was loaded at; later ones come
 	// only from this page's own saves.
@@ -457,6 +481,30 @@
 							/>
 						</div>
 					</div>
+				</div>
+			</div>
+		{/if}
+
+		{#if hasProbingPreview && agents.probing}
+			<div class="mt-8 border-t border-gray-100 pt-6">
+				<span class="block text-sm font-medium text-gray-700">
+					Probing strategy <PreviewBadge />
+				</span>
+				<p class="mb-2 text-xs text-gray-500">
+					Select which probing strategies are available for this interview.
+				</p>
+				<div class="space-y-2">
+					{#each probingOptions as option (option.value)}
+						<label class="flex items-center gap-2 text-sm text-gray-700">
+							<input
+								type="checkbox"
+								checked={agents.probing.strategies?.includes(option.value) ?? false}
+								onchange={(e) => toggleProbing(option.value, e.currentTarget.checked)}
+								class="rounded border-gray-300 text-primary focus:ring-blue-500"
+							/>
+							{option.label}
+						</label>
+					{/each}
 				</div>
 			</div>
 		{/if}

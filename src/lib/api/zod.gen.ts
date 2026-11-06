@@ -1201,6 +1201,22 @@ export const zInstanceInfo = z.object({
 });
 
 /**
+ * InterviewConfig
+ *
+ * How a version's interview pages behave: read by the backend and the
+ * frontend around the interview, and never sent to a worker.
+ *
+ * What the engine acts on goes with the agents' settings instead, which a
+ * version freezes for its runtime version: how it probes is
+ * `AgentConfigs.probing.strategies`.
+ */
+export const zInterviewConfig = z.object({
+    with_consent: z.boolean().optional().default(true),
+    with_welcome: z.boolean().optional().default(true),
+    with_audio: z.boolean().optional().default(false)
+});
+
+/**
  * InterviewDurationStats
  *
  * Statistics about interview duration (active time spent).
@@ -2376,17 +2392,6 @@ export const zProbingPromptSlots = z.object({
 });
 
 /**
- * ProbingAgentConfig
- */
-export const zProbingAgentConfig = z.object({
-    model: z.string().optional().default('openrouter:openai/gpt-oss-120b'),
-    temperature: z.number().gte(0).lte(2).optional().default(0.7),
-    include: z.boolean().optional().default(true),
-    few_shot_examples: z.array(z.string()).nullish(),
-    prompt_slots: zProbingPromptSlots.optional()
-});
-
-/**
  * ProbingStrategy
  *
  * How the probes are written.
@@ -2405,13 +2410,15 @@ export const zProbingStrategy = z.enum([
 ]);
 
 /**
- * InterviewConfig
+ * ProbingAgentConfig
  */
-export const zInterviewConfig = z.object({
-    with_consent: z.boolean().optional().default(true),
-    with_welcome: z.boolean().optional().default(true),
-    with_audio: z.boolean().optional().default(false),
-    probing_strategy: z.array(zProbingStrategy).optional()
+export const zProbingAgentConfig = z.object({
+    model: z.string().optional().default('openrouter:openai/gpt-oss-120b'),
+    temperature: z.number().gte(0).lte(2).optional().default(0.7),
+    include: z.boolean().optional().default(true),
+    few_shot_examples: z.array(z.string()).nullish(),
+    prompt_slots: zProbingPromptSlots.optional(),
+    strategies: z.array(zProbingStrategy).optional()
 });
 
 /**

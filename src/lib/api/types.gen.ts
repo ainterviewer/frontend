@@ -3038,6 +3038,13 @@ export type InstanceInfo = {
 
 /**
  * InterviewConfig
+ *
+ * How a version's interview pages behave: read by the backend and the
+ * frontend around the interview, and never sent to a worker.
+ *
+ * What the engine acts on goes with the agents' settings instead, which a
+ * version freezes for its runtime version: how it probes is
+ * `AgentConfigs.probing.strategies`.
  */
 export type InterviewConfig = {
     /**
@@ -3058,10 +3065,6 @@ export type InterviewConfig = {
      * Allows the respondents to record their answers as audio messages which are transcribed before send as answers to the AInterviewer.
      */
     with_audio?: boolean;
-    /**
-     * Probing Strategy
-     */
-    probing_strategy?: Array<ProbingStrategy>;
 };
 
 /**
@@ -5665,6 +5668,10 @@ export type ProbingAgentConfig = {
      */
     few_shot_examples?: Array<string> | null;
     prompt_slots?: ProbingPromptSlots;
+    /**
+     * Strategies
+     */
+    strategies?: Array<ProbingStrategy>;
 };
 
 /**
