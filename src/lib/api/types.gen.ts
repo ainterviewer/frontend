@@ -5628,7 +5628,7 @@ export type PlatformRelease = {
  * the name may stay behind in user rows and tokens, which
  * `PreviewFeatureList` ignores, so that needs no migration.
  */
-export type PreviewFeature = 'participants' | 'codebook' | 'report' | 'audio' | 'probing' | 'safety';
+export type PreviewFeature = 'participants' | 'codebook' | 'report' | 'audio' | 'probing' | 'safety' | 'interview_flow';
 
 /**
  * ProbeSteering

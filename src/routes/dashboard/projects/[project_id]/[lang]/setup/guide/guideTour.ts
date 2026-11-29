@@ -2,7 +2,9 @@ import 'driver.js/dist/driver.css';
 
 import { driver } from 'driver.js';
 
-import { addSkipOnboardingButton, tourSteps } from '$lib/onboarding';
+import { page } from '$app/state';
+import { addSkipOnboardingButton, PREVIEW_BADGE, tourSteps } from '$lib/onboarding';
+import { hasPreview } from '$lib/preview';
 
 // The steps a user who took the tour before steps had ids has seen.
 const LEGACY_TOUR_STEPS = [
@@ -99,6 +101,20 @@ export function startGuideTour() {
 						'Change a setting once and apply it to every question at the same time. Enable just the probing settings or behavior flags you want to update — everything you leave off keeps its per-question value.'
 				}
 			},
+			...(hasPreview(page.data.user, 'interview_flow')
+				? [
+						{
+							id: 'flow-viewer-v7',
+							whatsNew: 'Inspect questions, actions and arrows in a panel over the flow diagram.',
+							element: '[data-tour="flow-viewer"]',
+							popover: {
+								title: `Interview Flow ${PREVIEW_BADGE}`,
+								description:
+									'Open <u>View flow</u> to see the path through your interview. Select an action or arrow to bring its path into view and read its details in the panel. Select a question to preview it, then use the pen icon to edit it in the guide.'
+							}
+						}
+					]
+				: []),
 			{
 				id: 'assistant-chat',
 				element: '[data-tour="assistant-chat"]',

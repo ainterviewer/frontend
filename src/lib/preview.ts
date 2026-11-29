@@ -7,7 +7,8 @@ export const PREVIEW_FEATURES: { value: PreviewFeature; label: string }[] = [
 	{ value: 'report', label: 'Report' },
 	{ value: 'audio', label: 'Audio answers' },
 	{ value: 'probing', label: 'Probing strategies' },
-	{ value: 'safety', label: 'Safety check' }
+	{ value: 'safety', label: 'Safety check' },
+	{ value: 'interview_flow', label: 'Interview flow' }
 ];
 
 /**

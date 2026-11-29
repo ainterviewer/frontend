@@ -2319,7 +2319,8 @@ export const zPreviewFeature = z.enum([
     'report',
     'audio',
     'probing',
-    'safety'
+    'safety',
+    'interview_flow'
 ]);
 
 /**

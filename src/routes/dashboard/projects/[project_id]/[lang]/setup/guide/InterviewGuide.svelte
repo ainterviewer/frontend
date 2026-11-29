@@ -16,11 +16,13 @@
 	import { acquireContentSession, presenceUser } from '$lib/collab/contentSession.svelte';
 	import { presence } from '$lib/collab/presence.svelte';
 	import HoverInfo from '$lib/components/HoverInfo.svelte';
+	import PreviewBadge from '$lib/components/PreviewBadge.svelte';
 	import { validateGuideConditions } from '$lib/guide/conditions';
 	import { countUntranslated, pick } from '$lib/guide/localized';
 	import { addLocalSections, localQuestion, mapToLocal, newSection } from '$lib/guide/normalize';
 	import { renderLocal } from '$lib/guide/render';
 	import type { GuideQuestion } from '$lib/guide/types';
+	import { hasPreview } from '$lib/preview';
 	import { getGuideStore } from '$lib/stores/guideStore.svelte';
 	import { hasErrorCode } from '$lib/utils/errors';
 	import { toastApiError } from '$lib/utils/toast';
@@ -41,6 +43,7 @@
 	import BulkSettingsModal from './BulkSettingsModal.svelte';
 	import GenerateModal from './GenerateModal.svelte';
 	import InsertHere from './InsertHere.svelte';
+	import InterviewGuideFlow from './InterviewGuideFlow.svelte';
 	import InterviewGuideSidebar from './InterviewGuideSidebar.svelte';
 	import { outlineEntryAt, outlineEntryOf, outlineEntryOfHash } from './outlinePosition';
 	import SortableSection from './SortableSection.svelte';
@@ -154,6 +157,8 @@
 	let showGenerateSectionModal = $state(false);
 	let showGenerateQuestionModal = $state(false);
 	let generatingQuestionSectionId = $state<string | null>(null);
+	let showInterviewFlow = $state(false);
+	let canViewFlow = $derived(hasPreview(page.data.user, 'interview_flow'));
 
 	// The outline's entries, in page order.
 	function outlineIds(): string[] {
@@ -195,6 +200,11 @@
 				pinnedAt = scroller()?.scrollTop ?? null;
 			})
 		);
+	}
+
+	function jumpToGuideBlock(id: string) {
+		jumpedTo(id);
+		document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
 
 	onMount(() => {
@@ -419,6 +429,19 @@
 			the model. The interview guide consists of different components with different settings.
 		</p>
 		<div class="flex shrink-0 gap-2">
+			{#if canViewFlow}
+				<button
+					data-tour="flow-viewer"
+					class="rounded-full bg-primary/10 px-6 py-2 font-medium text-primary hover:bg-primary/20 disabled:opacity-50"
+					onclick={() => (showInterviewFlow = !showInterviewFlow)}
+					disabled={totalQuestions === 0}
+					title={totalQuestions === 0 ? 'Add a question first' : 'Show the interview flow'}
+				>
+					<i class="fa-solid fa-diagram-project"></i>
+					{showInterviewFlow ? 'Hide flow' : 'View flow'}
+					<PreviewBadge />
+				</button>
+			{/if}
 			<button
 				data-tour="bulk-settings"
 				class="rounded-full bg-gray-100 px-6 py-2 font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50"
@@ -440,6 +463,18 @@
 			</button>
 		</div>
 	</div>
+
+	{#if canViewFlow && showInterviewFlow}
+		<div class="mb-6">
+			<InterviewGuideFlow
+				sections={guideStore.localSections}
+				questions={guideStore.localQuestions}
+				languages={guideStore.languages}
+				messages={guideStore.top}
+				onjump={jumpToGuideBlock}
+			/>
+		</div>
+	{/if}
 
 	<TranslationBanner
 		{languageName}
