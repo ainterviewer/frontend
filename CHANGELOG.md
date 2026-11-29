@@ -4,6 +4,12 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.42] - 2026-11-29
+
+### Internal
+
+- (release) Drop the unused github_token build secret
+
 ## [0.9.41] - 2026-11-28
 
 ### Features
