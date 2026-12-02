@@ -680,6 +680,13 @@ export const zDeleteAccountRequest = z.object({
 });
 
 /**
+ * DeleteTestRunsRequest
+ */
+export const zDeleteTestRunsRequest = z.object({
+    run_ids: z.array(z.string()).min(1)
+});
+
+/**
  * DemoBudgetItem
  */
 export const zDemoBudgetItem = z.object({
@@ -2366,6 +2373,14 @@ export const zProbingAgentConfig = z.object({
 
 /**
  * ProbingStrategy
+ *
+ * How the probes are written.
+ *
+ * The probe asked is always the standard one, whichever strategies are set.
+ * The DICE strategies run beside it for evaluation: what each writes is not
+ * used in the interview, but stored as a `dice_probe` task (`reason` the
+ * strategy, `response` its probe) under the message id the standard probe
+ * is asked as, to compare the two later.
  */
 export const zProbingStrategy = z.enum([
     'standard',
@@ -6797,6 +6812,17 @@ export const zDeleteTestSetupPath = z.object({
 });
 
 export const zDeleteTestSetupQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+export const zDeleteTestRunsBody = zDeleteTestRunsRequest;
+
+export const zDeleteTestRunsPath = z.object({
+    project_id: z.string().nullable(),
+    test_id: z.string()
+});
+
+export const zDeleteTestRunsQuery = z.object({
     folder_id: z.string().nullish()
 });
 

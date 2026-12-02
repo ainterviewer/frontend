@@ -8,11 +8,14 @@
 	import { page } from '$app/state';
 	import { Me, Synthesize } from '$lib/api';
 	import type {
+		ComparisonInterview,
 		DemoBudget,
 		DemoBudgetItem,
 		SynthesizeRequest,
 		TestRunPublic
 	} from '$lib/api/types.gen';
+	import { downloadInterviews } from '$lib/components/interview/download';
+	import DownloadDialog from '$lib/components/interview/DownloadDialog.svelte';
 	import ModelPicker from '$lib/components/ModelPicker.svelte';
 	import DataTable from '$lib/components/table/DataTable.svelte';
 	import FacetedFilter from '$lib/components/table/FacetedFilter.svelte';
@@ -33,6 +36,9 @@
 
 	let isAdmin = $derived(page.data.user?.scope === 'admin');
 	let isDemo = $derived(page.data.user?.scope === 'demo');
+	const canDeleteRuns = $derived(
+		isAdmin || ['editor', 'admin'].includes(page.data.permissions?.role ?? '')
+	);
 
 	// A demo user's budgets, counted per user across all of their tests. The
 	// limits can differ per user, so they come from the backend along with how
@@ -190,6 +196,100 @@
 				`/dashboard/projects/${projectId}/${lang}/tests/simulations/${testId}/runs/compare?${query}`
 			)
 		);
+	}
+
+	let downloadOpen = $state(false);
+	let preparingDownload = $state(false);
+	let includeUnfinished = $state(true);
+	let downloadInterviewsSnapshot = $state<Pick<ComparisonInterview, 'interview_id' | 'status'>[]>(
+		[]
+	);
+	const downloadIds = $derived(
+		downloadInterviewsSnapshot
+			.filter((interview) => includeUnfinished || interview.status === 'completed')
+			.map((interview) => interview.interview_id)
+	);
+
+	async function openDownload() {
+		const ids = table.getSelectedRowIds();
+		if (ids.length === 0 || preparingDownload) return;
+		preparingDownload = true;
+		const interviews: typeof downloadInterviewsSnapshot = [];
+		try {
+			// The comparison endpoint accepts up to five runs. Resolve every
+			// selected run before opening so a failure never exports a subset.
+			for (let offset = 0; offset < ids.length; offset += MAX_COMPARED) {
+				const { data: comparison, error } = await Synthesize.compareTestRuns({
+					path: { project_id: projectId, test_id: testId },
+					query: { run_id: ids.slice(offset, offset + MAX_COMPARED) }
+				});
+				if (error || !comparison) {
+					toastApiError(error, 'Failed to load interviews for download');
+					return;
+				}
+				for (const run of comparison.runs) {
+					for (const { interview_id, status } of run.interviews) {
+						interviews.push({ interview_id, status });
+					}
+				}
+			}
+			downloadInterviewsSnapshot = interviews;
+			includeUnfinished = true;
+			downloadOpen = true;
+		} catch (error) {
+			toastApiError(error, 'Failed to load interviews for download');
+		} finally {
+			preparingDownload = false;
+		}
+	}
+
+	let deleting = $state(false);
+	const selectedHasActiveRuns = $derived(
+		testRuns.some(
+			(run) =>
+				table.getSelectedRowIds().includes(run.id) &&
+				(run.status === 'pending' || run.status === 'running')
+		)
+	);
+
+	async function deleteSelected() {
+		const ids = [...table.getSelectedRowIds()];
+		if (!canDeleteRuns || deleting || selectedHasActiveRuns || ids.length === 0) return;
+		if (
+			!confirm(
+				`Delete ${ids.length} selected test run${ids.length === 1 ? '' : 's'} and all their interviews? This also deletes related messages and files. This action cannot be undone.`
+			)
+		)
+			return;
+		deleting = true;
+		try {
+			const { error } = await Synthesize.deleteTestRuns({
+				path: { project_id: projectId, test_id: testId },
+				body: { run_ids: ids }
+			});
+			if (error) {
+				toastApiError(error, 'Failed to delete test runs');
+				return;
+			}
+			// Keep any rows selected while the request was in flight.
+			table.setRowSelection(
+				Object.fromEntries(
+					table
+						.getSelectedRowIds()
+						.filter((id) => !ids.includes(id))
+						.map((id) => [id, true])
+				)
+			);
+			testRuns = testRuns.filter((run) => !ids.includes(run.id));
+			toast.success(
+				`Deleted ${ids.length} test run${ids.length === 1 ? '' : 's'} and their interviews`
+			);
+			await loadTestRuns();
+		} catch (error) {
+			toastApiError(error, 'Failed to delete test runs');
+		} finally {
+			deleting = false;
+		}
 	}
 
 	function getStatusClass(status: string) {
@@ -483,6 +583,15 @@
 				<button
 					type="button"
 					class="rounded px-2 py-0.5 text-sm font-medium whitespace-nowrap text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+					disabled={preparingDownload}
+					onclick={openDownload}
+				>
+					<i class="fa-solid {preparingDownload ? 'fa-spinner fa-spin' : 'fa-download'} mr-1"></i>
+					{preparingDownload ? 'Loading interviews…' : 'Download interviews'}
+				</button>
+				<button
+					type="button"
+					class="rounded px-2 py-0.5 text-sm font-medium whitespace-nowrap text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
 					disabled={table.getSelectedRowIds().length > MAX_COMPARED}
 					title={table.getSelectedRowIds().length > MAX_COMPARED
 						? `Compare at most ${MAX_COMPARED} runs`
@@ -491,6 +600,20 @@
 				>
 					<i class="fa-solid fa-table-columns mr-1"></i> Compare
 				</button>
+				{#if canDeleteRuns}
+					<button
+						type="button"
+						class="rounded px-2 py-0.5 text-sm font-medium whitespace-nowrap text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+						disabled={deleting || preparingDownload || selectedHasActiveRuns}
+						title={selectedHasActiveRuns
+							? 'Wait for pending or running test runs to finish before deleting them'
+							: 'Delete the selected runs and all their interviews'}
+						onclick={deleteSelected}
+					>
+						<i class="fa-solid {deleting ? 'fa-spinner fa-spin' : 'fa-trash'} mr-1"></i>
+						{deleting ? 'Deleting…' : 'Delete'}
+					</button>
+				{/if}
 			{/snippet}
 
 			{#snippet filters()}
@@ -532,3 +655,30 @@
 	</div>
 	<SimulationActionBar current="runs" />
 </div>
+
+<DownloadDialog
+	bind:open={downloadOpen}
+	count={downloadIds.length}
+	onDownload={(format, archive) =>
+		downloadInterviews(projectId, { interview_ids: downloadIds }, format, archive)}
+>
+	{#snippet options(downloading)}
+		<label class="flex items-center gap-2 text-sm text-gray-700">
+			<input
+				type="checkbox"
+				bind:checked={includeUnfinished}
+				disabled={downloading}
+				class="rounded border-gray-300 text-primary focus:ring-primary"
+			/>
+			Include unfinished interviews
+		</label>
+		<p class="text-xs text-gray-500" aria-live="polite">
+			{#if downloadIds.length === 0}
+				No {includeUnfinished ? '' : 'completed '}interviews to download in the selected runs.
+			{:else}
+				Interviews generated so far in the selected runs. Unfinished interviews may have partial
+				transcripts.
+			{/if}
+		</p>
+	{/snippet}
+</DownloadDialog>

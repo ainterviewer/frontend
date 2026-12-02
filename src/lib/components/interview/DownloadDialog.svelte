@@ -34,14 +34,18 @@
 
 <script lang="ts">
 	import { Dialog, RadioGroup } from 'bits-ui';
+	import type { Snippet } from 'svelte';
 
 	let {
 		open = $bindable(false),
 		count,
 		noun = 'interview',
 		allowArchive = true,
-		onDownload
+		onDownload,
+		options
 	}: {
+		/** Optional controls specific to the source of the interviews. */
+		options?: Snippet<[boolean]>;
 		open: boolean;
 		/** How many interviews the download covers. */
 		count: number;
@@ -114,6 +118,7 @@
 			</Dialog.Description>
 
 			<div class="space-y-4 px-5 py-4">
+				{@render options?.(downloading)}
 				<fieldset>
 					<legend class="mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">
 						Format
@@ -181,7 +186,7 @@
 						type="button"
 						class="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-dark disabled:opacity-50"
 						onclick={download}
-						disabled={downloading}
+						disabled={downloading || count === 0}
 					>
 						{#if downloading}
 							<i class="fa-solid fa-spinner fa-spin"></i>

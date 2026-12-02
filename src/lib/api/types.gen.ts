@@ -1705,6 +1705,16 @@ export type DeleteAccountRequest = {
 };
 
 /**
+ * DeleteTestRunsRequest
+ */
+export type DeleteTestRunsRequest = {
+    /**
+     * Run Ids
+     */
+    run_ids: Array<string>;
+};
+
+/**
  * DemoBudget
  *
  * A demo user's synthetic-interview budgets and how much of each is spent.
@@ -5683,6 +5693,14 @@ export type ProbingPromptSlots = {
 
 /**
  * ProbingStrategy
+ *
+ * How the probes are written.
+ *
+ * The probe asked is always the standard one, whichever strategies are set.
+ * The DICE strategies run beside it for evaluation: what each writes is not
+ * used in the interview, but stored as a `dice_probe` task (`reason` the
+ * strategy, `response` its probe) under the message id the standard probe
+ * is asked as, to compare the two later.
  */
 export type ProbingStrategy = 'standard' | 'dice_master_to_one_probe' | 'dice_ensemble_to_master_probe' | 'dice_master_to_ensemble_to_one_probe';
 
@@ -15637,6 +15655,51 @@ export type DeleteTestSetupErrors = {
 export type DeleteTestSetupError = DeleteTestSetupErrors[keyof DeleteTestSetupErrors];
 
 export type DeleteTestSetupResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type DeleteTestRunsData = {
+    body: DeleteTestRunsRequest;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Test Id
+         */
+        test_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/tests/{test_id}/runs';
+};
+
+export type DeleteTestRunsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type DeleteTestRunsError = DeleteTestRunsErrors[keyof DeleteTestRunsErrors];
+
+export type DeleteTestRunsResponses = {
     /**
      * Successful Response
      */
