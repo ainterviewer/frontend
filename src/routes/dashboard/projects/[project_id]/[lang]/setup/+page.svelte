@@ -73,7 +73,13 @@
 	// The revision the settings on screen were loaded at, for the save's If-Match.
 	$effect(() => contentRevision.set(projectId, 'settings', data.configRevision));
 	// svelte-ignore state_referenced_locally
+	// eslint-disable-next-line svelte/prefer-writable-derived -- nested form bindings need deeply reactive state
 	let config: InterviewConfig = $state(structuredClone(data.config ?? {}));
+	// SvelteKit reuses this page when switching projects from the header.
+	// Refresh editable copies when their loaded data changes too.
+	$effect(() => {
+		config = structuredClone(data.config ?? {});
+	});
 
 	function toggleProbing(strategy: ProbingStrategy, checked: boolean) {
 		const current = config.probing_strategy ?? [];
@@ -119,7 +125,11 @@
 	}
 
 	// svelte-ignore state_referenced_locally
+	// eslint-disable-next-line svelte/prefer-writable-derived -- parameter edits and array mutations need deeply reactive state
 	let externalParams: ExternalParam[] = $state(structuredClone(data.external_params ?? []));
+	$effect(() => {
+		externalParams = structuredClone(data.external_params ?? []);
+	});
 
 	const paramCount = $derived(externalParams.length);
 
@@ -177,7 +187,11 @@
 	}
 
 	// svelte-ignore state_referenced_locally
+	// eslint-disable-next-line svelte/prefer-writable-derived -- nested form bindings need deeply reactive state
 	let redirects: CompletionRedirects = $state(redirectsFrom(data.redirects));
+	$effect(() => {
+		redirects = redirectsFrom(data.redirects);
+	});
 	let savingRedirects = $state(false);
 
 	async function saveRedirects() {
