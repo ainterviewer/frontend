@@ -666,11 +666,14 @@ export function diffProse(before: string, after: string): ProseDiff {
 /**
  * A diff split at its line breaks, for a list shown an item per line. A line
  * break only one side has ends the line too, so a removed item and the item
- * added in its place read as lines of their own.
+ * added in its place read as lines of their own. Whole-line changes also
+ * start a new item: the preceding segment may have lost its final newline
+ * because it ends one side of the diff.
  */
 export function diffLines(parts: Segment[]): Segment[][] {
 	const lines: Segment[][] = [[]];
 	for (const p of parts) {
+		if (p.block && lines.at(-1)!.length) lines.push([]);
 		p.text.split('\n').forEach((text, i) => {
 			if (i > 0) lines.push([]);
 			if (text) lines.at(-1)!.push({ kind: p.kind, text });

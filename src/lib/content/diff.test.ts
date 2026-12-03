@@ -260,6 +260,18 @@ describe('diffProse', () => {
 });
 
 describe('diffLines', () => {
+	it.each([
+		['Why?', 'Why?\nHow?', ['same', 'added']],
+		['Why?\nHow?', 'Why?', ['same', 'removed']],
+		['Why?\nOld probe', 'Why?\nNew question', ['same', 'removed', 'added']]
+	])('keeps whole-line changes separate: %s → %s', (before, after, kinds) => {
+		const lines = diffLines(diffProse(before, after).parts);
+		expect(lines.map((line) => line.map((part) => part.kind))).toEqual(kinds.map((kind) => [kind]));
+		expect(lines.map((line) => line.map((part) => part.text).join(''))).toEqual([
+			...new Set([...before.split('\n'), ...after.split('\n')])
+		]);
+	});
+
 	it('gives each item a line, also where only one side breaks it', () => {
 		const lines = diffLines(
 			diffProse('Why this phone?\nWho decided?', 'Why this phone?\nWho paid?').parts
