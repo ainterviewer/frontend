@@ -4,6 +4,24 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.43] - 2026-12-03
+
+### Features
+
+- (simulations) Download interviews and delete selected runs
+- (survey) Rankings start empty and rank between a fewest and a most
+- (interviews) Download survey answers as one table
+- (interviews) Download every interview in the list without selecting them
+
+### Bug Fixes
+
+- (setup) Refresh advanced settings when switching projects
+- (guide) Keep probe changes in separate version comparison list items
+
+### Internal
+
+- (api) Regenerate the SDK
+
 ## [0.9.42] - 2026-11-29
 
 ### Internal
