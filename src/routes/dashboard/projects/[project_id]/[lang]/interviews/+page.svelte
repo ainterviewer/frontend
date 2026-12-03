@@ -20,7 +20,11 @@
 		InterviewStatus,
 		InterviewSummaryPublic
 	} from '$lib/api/types.gen';
-	import { downloadInterviews, type InterviewSelection } from '$lib/components/interview/download';
+	import {
+		downloadInterviews,
+		downloadSurveyResponses,
+		type InterviewSelection
+	} from '$lib/components/interview/download';
 	import DownloadDialog from '$lib/components/interview/DownloadDialog.svelte';
 	import GuideVersion from '$lib/components/interview/GuideVersion.svelte';
 	import DataTable from '$lib/components/table/DataTable.svelte';
@@ -663,4 +667,6 @@
 	allowArchive={downloadTarget.allowArchive}
 	onDownload={(format, archive) =>
 		downloadInterviews(project_id, downloadTarget.selection, format, archive)}
+	onDownloadSurvey={(format) =>
+		downloadSurveyResponses(project_id, downloadTarget.selection, format)}
 />
