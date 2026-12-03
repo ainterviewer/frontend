@@ -2588,6 +2588,28 @@ export type ExportMessagesRequest = {
 };
 
 /**
+ * ExportSurveyResponsesRequest
+ *
+ * The selected interviews' survey answers as one table: a row per
+ * interview, a column per survey item.
+ */
+export type ExportSurveyResponsesRequest = {
+    /**
+     * Interview Ids
+     */
+    interview_ids?: Array<string> | null;
+    filters?: InterviewFilterParams | null;
+    /**
+     * Format
+     */
+    format?: 'csv' | 'xlsx';
+    /**
+     * Timezone
+     */
+    timezone?: string | null;
+};
+
+/**
  * ExternalParam
  *
  * Definition of a single external URL query parameter.
@@ -14993,6 +15015,49 @@ export type ExportMessagesResponses = {
 };
 
 export type ExportMessagesResponse = ExportMessagesResponses[keyof ExportMessagesResponses];
+
+export type ExportSurveyResponsesData = {
+    body: ExportSurveyResponsesRequest;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/interviews/survey-responses/export';
+};
+
+export type ExportSurveyResponsesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type ExportSurveyResponsesError = ExportSurveyResponsesErrors[keyof ExportSurveyResponsesErrors];
+
+export type ExportSurveyResponsesResponses = {
+    /**
+     * Successful Response
+     */
+    200: Blob | File;
+};
+
+export type ExportSurveyResponsesResponse = ExportSurveyResponsesResponses[keyof ExportSurveyResponsesResponses];
 
 export type GenerateProjectQrData = {
     body?: never;

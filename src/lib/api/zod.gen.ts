@@ -1410,6 +1410,19 @@ export const zExportMessagesRequest = z.object({
 });
 
 /**
+ * ExportSurveyResponsesRequest
+ *
+ * The selected interviews' survey answers as one table: a row per
+ * interview, a column per survey item.
+ */
+export const zExportSurveyResponsesRequest = z.object({
+    interview_ids: z.array(z.string()).nullish(),
+    filters: zInterviewFilterParams.nullish(),
+    format: z.enum(['csv', 'xlsx']).optional().default('csv'),
+    timezone: z.string().nullish()
+});
+
+/**
  * InterviewSelection
  *
  * Interviews picked either by id or by the list's filters, never both.
@@ -6613,6 +6626,21 @@ export const zExportMessagesQuery = z.object({
  * Successful Response
  */
 export const zExportMessagesResponse = z.string();
+
+export const zExportSurveyResponsesBody = zExportSurveyResponsesRequest;
+
+export const zExportSurveyResponsesPath = z.object({
+    project_id: z.string().nullable()
+});
+
+export const zExportSurveyResponsesQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zExportSurveyResponsesResponse = z.string();
 
 export const zGenerateProjectQrPath = z.object({
     project_id: z.string().nullable()
