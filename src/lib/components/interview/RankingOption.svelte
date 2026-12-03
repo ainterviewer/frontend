@@ -48,18 +48,18 @@
 	);
 
 	const arrow =
-		'flex h-5 w-7 items-center justify-center rounded text-xs text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none disabled:invisible';
+		'flex h-5 w-6 items-center justify-center rounded text-xs text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none disabled:invisible';
 </script>
 
 <li
 	{@attach ref}
-	class="flex items-center gap-2 rounded-xl border-s-4 border-primary bg-white py-1.5 ps-1 pe-1.5 shadow-sm transition-colors {isDragging.current
+	class="flex items-center rounded-xl border-s-4 border-primary bg-white py-1.5 ps-1 pe-1.5 shadow-sm transition-colors {isDragging.current
 		? 'opacity-60 shadow-md'
 		: ''}"
 >
 	<span
 		{@attach handleRef}
-		class="flex h-8 w-6 shrink-0 touch-none items-center justify-center rounded text-gray-400 {locked
+		class="me-1.5 flex h-8 w-6 shrink-0 touch-none items-center justify-center rounded text-gray-400 {locked
 			? 'invisible'
 			: 'cursor-grab hover:bg-gray-100 hover:text-gray-600 active:cursor-grabbing'}"
 		aria-hidden="true"
@@ -71,7 +71,7 @@
 	>
 		{index + 1}
 	</span>
-	<span class="min-w-0 flex-1 text-sm leading-snug font-medium break-words text-gray-800">
+	<span class="ms-2.5 min-w-0 flex-1 text-sm leading-snug font-medium break-words text-gray-800">
 		{text}
 	</span>
 	{#if !locked}
@@ -99,7 +99,7 @@
 		</span>
 		<button
 			type="button"
-			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:ring-2 focus:ring-primary focus:outline-none"
+			class="flex h-8 w-6 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:ring-2 focus:ring-primary focus:outline-none"
 			onclick={() => onremove(index)}
 			title={remove}
 			aria-label="{remove}: {text}"

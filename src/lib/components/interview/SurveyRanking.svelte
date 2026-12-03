@@ -196,7 +196,7 @@
 						{:else}
 							<button
 								type="button"
-								class="flex w-full items-center gap-2 rounded-xl bg-white/70 py-1.5 ps-1.5 pe-3 text-start text-sm leading-snug font-medium break-words text-gray-700 shadow-sm transition-colors hover:bg-white focus:ring-2 focus:ring-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white/70"
+								class="flex w-full items-center gap-2.5 rounded-xl bg-white/70 py-1.5 ps-2.5 pe-3 text-start text-sm leading-snug font-medium break-words text-gray-700 shadow-sm transition-colors hover:bg-white focus:ring-2 focus:ring-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white/70"
 								disabled={full}
 								onclick={() => rank(position)}
 								aria-label="{t.add}: {options[position]}"
