@@ -394,6 +394,13 @@
 		openDownload(selectionBody(), selectedCount, true);
 	}
 
+	// Everything the list shows, no ticking needed: with the filters cleared,
+	// the whole project. The filters go along rather than ids, so the download
+	// covers exactly the interviews the list counted.
+	function handleDownloadAll() {
+		openDownload({ filters: currentFilters() }, totalItems, true);
+	}
+
 	function handleSingleAction(action: 'view' | 'download' | 'delete' | 'resume-link', id: string) {
 		activeDropdown = null;
 		if (action === 'resume-link') {
@@ -460,15 +467,26 @@
 
 <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
 	<h1 class="page-title mb-0">Interviews</h1>
-	<button
-		class="flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-secondary/40 hover:text-dark focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
-		onclick={loadInterviews}
-		title="Refresh"
-		aria-label="Refresh"
-		disabled={loading}
-	>
-		<i class="fa-solid fa-arrows-rotate {loading ? 'animate-spin' : ''}"></i>
-	</button>
+	<div class="flex items-center gap-1">
+		<button
+			class="flex h-9 items-center gap-2 rounded-md px-3 text-sm text-gray-600 hover:bg-secondary/40 hover:text-dark focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
+			onclick={handleDownloadAll}
+			title="Download every interview in the list"
+			disabled={!hasLoaded || totalItems === 0}
+		>
+			<i class="fa-solid fa-download text-xs"></i>
+			Download
+		</button>
+		<button
+			class="flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-secondary/40 hover:text-dark focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
+			onclick={loadInterviews}
+			title="Refresh"
+			aria-label="Refresh"
+			disabled={loading}
+		>
+			<i class="fa-solid fa-arrows-rotate {loading ? 'animate-spin' : ''}"></i>
+		</button>
+	</div>
 </div>
 
 {#if error}
