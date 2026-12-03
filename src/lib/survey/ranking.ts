@@ -4,14 +4,35 @@
  * `parse_answer` / `describe_answer`, which the server reads it back with.
  */
 
-/** How many options an answer ranks: the top N, or every option. */
-export function rankedCount(options: string[], topN?: number | null): number {
-	return topN == null ? options.length : Math.min(topN, options.length);
+type Bounds = {
+	min_entries?: number | null;
+	max_entries?: number | null;
+};
+
+/**
+ * How many options an answer ranks, `fewest` to `most`: the library's
+ * `RankingItem.fewest` / `most`. Unset, the most is every option and the
+ * fewest as many as the most; neither is ever more than there are options.
+ */
+export function rankingBounds(
+	optionCount: number,
+	{ min_entries, max_entries }: Bounds
+): { fewest: number; most: number } {
+	const most = max_entries == null ? optionCount : Math.min(max_entries, optionCount);
+	return { fewest: min_entries == null ? most : Math.min(min_entries, most), most };
 }
 
-/** The answer for an order of the options (positions in `options`), its first `count`. */
-export function encodeRankingAnswer(options: string[], order: number[], count: number): string {
-	return JSON.stringify(order.slice(0, count).map((position) => options[position]));
+/** What a ranking asks for, in words: "all 4 options", "top 3 of 4 options", "1–3 of 4 options". */
+export function describeRankingBounds(optionCount: number, bounds: Bounds): string {
+	const { fewest, most } = rankingBounds(optionCount, bounds);
+	const of = `of ${optionCount} ${optionCount === 1 ? 'option' : 'options'}`;
+	if (fewest !== most) return `${fewest}–${most} ${of}`;
+	return most === optionCount ? `all ${of.slice(3)}` : `top ${most} ${of}`;
+}
+
+/** The answer for the ranked options (positions in `options`), first choice first. */
+export function encodeRankingAnswer(options: string[], ranked: number[]): string {
+	return JSON.stringify(ranked.map((position) => options[position]));
 }
 
 /**
@@ -44,19 +65,13 @@ export function describeRankingAnswer(answer: string, options: string[]): string
 }
 
 /**
- * The order the options start in: a submitted answer's ranking first, then
- * the rest in the order shown -- this interview's drawn order where the item
- * shuffles, else as authored.
+ * The order the options are shown in, as positions in `options`: this
+ * interview's drawn order where the item shuffles, else as authored.
  */
-export function initialOrder(
-	options: string[],
-	optionOrder?: number[] | null,
-	answer?: string
-): number[] {
-	const shown =
-		optionOrder?.length === options.length ? optionOrder : options.map((_, position) => position);
-	const ranked = answer ? parseRankingAnswer(answer, options) : [];
-	return [...ranked, ...shown.filter((position) => !ranked.includes(position))];
+export function shownOrder(options: string[], optionOrder?: number[] | null): number[] {
+	return optionOrder?.length === options.length
+		? optionOrder
+		: options.map((_, position) => position);
 }
 
 /** `order` with the entry at `from` moved to `to`. */

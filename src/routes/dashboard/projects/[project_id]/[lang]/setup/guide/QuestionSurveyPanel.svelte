@@ -9,6 +9,7 @@
 	import { textDir } from '$lib/respondentText';
 	import { getGuideStore } from '$lib/stores/guideStore.svelte';
 	import { describeListBounds } from '$lib/survey/list';
+	import { describeRankingBounds } from '$lib/survey/ranking';
 
 	import AccordionPanel from './AccordionPanel.svelte';
 	import { createListReorder } from './listReorder.svelte';
@@ -76,7 +77,8 @@
 				...base,
 				options: keptOptions.length > 1 ? keptOptions : [...keptOptions, option()],
 				...shuffleOptions,
-				top_n: null
+				min_entries: null,
+				max_entries: null
 			};
 		} else if (type === 'list') {
 			question.survey_item = { type, ...base, min_entries: null, max_entries: null };
@@ -140,6 +142,31 @@
 		}
 	}
 
+	type Bounds = { min_entries?: number | null; max_entries?: number | null };
+
+	// A ranking ranks every option with neither bound set, exactly its most
+	// with only that set (the fewest then defaults to it, as migrated top-N
+	// rankings have it), and otherwise between the two. Read off the bounds
+	// like a list's mode.
+	function rankingMode(item: Bounds) {
+		if (item.min_entries == null && item.max_entries == null) return 'all';
+		if (item.min_entries == null || item.min_entries === item.max_entries) return 'exactly';
+		return 'between';
+	}
+
+	function setRankingMode(item: Bounds, mode: string, optionCount: number) {
+		if (mode === 'all') {
+			item.min_entries = null;
+			item.max_entries = null;
+		} else if (mode === 'exactly') {
+			item.max_entries = item.max_entries ?? Math.min(3, Math.max(1, optionCount - 1));
+			item.min_entries = null;
+		} else {
+			item.min_entries = 1;
+			item.max_entries = Math.max(2, item.max_entries ?? optionCount);
+		}
+	}
+
 	// The item as a respondent in the language being edited would get it,
 	// untranslated text falling back to the default language like the server's.
 	let previewItem = $derived(
@@ -155,7 +182,8 @@
 		if (!item) return '';
 		if (item.type === 'likert') return `likert-${item.ui}`;
 		if (item.type === 'list') return `list-${item.min_entries}-${item.max_entries}`;
-		if (item.type === 'ranking') return `ranking-${item.options.length}-${item.top_n}`;
+		if (item.type === 'ranking')
+			return `ranking-${item.options.length}-${item.min_entries}-${item.max_entries}`;
 		return item.type ?? '';
 	});
 
@@ -215,8 +243,8 @@
 						? `${surveyItem.rows.length} rows · ${surveyItem.options.length}-point scale (grid)`
 						: surveyItem.type === 'list'
 							? `list · ${describeListBounds(surveyItem)}`
-							: surveyItem.type === 'ranking' && surveyItem.top_n != null
-								? `top ${surveyItem.top_n} of ${surveyItem.options.length} options (ranking)`
+							: surveyItem.type === 'ranking'
+								? `ranking · ${describeRankingBounds(surveyItem.options.length, surveyItem)}`
 								: surveyItem.type === 'number' ||
 									  surveyItem.type === 'date' ||
 									  surveyItem.type === 'datetime' ||
@@ -384,41 +412,72 @@
 					</div>
 				{/if}
 				{#if surveyItem.type === 'ranking'}
+					{@const mode = rankingMode(surveyItem)}
+					{@const optionCount = surveyItem.options.length}
 					<div class="flex flex-wrap items-center gap-2 text-sm text-gray-500">
 						<span class="flex items-center gap-1">
 							Rank
 							<HoverInfo
 								iconColor="gray-500"
-								text="Respondents drag the options into order. With a top N, only their first N choices are recorded; the rest are left unranked."
+								text="Respondents pick options into their ranking one by one, none ranked to begin with. All options asks them to rank every one; exactly asks for their top N; between lets them stop anywhere from the fewest to the most."
 							></HoverInfo>
 						</span>
 						<select
 							class="rounded border-gray-200 bg-gray-50 py-1.5 pr-8 pl-2 text-sm focus:border-primary focus:ring-primary/20"
-							value={surveyItem.top_n == null ? 'all' : 'top'}
-							onchange={(e) => {
-								surveyItem.top_n =
-									(e.target as HTMLSelectElement).value === 'all'
-										? null
-										: Math.min(3, Math.max(1, surveyItem.options.length - 1));
-							}}
+							value={mode}
+							onchange={(e) =>
+								setRankingMode(surveyItem, (e.target as HTMLSelectElement).value, optionCount)}
 						>
 							<option value="all">All options</option>
-							<option value="top">Only the top</option>
+							<option value="exactly">Exactly</option>
+							<option value="between">Between</option>
 						</select>
-						{#if surveyItem.top_n != null}
+						{#if mode === 'exactly'}
 							<input
 								type="number"
 								min="1"
-								max={surveyItem.options.length}
+								max={optionCount}
 								class="w-16 rounded border-gray-200 p-1.5 text-sm focus:border-primary focus:ring-primary/20"
 								aria-label="How many to rank"
-								bind:value={surveyItem.top_n}
+								value={surveyItem.max_entries}
+								oninput={(e) => {
+									const n = (e.target as HTMLInputElement).valueAsNumber;
+									if (Number.isInteger(n) && n >= 1) {
+										surveyItem.max_entries = n;
+										surveyItem.min_entries = null;
+									}
+								}}
+							/>
+						{:else if mode === 'between'}
+							<input
+								type="number"
+								min="1"
+								max={optionCount}
+								class="w-16 rounded border-gray-200 p-1.5 text-sm focus:border-primary focus:ring-primary/20"
+								aria-label="Fewest to rank"
+								value={surveyItem.min_entries}
+								oninput={(e) => {
+									const n = (e.target as HTMLInputElement).valueAsNumber;
+									if (Number.isInteger(n) && n >= 1) surveyItem.min_entries = n;
+								}}
+							/>
+							<span>and</span>
+							<input
+								type="number"
+								min="1"
+								max={optionCount}
+								class="w-20 rounded border-gray-200 p-1.5 text-sm focus:border-primary focus:ring-primary/20"
+								aria-label="Most to rank"
+								placeholder="All ({optionCount})"
+								bind:value={surveyItem.max_entries}
 							/>
 						{/if}
 					</div>
-					{#if surveyItem.top_n != null && surveyItem.top_n > surveyItem.options.length}
+					{#if surveyItem.min_entries != null && surveyItem.max_entries != null && surveyItem.min_entries > surveyItem.max_entries}
+						<p class="text-xs text-red-600">The fewest to rank can't be more than the most.</p>
+					{:else if (surveyItem.max_entries ?? 0) > optionCount || (surveyItem.min_entries ?? 0) > optionCount}
 						<p class="text-xs text-amber-600">
-							There are only {surveyItem.options.length} options, so all of them are ranked.
+							There are only {optionCount} options, so no more than that are ranked.
 						</p>
 					{/if}
 					<label

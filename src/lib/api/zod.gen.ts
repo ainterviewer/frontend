@@ -1750,9 +1750,9 @@ export const zLikertItem = z.object({
  */
 export const zListItem = z.object({
     required: z.boolean().optional().default(true),
-    type: z.literal('list').optional().default('list'),
     min_entries: z.int().gte(1).nullish(),
-    max_entries: z.int().gte(1).nullish()
+    max_entries: z.int().gte(1).nullish(),
+    type: z.literal('list').optional().default('list')
 });
 
 /**
@@ -1880,9 +1880,10 @@ export const zLocalizedRadioItem = z.object({
  */
 export const zLocalizedRankingItem = z.object({
     required: z.boolean().optional().default(true),
+    min_entries: z.int().gte(1).nullish(),
+    max_entries: z.int().gte(1).nullish(),
     type: z.literal('ranking').optional().default('ranking'),
     options: z.array(zLocalizedOption),
-    top_n: z.int().gte(1).nullish(),
     shuffle_options: z.boolean().optional().default(false)
 });
 
@@ -2639,20 +2640,22 @@ export const zRadioItem = z.object({
  *
  * The options put in order of preference, answered as one answer.
  *
- * With `top_n` set, only that many are ranked: the answer is the respondent's
- * first `top_n` choices, and the rest are left unranked. The answer is a JSON
- * array of the ranked options' texts, first choice first (`encode_answer`),
- * read back with `parse_answer`, as positions in `options` with
- * `ranked_positions` (which is how one choice counts as one across
- * languages), or as text with `describe_answer`.
+ * The respondent picks options into the ranking one by one, none ranked to
+ * begin with, and ranks between `fewest` and `most` of them (`min_entries`
+ * and `max_entries`, an entry being a ranked option); the rest are left
+ * unranked. The answer is a JSON array of the ranked options' texts, first
+ * choice first (`encode_answer`), read back with `parse_answer`, as
+ * positions in `options` with `ranked_positions` (which is how one choice
+ * counts as one across languages), or as text with `describe_answer`.
  */
 export const zRankingItem = z.object({
     required: z.boolean().optional().default(true),
     options: z.array(z.string()),
     shuffle_options: z.boolean().optional().default(false),
     option_order: z.array(z.int()).nullish(),
-    type: z.literal('ranking').optional().default('ranking'),
-    top_n: z.int().gte(1).nullish()
+    min_entries: z.int().gte(1).nullish(),
+    max_entries: z.int().gte(1).nullish(),
+    type: z.literal('ranking').optional().default('ranking')
 });
 
 /**

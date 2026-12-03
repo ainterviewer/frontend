@@ -3,35 +3,37 @@
 	import { untrack } from 'svelte';
 
 	/**
-	 * One option of a ranking: dragged by its handle, or moved a place at a
-	 * time with its buttons, which is also how it moves from the keyboard and
-	 * where dragging is awkward.
+	 * One ranked option: dragged by its handle, or moved a place at a time
+	 * with its buttons, which is also how it moves from the keyboard and where
+	 * dragging is awkward. Its last button takes it out of the ranking.
 	 */
 	let {
 		id,
 		index,
 		group,
 		text,
-		rank,
 		count,
 		locked,
 		moveUp,
 		moveDown,
-		onmove
+		remove,
+		onmove,
+		onremove
 	}: {
 		id: string;
+		/** Its place in the ranking, from 0: its rank less one. */
 		index: number;
 		/** The ranking it belongs to, so two rankings on a page stay apart. */
 		group: string;
 		text: string;
-		/** Its rank, from 1, or null when it falls outside the top N. */
-		rank: number | null;
-		/** How many options there are. */
+		/** How many options are ranked. */
 		count: number;
 		locked: boolean;
 		moveUp: string;
 		moveDown: string;
+		remove: string;
 		onmove: (from: number, to: number) => void;
+		onremove: (index: number) => void;
 	} = $props();
 
 	const { ref, handleRef, isDragging } = useSortable(
@@ -44,14 +46,16 @@
 			disabled: () => locked
 		}))
 	);
+
+	const arrow =
+		'flex h-5 w-7 items-center justify-center rounded text-xs text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none disabled:invisible';
 </script>
 
 <li
 	{@attach ref}
-	class="flex items-center gap-2 rounded-xl border-s-4 bg-white py-1.5 ps-1 pe-1.5 shadow-sm transition-colors {rank !=
-	null
-		? 'border-primary'
-		: 'border-transparent'} {isDragging.current ? 'opacity-60 shadow-md' : ''}"
+	class="flex items-center gap-2 rounded-xl border-s-4 border-primary bg-white py-1.5 ps-1 pe-1.5 shadow-sm transition-colors {isDragging.current
+		? 'opacity-60 shadow-md'
+		: ''}"
 >
 	<span
 		{@attach handleRef}
@@ -63,12 +67,9 @@
 		<i class="fa-solid fa-grip-vertical"></i>
 	</span>
 	<span
-		class="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums {rank !=
-		null
-			? 'bg-primary text-white'
-			: 'bg-gray-100 text-gray-400'}"
+		class="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-white tabular-nums"
 	>
-		{rank ?? '–'}
+		{index + 1}
 	</span>
 	<span class="min-w-0 flex-1 text-sm leading-snug font-medium break-words text-gray-800">
 		{text}
@@ -77,7 +78,7 @@
 		<span class="flex shrink-0 flex-col">
 			<button
 				type="button"
-				class="flex h-5 w-7 items-center justify-center rounded text-xs text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none disabled:invisible"
+				class={arrow}
 				disabled={index === 0}
 				onclick={() => onmove(index, index - 1)}
 				title={moveUp}
@@ -87,7 +88,7 @@
 			</button>
 			<button
 				type="button"
-				class="flex h-5 w-7 items-center justify-center rounded text-xs text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:ring-2 focus:ring-primary focus:outline-none disabled:invisible"
+				class={arrow}
 				disabled={index === count - 1}
 				onclick={() => onmove(index, index + 1)}
 				title={moveDown}
@@ -96,5 +97,14 @@
 				<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
 			</button>
 		</span>
+		<button
+			type="button"
+			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:ring-2 focus:ring-primary focus:outline-none"
+			onclick={() => onremove(index)}
+			title={remove}
+			aria-label="{remove}: {text}"
+		>
+			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+		</button>
 	{/if}
 </li>

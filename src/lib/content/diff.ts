@@ -106,6 +106,8 @@ const LABELS: Record<string, string> = {
 	with_other: 'With an "Other" option',
 	shuffle_options: 'Shuffled options',
 	shuffle_rows: 'Shuffled rows',
+	min_entries: 'Fewest entries',
+	max_entries: 'Most entries',
 	ui: 'Shown as',
 	min: 'Min',
 	max: 'Max',

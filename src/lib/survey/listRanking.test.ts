@@ -10,11 +10,12 @@ import {
 } from './list';
 import {
 	describeRankingAnswer,
+	describeRankingBounds,
 	encodeRankingAnswer,
-	initialOrder,
 	moveTo,
 	parseRankingAnswer,
-	rankedCount
+	rankingBounds,
+	shownOrder
 } from './ranking';
 
 const SKIP = '<|skipquestion|>';
@@ -66,14 +67,28 @@ describe('list bounds', () => {
 });
 
 describe('ranking answer', () => {
-	it('ranks every option, or the top N', () => {
-		expect(rankedCount(OPTIONS)).toBe(4);
-		expect(rankedCount(OPTIONS, 2)).toBe(2);
-		expect(rankedCount(OPTIONS, 9)).toBe(4);
+	it.each([
+		[{}, 4, 4],
+		[{ max_entries: 2 }, 2, 2],
+		[{ max_entries: 9 }, 4, 4],
+		[{ min_entries: 1 }, 1, 4],
+		[{ min_entries: 1, max_entries: 3 }, 1, 3],
+		[{ min_entries: 6 }, 4, 4]
+	])(
+		'ranks between its bounds within the options, as the library does: %o',
+		(bounds, fewest, most) => {
+			expect(rankingBounds(OPTIONS.length, bounds)).toEqual({ fewest, most });
+		}
+	);
+
+	it('describes its bounds', () => {
+		expect(describeRankingBounds(4, {})).toBe('all 4 options');
+		expect(describeRankingBounds(4, { max_entries: 2 })).toBe('top 2 of 4 options');
+		expect(describeRankingBounds(4, { min_entries: 1, max_entries: 3 })).toBe('1–3 of 4 options');
 	});
 
-	it('is the first `count` options of the order, by text', () => {
-		expect(JSON.parse(encodeRankingAnswer(OPTIONS, [3, 0, 1, 2], 2))).toEqual(['Brand', 'Price']);
+	it('is the ranked options, by text', () => {
+		expect(JSON.parse(encodeRankingAnswer(OPTIONS, [3, 0]))).toEqual(['Brand', 'Price']);
 	});
 
 	it('parses back to positions, dropping unknown and repeated options', () => {
@@ -90,14 +105,11 @@ describe('ranking answer', () => {
 		expect(describeRankingAnswer(SKIP, OPTIONS)).toBe(SKIP);
 	});
 
-	it('starts in the order shown, a submitted ranking first', () => {
-		expect(initialOrder(OPTIONS)).toEqual([0, 1, 2, 3]);
-		expect(initialOrder(OPTIONS, [2, 0, 3, 1])).toEqual([2, 0, 3, 1]);
-		expect(initialOrder(OPTIONS, [2, 0, 3, 1], JSON.stringify(['Brand', 'Quality']))).toEqual([
-			3, 1, 2, 0
-		]);
+	it('shows the options in the drawn order, else as authored', () => {
+		expect(shownOrder(OPTIONS)).toEqual([0, 1, 2, 3]);
+		expect(shownOrder(OPTIONS, [2, 0, 3, 1])).toEqual([2, 0, 3, 1]);
 		// An order drawn for other options is not this item's.
-		expect(initialOrder(OPTIONS, [1, 0])).toEqual([0, 1, 2, 3]);
+		expect(shownOrder(OPTIONS, [1, 0])).toEqual([0, 1, 2, 3]);
 	});
 
 	it('moves an entry within bounds only', () => {

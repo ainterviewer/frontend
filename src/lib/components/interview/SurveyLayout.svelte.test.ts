@@ -77,6 +77,14 @@ const CASES = {
 	'checkbox-few': { type: 'checkbox', options: ['Kaffe', 'Te'] },
 	'checkbox-many-other': { type: 'checkbox', options: many, with_other: true },
 	'checkbox-sentences': { type: 'checkbox', options: sentences },
+	'ranking-few': { type: 'ranking', options: ['Pris', 'Kvalitet', 'Levering'] },
+	'ranking-many-top': { type: 'ranking', options: many, max_entries: 3 },
+	'ranking-sentences-between': {
+		type: 'ranking',
+		options: sentences,
+		min_entries: 1,
+		max_entries: 2
+	},
 	'likert-3': { type: 'likert', ui: 'radio', options: ['Nej', 'Måske', 'Ja'] },
 	'likert-5-agree': { type: 'likert', ui: 'radio', options: agree },
 	'likert-6-dont-know': { type: 'likert', ui: 'radio', options: dontKnow },

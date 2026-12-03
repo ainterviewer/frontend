@@ -9,6 +9,7 @@
 	import EmailPreview from '$lib/components/preview/EmailPreview.svelte';
 	import WelcomePreview from '$lib/components/preview/WelcomePreview.svelte';
 	import { describeListBounds } from '$lib/survey/list';
+	import { describeRankingBounds } from '$lib/survey/ranking';
 	import { portal } from '$lib/utils/portal';
 	import { sanitizeMarkup } from '$lib/utils/sanitize';
 
@@ -350,9 +351,10 @@
 															<li class="text-gray-500 italic">Other…</li>
 														{/if}
 													</ul>
-													{#if item.type === 'ranking' && item.top_n != null}
+													{#if item.type === 'ranking'}
 														<p class="mt-1 text-xs text-gray-500">
-															<i class="fa-solid fa-ranking-star"></i> top {item.top_n} ranked
+															<i class="fa-solid fa-ranking-star"></i>
+															{describeRankingBounds(item.options.length, item)} ranked
 														</p>
 													{/if}
 													{#if 'shuffle_options' in item && item.shuffle_options}

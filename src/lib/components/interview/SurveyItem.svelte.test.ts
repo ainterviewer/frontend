@@ -445,7 +445,15 @@ describe('ranking', () => {
 	const options = ['Pris', 'Kvalitet', 'Levering'];
 
 	function ranked(container: HTMLElement) {
-		return [...container.querySelectorAll('li span.flex-1')].map((el) => el.textContent?.trim());
+		return [...container.querySelectorAll('[data-testid="ranked"] li span.flex-1')].map((el) =>
+			el.textContent?.trim()
+		);
+	}
+
+	function unranked(container: HTMLElement) {
+		return [...container.querySelectorAll('[data-testid="unranked"] li')].map((el) =>
+			el.textContent?.trim()
+		);
 	}
 
 	async function ranking(props: Record<string, unknown>) {
@@ -461,19 +469,43 @@ describe('ranking', () => {
 		return { screen, given: () => given };
 	}
 
-	test('starts in the drawn order and submits the order the arrows leave', async () => {
-		const { screen, given } = await ranking({ shuffle_options: true, option_order: [2, 0, 1] });
+	async function rank(screen: Awaited<ReturnType<typeof render>>, ...texts: string[]) {
+		for (const text of texts) await screen.getByRole('button', { name: `Rank: ${text}` }).click();
+	}
+
+	test('starts with nothing ranked, the options in the drawn order', async () => {
+		const { screen } = await ranking({ shuffle_options: true, option_order: [2, 0, 1] });
+		expect(ranked(screen.container)).toEqual([]);
+		expect(unranked(screen.container)).toEqual(['Levering', 'Pris', 'Kvalitet']);
+		await expect
+			.element(screen.getByText('Choose the options below in order of preference'))
+			.toBeVisible();
+		await expect.element(screen.getByRole('button', { name: 'Submit ranking' })).toBeDisabled();
+	});
+
+	test('ranks options in the order picked, and submits the order the arrows leave', async () => {
+		const { screen, given } = await ranking({});
+		await rank(screen, 'Levering', 'Pris', 'Kvalitet');
 		expect(ranked(screen.container)).toEqual(['Levering', 'Pris', 'Kvalitet']);
+		expect(unranked(screen.container)).toEqual([]);
 		await screen.getByRole('button', { name: 'Move up: Kvalitet' }).click();
-		expect(ranked(screen.container)).toEqual(['Levering', 'Kvalitet', 'Pris']);
 		await screen.getByRole('button', { name: 'Submit ranking' }).click();
 		expect(JSON.parse(given())).toEqual(['Levering', 'Kvalitet', 'Pris']);
 	});
 
-	test('an option dragged by its handle moves to where it is dropped', async () => {
+	test('a removed option goes back among the unranked, in its shown place', async () => {
 		const { screen } = await ranking({});
+		await rank(screen, 'Levering', 'Pris');
+		await screen.getByRole('button', { name: 'Remove: Levering' }).click();
+		expect(ranked(screen.container)).toEqual(['Pris']);
+		expect(unranked(screen.container)).toEqual(['Kvalitet', 'Levering']);
+	});
+
+	test('a ranked option dragged by its handle moves to where it is dropped', async () => {
+		const { screen } = await ranking({});
+		await rank(screen, 'Pris', 'Kvalitet', 'Levering');
 		const handles = screen.container.querySelectorAll<HTMLElement>('li > span.cursor-grab');
-		const rows = screen.container.querySelectorAll<HTMLElement>('li');
+		const rows = screen.container.querySelectorAll<HTMLElement>('[data-testid="ranked"] li');
 		const from = handles[2].getBoundingClientRect();
 		const to = rows[0].getBoundingClientRect();
 		await userEvent.dragAndDrop(page.elementLocator(handles[2]), page.elementLocator(rows[0]), {
@@ -485,8 +517,11 @@ describe('ranking', () => {
 
 	test('the options step aside while one is dragged, and Escape puts them back', async () => {
 		const { screen } = await ranking({});
+		await rank(screen, 'Pris', 'Kvalitet', 'Levering');
 		const handle = screen.container.querySelectorAll<HTMLElement>('li > span.cursor-grab')[2];
-		const top = screen.container.querySelectorAll<HTMLElement>('li')[0].getBoundingClientRect();
+		const top = screen.container
+			.querySelectorAll<HTMLElement>('[data-testid="ranked"] li')[0]
+			.getBoundingClientRect();
 		const start = handle.getBoundingClientRect();
 		const at = (x: number, y: number) => ({
 			bubbles: true,
@@ -510,13 +545,24 @@ describe('ranking', () => {
 		await expect.poll(() => ranked(screen.container)).toEqual(['Pris', 'Kvalitet', 'Levering']);
 	});
 
-	test('a top-N ranking submits only its first N', async () => {
-		const { screen, given } = await ranking({ top_n: 2 });
-		await expect.element(screen.getByText('Drag your top 2 to the top')).toBeVisible();
-		await expect.element(screen.getByText('Not ranked')).toBeVisible();
-		await screen.getByRole('button', { name: 'Move up: Levering' }).click();
+	test('a top-N ranking takes exactly N', async () => {
+		const { screen, given } = await ranking({ max_entries: 2 });
+		await expect.element(screen.getByText('Rank your top 2')).toBeVisible();
+		const submit = screen.getByRole('button', { name: 'Submit ranking' });
+		await rank(screen, 'Levering');
+		await expect.element(submit).toBeDisabled();
+		await rank(screen, 'Pris');
+		await expect.element(screen.getByRole('button', { name: 'Rank: Kvalitet' })).toBeDisabled();
+		await submit.click();
+		expect(JSON.parse(given())).toEqual(['Levering', 'Pris']);
+	});
+
+	test('a ranking between bounds can be submitted anywhere from the fewest to the most', async () => {
+		const { screen, given } = await ranking({ min_entries: 1, max_entries: 2 });
+		await expect.element(screen.getByText('Rank between 1 and 2')).toBeVisible();
+		await rank(screen, 'Kvalitet');
 		await screen.getByRole('button', { name: 'Submit ranking' }).click();
-		expect(JSON.parse(given())).toEqual(['Pris', 'Levering']);
+		expect(JSON.parse(given())).toEqual(['Kvalitet']);
 	});
 
 	test('a submitted answer is shown in its order, without controls', async () => {
@@ -524,7 +570,8 @@ describe('ranking', () => {
 			readonly: true,
 			answer: JSON.stringify(['Levering', 'Pris'])
 		});
-		expect(ranked(screen.container)).toEqual(['Levering', 'Pris', 'Kvalitet']);
+		expect(ranked(screen.container)).toEqual(['Levering', 'Pris']);
+		expect(unranked(screen.container)).toEqual(['Kvalitet']);
 		await expect.element(screen.getByRole('button').first()).not.toBeInTheDocument();
 	});
 });

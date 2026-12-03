@@ -4096,21 +4096,21 @@ export type ListItem = {
      */
     required?: boolean;
     /**
-     * Type
-     */
-    type?: 'list';
-    /**
      * Min Entries
      *
-     * The fewest entries the answer may hold; unset, one when the item is required.
+     * The fewest entries the answer may hold; unset, the item's default (a list: one when required; a ranking: as many as its most).
      */
     min_entries?: number | null;
     /**
      * Max Entries
      *
-     * The most entries the answer may hold; unset, no limit. Equal to `min_entries`, the respondent fills a fixed number.
+     * The most entries the answer may hold; unset, the item's default (a list: no limit; a ranking: every option). Equal to `min_entries`, the respondent gives a fixed number.
      */
     max_entries?: number | null;
+    /**
+     * Type
+     */
+    type?: 'list';
 };
 
 /**
@@ -4515,6 +4515,18 @@ export type LocalizedRankingItem = {
      */
     required?: boolean;
     /**
+     * Min Entries
+     *
+     * The fewest entries the answer may hold; unset, the item's default (a list: one when required; a ranking: as many as its most).
+     */
+    min_entries?: number | null;
+    /**
+     * Max Entries
+     *
+     * The most entries the answer may hold; unset, the item's default (a list: no limit; a ranking: every option). Equal to `min_entries`, the respondent gives a fixed number.
+     */
+    max_entries?: number | null;
+    /**
      * Type
      */
     type?: 'ranking';
@@ -4522,12 +4534,6 @@ export type LocalizedRankingItem = {
      * Options
      */
     options: Array<LocalizedOption>;
-    /**
-     * Top N
-     *
-     * Rank only the first this many options; unset, rank all.
-     */
-    top_n?: number | null;
     /**
      * Shuffle Options
      *
@@ -6199,12 +6205,13 @@ export type RadioItem = {
  *
  * The options put in order of preference, answered as one answer.
  *
- * With `top_n` set, only that many are ranked: the answer is the respondent's
- * first `top_n` choices, and the rest are left unranked. The answer is a JSON
- * array of the ranked options' texts, first choice first (`encode_answer`),
- * read back with `parse_answer`, as positions in `options` with
- * `ranked_positions` (which is how one choice counts as one across
- * languages), or as text with `describe_answer`.
+ * The respondent picks options into the ranking one by one, none ranked to
+ * begin with, and ranks between `fewest` and `most` of them (`min_entries`
+ * and `max_entries`, an entry being a ranked option); the rest are left
+ * unranked. The answer is a JSON array of the ranked options' texts, first
+ * choice first (`encode_answer`), read back with `parse_answer`, as
+ * positions in `options` with `ranked_positions` (which is how one choice
+ * counts as one across languages), or as text with `describe_answer`.
  */
 export type RankingItem = {
     /**
@@ -6228,15 +6235,21 @@ export type RankingItem = {
      */
     option_order?: Array<number> | null;
     /**
+     * Min Entries
+     *
+     * The fewest entries the answer may hold; unset, the item's default (a list: one when required; a ranking: as many as its most).
+     */
+    min_entries?: number | null;
+    /**
+     * Max Entries
+     *
+     * The most entries the answer may hold; unset, the item's default (a list: no limit; a ranking: every option). Equal to `min_entries`, the respondent gives a fixed number.
+     */
+    max_entries?: number | null;
+    /**
      * Type
      */
     type?: 'ranking';
-    /**
-     * Top N
-     *
-     * Rank only the first this many options; unset, rank all.
-     */
-    top_n?: number | null;
 };
 
 /**

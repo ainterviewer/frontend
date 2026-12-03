@@ -11,8 +11,8 @@
 	 *
 	 * Ranks run dark to light, first choice darkest: a rank has a direction,
 	 * unlike a Likert scale (see `scaleColors`), and the eye should land on
-	 * how often an option came first. In a top-N ranking a respondent who
-	 * left an option out of their top N is the bar's grey tail.
+	 * how often an option came first. Where respondents rank fewer than every
+	 * option, one who left an option unranked is the bar's grey tail.
 	 *
 	 * Not split by language, for the reason `GridBars` gives.
 	 */
@@ -24,7 +24,11 @@
 	let ranks = $derived(options[0]?.counts.length ?? 0);
 	// Dark first: `scaleColors` runs light to dark.
 	let colors = $derived([...scaleColors(ranks)].reverse());
-	let topN = $derived(ranks < options.length);
+	// Whether anyone left an option unranked: a ranking of fewer than every
+	// option, or one whose respondents may stop before ranking them all.
+	let partial = $derived(
+		ranks < options.length || options.some((option) => option.n_ranked < answered)
+	);
 
 	function ordinal(rank: number) {
 		const tens = rank % 100;
@@ -38,7 +42,7 @@
 			count: count.count,
 			color: colors[index]
 		}));
-		if (topN) {
+		if (partial) {
 			parts.push({
 				label: 'Not ranked',
 				count: Math.max(answered - option.n_ranked, 0),
@@ -58,7 +62,7 @@
 				{ordinal(index + 1)}
 			</li>
 		{/each}
-		{#if topN}
+		{#if partial}
 			<li class="flex items-center gap-1.5">
 				<span class="h-2.5 w-2.5 shrink-0 rounded-sm" style:background-color={WRITE_IN_COLOR}
 				></span>

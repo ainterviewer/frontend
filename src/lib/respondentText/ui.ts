@@ -103,11 +103,19 @@ export interface UiText {
 	ranking: {
 		/** The legend when every option is ranked. */
 		legend: string;
-		/** The legend when only the first `n` are. */
+		/** The legend when exactly `n` are, fewer than all. */
 		legendTop: (n: number) => string;
+		/** The legend when between `min` and `max` are. */
+		legendBetween: (min: number, max: number) => string;
+		/** In the ranking while it is empty: how to fill it. */
+		empty: string;
+		/** Accessible name of an unranked option's button, before its text: ranks it next. */
+		add: string;
+		/** Accessible name of a ranked option's button, before its text: unranks it. */
+		remove: string;
 		moveUp: string;
 		moveDown: string;
-		/** Above the options past the top `n`. */
+		/** Above the options not (yet) in the ranking. */
 		notRanked: string;
 		submit: string;
 	};
@@ -202,8 +210,12 @@ const UI: Record<Lang, UiText> = {
 			submit: 'Submit answers'
 		},
 		ranking: {
-			legend: 'Drag into order',
-			legendTop: (n) => `Drag your top ${n} to the top`,
+			legend: 'Rank all the options',
+			legendTop: (n) => `Rank your top ${n}`,
+			legendBetween: (min, max) => `Rank between ${min} and ${max}`,
+			empty: 'Choose the options below in order of preference',
+			add: 'Rank',
+			remove: 'Remove',
 			moveUp: 'Move up',
 			moveDown: 'Move down',
 			notRanked: 'Not ranked',
@@ -284,8 +296,12 @@ const UI: Record<Lang, UiText> = {
 			submit: 'Send svar'
 		},
 		ranking: {
-			legend: 'Sortér ved at trække',
-			legendTop: (n) => `Træk dine ${n} foretrukne øverst`,
+			legend: 'Rangér alle mulighederne',
+			legendTop: (n) => `Rangér dine ${n} foretrukne`,
+			legendBetween: (min, max) => `Rangér mellem ${min} og ${max}`,
+			empty: 'Vælg mulighederne nedenfor i den rækkefølge, du foretrækker dem',
+			add: 'Rangér',
+			remove: 'Fjern',
 			moveUp: 'Flyt op',
 			moveDown: 'Flyt ned',
 			notRanked: 'Ikke rangeret',
@@ -371,8 +387,12 @@ const UI: Record<Lang, UiText> = {
 			submit: 'Antworten senden'
 		},
 		ranking: {
-			legend: 'In Reihenfolge ziehen',
-			legendTop: (n) => `Ziehen Sie Ihre Top ${n} nach oben`,
+			legend: 'Bringen Sie alle Optionen in eine Rangfolge',
+			legendTop: (n) => `Bringen Sie Ihre Top ${n} in eine Rangfolge`,
+			legendBetween: (min, max) => `Bringen Sie ${min} bis ${max} Optionen in eine Rangfolge`,
+			empty: 'Wählen Sie die Optionen unten in der Reihenfolge Ihrer Präferenz',
+			add: 'Einstufen',
+			remove: 'Entfernen',
 			moveUp: 'Nach oben',
 			moveDown: 'Nach unten',
 			notRanked: 'Nicht eingestuft',
@@ -459,8 +479,12 @@ const UI: Record<Lang, UiText> = {
 			submit: 'Enviar respuestas'
 		},
 		ranking: {
-			legend: 'Arrastra para ordenar',
-			legendTop: (n) => `Arrastra tus ${n} primeras opciones arriba`,
+			legend: 'Ordena todas las opciones',
+			legendTop: (n) => `Ordena tus ${n} opciones preferidas`,
+			legendBetween: (min, max) => `Ordena entre ${min} y ${max} opciones`,
+			empty: 'Elige las opciones de abajo en orden de preferencia',
+			add: 'Clasificar',
+			remove: 'Quitar',
 			moveUp: 'Subir',
 			moveDown: 'Bajar',
 			notRanked: 'Sin clasificar',
@@ -546,8 +570,12 @@ const UI: Record<Lang, UiText> = {
 			submit: 'Envoyer les réponses'
 		},
 		ranking: {
-			legend: 'Faites glisser pour classer',
-			legendTop: (n) => `Placez vos ${n} premiers choix en haut`,
+			legend: 'Classez toutes les options',
+			legendTop: (n) => `Classez vos ${n} choix préférés`,
+			legendBetween: (min, max) => `Classez entre ${min} et ${max} options`,
+			empty: 'Choisissez les options ci-dessous par ordre de préférence',
+			add: 'Classer',
+			remove: 'Retirer',
 			moveUp: 'Monter',
 			moveDown: 'Descendre',
 			notRanked: 'Non classé',
@@ -635,9 +663,13 @@ const UI: Record<Lang, UiText> = {
 			submit: 'إرسال الإجابات'
 		},
 		ranking: {
-			legend: 'يُرجى الترتيب بالسحب',
+			legend: 'يُرجى ترتيب جميع الخيارات',
 			legendTop: (n) =>
-				`يُرجى سحب أهم ${arCount(n, { one: 'خيار واحد', two: 'خيارين', few: 'خيارات', many: 'خيار' })} إلى الأعلى`,
+				`يُرجى ترتيب أهم ${arCount(n, { one: 'خيار واحد', two: 'خيارين', few: 'خيارات', many: 'خيار' })}`,
+			legendBetween: (min, max) => `يُرجى ترتيب ما بين ${min} و${max} من الخيارات`,
+			empty: 'يُرجى اختيار الخيارات أدناه حسب ترتيب تفضيلك',
+			add: 'ترتيب',
+			remove: 'إزالة',
 			moveUp: 'نقل للأعلى',
 			moveDown: 'نقل للأسفل',
 			notRanked: 'غير مرتّب',
@@ -723,8 +755,12 @@ const UI: Record<Lang, UiText> = {
 			submit: 'Tuma majibu'
 		},
 		ranking: {
-			legend: 'Buruta ili kupanga',
-			legendTop: (n) => `Buruta chaguo zako ${n} bora hadi juu`,
+			legend: 'Panga chaguo zote',
+			legendTop: (n) => `Panga chaguo zako ${n} bora`,
+			legendBetween: (min, max) => `Panga kati ya chaguo ${min} na ${max}`,
+			empty: 'Chagua chaguo zilizo hapa chini kwa mpangilio unaopendelea',
+			add: 'Panga',
+			remove: 'Ondoa',
 			moveUp: 'Sogeza juu',
 			moveDown: 'Sogeza chini',
 			notRanked: 'Hazijapangwa',

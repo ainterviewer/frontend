@@ -9,6 +9,7 @@ import type {
 } from '$lib/guide/types';
 import { projectImageUrl } from '$lib/guideImages';
 import { describeListBounds } from '$lib/survey/list';
+import { describeRankingBounds } from '$lib/survey/ranking';
 import { formatDay } from '$lib/utils/datetime';
 
 // pdfmake doesn't ship type declarations — use a generic record type for doc nodes.
@@ -112,10 +113,7 @@ function buildSurveyItemContent(item: SurveyItem): PdfNode[] {
 		}
 		if (item.type === 'ranking') {
 			content.push({
-				text:
-					item.top_n != null
-						? `Respondents rank their top ${item.top_n}`
-						: 'Respondents rank every option',
+				text: `Respondents rank ${describeRankingBounds(item.options.length, item)}`,
 				fontSize: 9,
 				italics: true,
 				margin: [12, 0, 0, 4]

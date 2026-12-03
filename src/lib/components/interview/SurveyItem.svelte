@@ -386,7 +386,8 @@
 	<SurveyRanking
 		options={surveyItem.options}
 		optionOrder={surveyItem.option_order}
-		topN={surveyItem.top_n}
+		min_entries={surveyItem.min_entries}
+		max_entries={surveyItem.max_entries}
 		{answer}
 		{readonly}
 		{preview}
