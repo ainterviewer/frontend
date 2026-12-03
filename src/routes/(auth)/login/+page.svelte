@@ -32,6 +32,7 @@
 
 	// Matches the backend's six-digit login codes.
 	const CODE_LENGTH = 6;
+	const signInFallback = 'Sign-in is temporarily unavailable. Please try again in a moment.';
 
 	async function handleLogin(event: Event) {
 		event.preventDefault();
@@ -56,8 +57,7 @@
 			} else if (hasErrorCode(error, 'email_not_verified')) {
 				step = 'notVerified';
 			} else if (error) {
-				// Wrong credentials, or a code sent too recently to send another.
-				errorMessage = errorDetail(error, 'Invalid email or password');
+				errorMessage = errorDetail(error, signInFallback);
 			} else {
 				// 200 + cookies: 2FA disabled, normal login.
 				// eslint-disable-next-line svelte/no-navigation-without-resolve -- loginNext only returns /dashboard paths
@@ -68,8 +68,8 @@
 		}
 	}
 
-	async function handleVerifyCode(event: Event) {
-		event.preventDefault();
+	async function verifyCode() {
+		if (isLoading) return;
 		errorMessage = '';
 		isLoading = true;
 
@@ -79,8 +79,7 @@
 			});
 
 			if (error) {
-				// An invalid or expired code, or too many attempts at one.
-				errorMessage = errorDetail(error, 'That code is invalid or has expired.');
+				errorMessage = errorDetail(error, signInFallback);
 			} else {
 				// eslint-disable-next-line svelte/no-navigation-without-resolve -- loginNext only returns /dashboard paths
 				await goto(next);
@@ -254,7 +253,13 @@
 					</button>
 				</p>
 			{:else if step === 'twoFactor'}
-				<form onsubmit={handleVerifyCode} class="space-y-6">
+				<form
+					onsubmit={(event) => {
+						event.preventDefault();
+						verifyCode();
+					}}
+					class="space-y-6"
+				>
 					{#if errorMessage}
 						<div class="rounded-md bg-red-50 p-4">
 							<div class="flex">
@@ -281,8 +286,7 @@
 							pasteTransformer={(text) => text.replace(/\D/g, '')}
 							disabled={isLoading}
 							bind:value={code}
-							onComplete={(event: Event) =>
-								(event.target as HTMLInputElement).form?.requestSubmit()}
+							onComplete={verifyCode}
 							class="mt-1 flex gap-2 has-disabled:opacity-50"
 						>
 							{#snippet children({ cells })}
