@@ -87,7 +87,7 @@
 		style="--table-max-h: calc(100vh - 2.75rem - 5rem - 2.5rem - 3.5rem)"
 		class={[
 			'mt-11 flex h-[calc(100vh-2.75rem)] flex-col items-center overflow-y-auto rounded-b-[10px] border-r-6 border-b-6 border-r-dark border-b-dark bg-light py-10 transition-all duration-500',
-			sidebar.collapsed ? 'ml-[70px]' : 'ml-[250px]'
+			sidebar.collapsed ? 'ml-[70px]' : 'ml-sidebar-expanded'
 		].join(' ')}
 	>
 		<!-- shrink-0: as a flex item of the scrolling <main> it would otherwise

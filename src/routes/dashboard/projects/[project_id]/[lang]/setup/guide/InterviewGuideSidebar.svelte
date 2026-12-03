@@ -34,9 +34,7 @@
 
 	const sensors = [PointerSensor, KeyboardSensor];
 
-	// The main nav sidebar is 250px when expanded and 70px when collapsed, so a
-	// collapsed nav frees up 180px for the page content. Keep the outline visible
-	// on correspondingly narrower viewports in that case.
+	// Collapsing the main nav frees up room for the guide outline on narrower viewports.
 	let visibilityClass = $derived(sidebar.collapsed ? 'min-[1100px]:block' : 'xl:block');
 
 	// The sidebar is sticky, but until it sticks it sits below the page heading,

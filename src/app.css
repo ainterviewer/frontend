@@ -13,6 +13,7 @@
 /* Theme  */
 
 @theme {
+	--spacing-sidebar-expanded: 17rem;
 	--color-primary: #196858;
 	--color-dark: #1c2826;
 	--color-light: #ffffff;
