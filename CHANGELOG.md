@@ -4,6 +4,12 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.46] - 2026-12-04
+
+### Preview
+
+- [interview_flow] (guide) Add interactive interview flow view
+
 ## [0.9.45] - 2026-12-04
 
 ### Features
