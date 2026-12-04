@@ -93,10 +93,6 @@
 			}))
 	);
 
-	let firstProjectId = $derived(
-		visibleFolders.find((folder) => folder.projects.length)?.projects[0].id
-	);
-
 	let archivedCount = $derived(
 		folders.reduce(
 			(count, folder) =>
@@ -547,7 +543,6 @@
 								class="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
 								onclick={(e) => toggleDropdown(e, project.id)}
 								aria-label="Project actions"
-								data-tour={project.id === firstProjectId ? 'project-actions' : undefined}
 							>
 								<i class="fa-solid fa-ellipsis-vertical"></i>
 							</button>
