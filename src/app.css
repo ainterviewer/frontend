@@ -13,7 +13,8 @@
 /* Theme  */
 
 @theme {
-	--spacing-sidebar-expanded: 17rem;
+	/* Keep the original 250px width at the default font size and scale with the labels. */
+	--spacing-sidebar-expanded: 15.625rem;
 	--color-primary: #196858;
 	--color-dark: #1c2826;
 	--color-light: #ffffff;

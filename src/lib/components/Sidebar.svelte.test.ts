@@ -18,6 +18,9 @@ test.each([16, 20, 24])('the active Interview Guide label and arrow fit at %ipx'
 	try {
 		const { container } = await render(Sidebar, { items: projectSidebarItems });
 		await document.fonts.ready;
+		if (size === 16) {
+			expect(container.querySelector('#sidebar')!.getBoundingClientRect().width).toBe(250);
+		}
 		const link = container.querySelector<HTMLAnchorElement>('a.active')!;
 		const label = link.querySelector<HTMLElement>('.item')!;
 		expect(label.textContent).toBe('Interview Guide');
