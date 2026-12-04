@@ -66,6 +66,7 @@ function renderConditions(
 ): RenderedCondition[] {
 	return conditions.map((condition) => ({
 		...condition,
+		end_message: condition.end_message ? pick(condition.end_message, languages) || null : null,
 		blocks: condition.blocks.map((block) => {
 			const target = resolveConditionTarget(block.question_context, sections, questionsMap);
 			const options = conditionOptions(target.question?.survey_item) ?? [];

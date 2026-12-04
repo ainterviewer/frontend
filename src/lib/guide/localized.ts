@@ -68,6 +68,9 @@ export function questionTexts(q: GuideQuestion): LocalizedText[] {
 		texts.push(q.survey_item.min_label ?? {}, q.survey_item.max_label ?? {});
 	}
 	if (q.image) texts.push(q.image.description, q.image.alt, q.image.primer);
+	for (const condition of q.conditions) {
+		if (condition.end_message) texts.push(condition.end_message);
+	}
 	return texts;
 }
 
@@ -82,7 +85,6 @@ export function countUntranslated(
 		top.framing,
 		top.introduction,
 		top.outro,
-		top.alt_outro,
 		...top.timed_messages.map((tm) => tm.message)
 	];
 	for (const section of sections) {

@@ -1117,6 +1117,16 @@ export type Condition = {
      */
     blocks: Array<ConditionBlock>;
     action: ConditionAction;
+    /**
+     * What the respondent is shown last when this condition ends the interview: the guide's outro, nothing, or `end_message`. Read only when `action` is end_interview.
+     */
+    ending?: ConditionEnding;
+    /**
+     * End Message
+     *
+     * The message shown last when this condition ends the interview with `ending` message. May use the guide's variables.
+     */
+    end_message?: string | null;
 };
 
 /**
@@ -1158,6 +1168,14 @@ export type ConditionBlock = {
      */
     combine_next?: 'AND' | 'OR' | null;
 };
+
+/**
+ * ConditionEnding
+ *
+ * What the respondent is shown last when an end-interview condition ends
+ * the interview.
+ */
+export type ConditionEnding = 'outro' | 'none' | 'message';
 
 /**
  * ConditionEvaluation
@@ -2391,7 +2409,7 @@ export type EmbeddingTurn = {
  * Only errors a client handles differently carry one. Values are part of
  * the API -- the frontend matches on them -- so rename none without it.
  */
-export type ErrorCode = 'internal' | 'model_unavailable' | 'not_published' | 'cannot_publish' | 'not_distributable' | 'stale_revision' | 'revision_required' | 'project_language' | 'section_not_found' | 'invalid_link_params' | 'test_share_invalid' | 'invalid_codebook' | 'invalid_coding' | 'invalid_comment_thread' | 'invalid_keyword_query' | 'alias_taken' | 'email_taken' | 'email_not_verified' | 'account_expired' | 'email_send_failed' | 'email_link_invalid' | 'invite_required' | 'invite_invalid' | 'invite_expired' | 'already_collaborator' | 'role_above_own' | 'last_admin' | 'preview_features_required' | 'demo_restricted';
+export type ErrorCode = 'internal' | 'model_unavailable' | 'not_published' | 'cannot_publish' | 'not_distributable' | 'stale_revision' | 'revision_required' | 'project_language' | 'unsupported_content' | 'runtime_unavailable' | 'section_not_found' | 'invalid_link_params' | 'test_share_invalid' | 'invalid_codebook' | 'invalid_coding' | 'invalid_comment_thread' | 'invalid_keyword_query' | 'alias_taken' | 'email_taken' | 'email_not_verified' | 'account_expired' | 'email_send_failed' | 'email_link_invalid' | 'invite_required' | 'invite_invalid' | 'invite_expired' | 'already_collaborator' | 'role_above_own' | 'last_admin' | 'preview_features_required' | 'demo_restricted';
 
 /**
  * ExperimentAllocation
@@ -4146,6 +4164,9 @@ export type LocalizedCheckboxItem = {
 
 /**
  * LocalizedCondition
+ *
+ * `Condition` with its end message per language. See `Condition` for the
+ * fields.
  */
 export type LocalizedCondition = {
     /**
@@ -4157,6 +4178,8 @@ export type LocalizedCondition = {
      */
     blocks: Array<LocalizedConditionBlock>;
     action: ConditionAction;
+    ending?: ConditionEnding;
+    end_message?: LocalizedText | null;
 };
 
 /**
@@ -4284,7 +4307,6 @@ export type LocalizedInterviewGuide = {
      */
     question_sections?: Array<LocalizedQuestionSection>;
     outro?: LocalizedText | null;
-    alt_outro?: LocalizedText | null;
     /**
      * Extra Variables
      */
@@ -7272,6 +7294,29 @@ export type TranscriptTurn = {
  * the agent or by a scripted guide message.
  */
 export type TurnRole = 'interviewer' | 'respondent';
+
+/**
+ * UnsupportedContentError
+ *
+ * 409 `unsupported_content`: what the content uses that the runtime
+ * version it runs on cannot run, as paths into it
+ * (`guide.question_sections.0.questions.1.foo`).
+ */
+export type UnsupportedContentError = {
+    /**
+     * Detail
+     */
+    detail: string;
+    code: ErrorCode | null;
+    /**
+     * Runtime Version
+     */
+    runtime_version: string;
+    /**
+     * Unsupported
+     */
+    unsupported: Array<string>;
+};
 
 /**
  * UpdateBackgroundInfoRequest
@@ -16324,7 +16369,7 @@ export type SaveContentVersionErrors = {
      *
      * Conflict
      */
-    409: CannotPublishError | ApiError;
+    409: CannotPublishError | UnsupportedContentError | ApiError;
     /**
      * Stale revision
      */
@@ -16599,6 +16644,12 @@ export type CreateInterviewData = {
 };
 
 export type CreateInterviewErrors = {
+    /**
+     * Response 409 Create Interview
+     *
+     * Conflict
+     */
+    409: UnsupportedContentError | ApiError;
     /**
      * Validation Error
      */

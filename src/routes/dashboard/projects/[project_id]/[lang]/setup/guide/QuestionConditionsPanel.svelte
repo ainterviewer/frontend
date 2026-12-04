@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ConditionEnding } from '$lib/api/types.gen';
 	import {
 		conditionOptions,
 		isConditionOptionValid,
@@ -11,10 +12,16 @@
 		resolveConditionTarget
 	} from '$lib/guide/conditions';
 	import { pick } from '$lib/guide/localized';
-	import type { GuideQuestion, GuideSection, LocalConditionBlock } from '$lib/guide/types';
+	import type {
+		GuideQuestion,
+		GuideSection,
+		LocalCondition,
+		LocalConditionBlock
+	} from '$lib/guide/types';
 	import { getGuideStore } from '$lib/stores/guideStore.svelte';
 
 	import AccordionPanel from './AccordionPanel.svelte';
+	import TextField from './TextField.svelte';
 
 	interface Props {
 		question: GuideQuestion;
@@ -99,6 +106,28 @@
 	function actionLabel(action: string): string {
 		return action.replace(/_/g, ' ');
 	}
+
+	// What an end-interview condition shows last only means something while
+	// it ends the interview; another action leaves no stale choice behind.
+	function setAction(condition: LocalCondition, action: LocalCondition['action']) {
+		condition.action = action;
+		if (action !== 'end_interview') {
+			delete condition.ending;
+			delete condition.end_message;
+		}
+	}
+
+	// A message of its own starts as an empty text to write into. It is kept
+	// when the choice moves to another ending, so moving back does not lose
+	// it; only a message ending reads it.
+	function setEnding(condition: LocalCondition, ending: ConditionEnding) {
+		condition.ending = ending;
+		if (ending === 'message') condition.end_message ??= {};
+	}
+
+	function lacksMessage(condition: LocalCondition): boolean {
+		return !Object.values(condition.end_message ?? {}).some((text) => text?.trim());
+	}
 </script>
 
 {#if question.conditions.length > 0}
@@ -173,7 +202,7 @@
 						Action when met
 						<select
 							class="mt-1 w-full rounded border-gray-200 bg-gray-50 p-1.5 text-sm font-normal focus:border-primary focus:ring-primary/20"
-							bind:value={condition.action}
+							bind:value={() => condition.action, (action) => setAction(condition, action)}
 						>
 							<option value="skip_probes">Skip probes</option>
 							<option value="skip_question">Skip this question</option>
@@ -181,6 +210,36 @@
 							<option value="end_interview">End interview</option>
 						</select>
 					</label>
+
+					{#if condition.action === 'end_interview'}
+						<label class="mb-2 block text-sm font-bold text-gray-500">
+							Respondent sees last
+							<select
+								class="mt-1 w-full rounded border-gray-200 bg-gray-50 p-1.5 text-sm font-normal focus:border-primary focus:ring-primary/20"
+								bind:value={
+									() => condition.ending ?? 'outro', (ending) => setEnding(condition, ending)
+								}
+							>
+								<option value="outro">The guide's outro</option>
+								<option value="message">A closing message of its own</option>
+								<option value="none">Nothing</option>
+							</select>
+						</label>
+						{#if condition.ending === 'message' && condition.end_message}
+							<label class="mb-2 block text-sm font-bold text-gray-500">
+								Closing message
+								<TextField
+									multiline
+									class="mt-1 w-full rounded border-gray-200 p-1.5 text-sm font-normal focus:border-primary focus:ring-primary/20"
+									placeholder="e.g. Thank you. This study is only for people living in Denmark."
+									text={condition.end_message}
+									error={lacksMessage(condition)
+										? 'Write the message, or choose another ending: the guide cannot be published without it.'
+										: undefined}
+								/>
+							</label>
+						{/if}
+					{/if}
 
 					<!-- Condition Blocks -->
 					<div class="space-y-2">

@@ -470,6 +470,18 @@ export const zConditionAction = z.enum([
 ]);
 
 /**
+ * ConditionEnding
+ *
+ * What the respondent is shown last when an end-interview condition ends
+ * the interview.
+ */
+export const zConditionEnding = z.enum([
+    'outro',
+    'none',
+    'message'
+]);
+
+/**
  * ConditionEvaluation
  *
  * A single evaluation check with an optional operator to combine with the next evaluation.
@@ -850,6 +862,8 @@ export const zErrorCode = z.enum([
     'stale_revision',
     'revision_required',
     'project_language',
+    'unsupported_content',
+    'runtime_unavailable',
     'section_not_found',
     'invalid_link_params',
     'test_share_invalid',
@@ -2601,7 +2615,9 @@ export const zConditionBlock = z.object({
 export const zCondition = z.object({
     id: z.uuid().optional(),
     blocks: z.array(zConditionBlock),
-    action: zConditionAction
+    action: zConditionAction,
+    ending: zConditionEnding.optional().default('outro'),
+    end_message: z.string().nullish()
 });
 
 /**
@@ -2618,11 +2634,16 @@ export const zLocalizedConditionBlock = z.object({
 
 /**
  * LocalizedCondition
+ *
+ * `Condition` with its end message per language. See `Condition` for the
+ * fields.
  */
 export const zLocalizedCondition = z.object({
     id: z.uuid().optional(),
     blocks: z.array(zLocalizedConditionBlock),
-    action: zConditionAction
+    action: zConditionAction,
+    ending: zConditionEnding.optional().default('outro'),
+    end_message: zLocalizedText.nullish()
 });
 
 /**
@@ -3576,7 +3597,6 @@ export const zLocalizedInterviewGuide = z.object({
     introduction: zLocalizedText.optional(),
     question_sections: z.array(zLocalizedQuestionSection).optional(),
     outro: zLocalizedText.nullish(),
-    alt_outro: zLocalizedText.nullish(),
     extra_variables: z.array(z.string()).optional(),
     timed_messages: z.array(zLocalizedTimedMessage).nullish(),
     ai_generated_sections: z.int().optional().default(0)
@@ -3954,6 +3974,20 @@ export const zTranscriptTurn = z.object({
 export const zInterviewTranscript = z.object({
     interview_id: z.uuid(),
     turns: z.array(zTranscriptTurn)
+});
+
+/**
+ * UnsupportedContentError
+ *
+ * 409 `unsupported_content`: what the content uses that the runtime
+ * version it runs on cannot run, as paths into it
+ * (`guide.question_sections.0.questions.1.foo`).
+ */
+export const zUnsupportedContentError = z.object({
+    detail: z.string(),
+    code: zErrorCode.nullable(),
+    runtime_version: z.string(),
+    unsupported: z.array(z.string())
 });
 
 /**

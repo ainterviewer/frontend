@@ -164,7 +164,6 @@ export function mapToLocal(data: LocalizedInterviewGuide): {
 			framing: data.framing ?? {},
 			introduction: data.introduction ?? {},
 			outro: data.outro ?? {},
-			alt_outro: data.alt_outro ?? null,
 			timed_messages: (data.timed_messages ?? []).map((tm) => ({
 				...tm,
 				id: tm.id ?? crypto.randomUUID(),

@@ -16,7 +16,6 @@ function emptyTop(): GuideTop {
 		framing: {},
 		introduction: {},
 		outro: {},
-		alt_outro: null,
 		timed_messages: [],
 		ai_generated_sections: 0,
 		extra_variables: []

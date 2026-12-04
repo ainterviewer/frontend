@@ -388,6 +388,17 @@
 											</div>
 										{/if}
 
+										{#each question.conditions ?? [] as condition, c (condition.id ?? c)}
+											{#if condition.action === 'end_interview' && condition.ending === 'message' && hasText(condition.end_message)}
+												<div class="mt-2 text-xs text-gray-500">
+													<p class="font-medium">
+														Closing message when this condition ends the interview
+													</p>
+													<p class="mt-0.5 text-gray-700">{@render text(condition.end_message)}</p>
+												</div>
+											{/if}
+										{/each}
+
 										<div class="mt-2 flex flex-wrap gap-1.5 text-[11px] text-gray-500">
 											{#if !item && question.max_probes_n !== 0}
 												<span class="rounded bg-gray-100 px-1.5 py-0.5">
@@ -421,7 +432,6 @@
 				{/each}
 
 				{@render block('Outro', guide.outro)}
-				{@render block('Outro when ended early', guide.alt_outro)}
 			{:else if tab === 'consent' && version.consent}
 				{@render untranslatedNote([version.consent.title, version.consent.text])}
 				<ConsentPreview

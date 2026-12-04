@@ -84,7 +84,6 @@ const LABELS: Record<string, string> = {
 	framing: 'Framing',
 	introduction: 'Introduction',
 	outro: 'Outro',
-	alt_outro: 'Outro when ended early',
 	extra_variables: 'Extra variables',
 	timed_messages: 'Timed messages',
 	message: 'Message',
@@ -128,6 +127,8 @@ const LABELS: Record<string, string> = {
 	alt: 'Alt text',
 	user_image: 'Respondent uploads an image',
 	conditions: 'Conditions',
+	ending: 'Ends with',
+	end_message: 'Closing message',
 	probing_context: 'Probing context',
 	probe_steering: 'Use of suggested probes',
 	// Consent, welcome, emails

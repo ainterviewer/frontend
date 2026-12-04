@@ -83,7 +83,6 @@ export type GuideTop = {
 	framing: LocalizedText;
 	introduction: LocalizedText;
 	outro: LocalizedText;
-	alt_outro?: LocalizedText | null;
 	timed_messages: GuideTimedMessage[];
 	ai_generated_sections: number;
 	extra_variables?: string[];

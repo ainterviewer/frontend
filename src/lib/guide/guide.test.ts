@@ -174,6 +174,23 @@ describe('renderLocal', () => {
 			expect(gated.conditions![0].blocks[0].question_context.question_id).toBe(RADIO);
 		}
 	});
+
+	it("renders an end condition's closing message in the language", () => {
+		const { top, sections, questions } = mapToLocal(guide());
+		const condition = questions[SECTION][1].conditions[0];
+		condition.action = 'end_interview';
+		condition.ending = 'message';
+		condition.end_message = { EN: 'Sorry', DA: 'Beklager' };
+
+		for (const [language, message] of [
+			['EN', 'Sorry'],
+			['DA', 'Beklager']
+		]) {
+			const { guide: rendered } = renderLocal(top, sections, questions, [language, 'EN']);
+			const gated = rendered.question_sections![0].questions![1];
+			expect(gated.conditions![0]).toMatchObject({ ending: 'message', end_message: message });
+		}
+	});
 });
 
 // The guide with its radio question turned into a Likert scale, and the gated
@@ -287,6 +304,13 @@ describe('countUntranslated', () => {
 		// DA lacks the introduction and the gated question's main question.
 		expect(countUntranslated(top, sections, questions, 'DA')).toBe(2);
 		expect(countUntranslated(top, sections, questions, 'EN')).toBe(0);
+	});
+
+	it("counts an end condition's closing message as text to translate", () => {
+		const { top, sections, questions } = mapToLocal(guide());
+		questions[SECTION][1].conditions[0].end_message = { EN: 'Sorry' };
+
+		expect(countUntranslated(top, sections, questions, 'DA')).toBe(3);
 	});
 });
 

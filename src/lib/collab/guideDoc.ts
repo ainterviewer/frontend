@@ -26,7 +26,7 @@ type Texts = Record<string, string>;
 export const ORDER = 'order';
 export const SECTION_ID = 'section_id';
 
-const GUIDE_TEXTS = ['framing', 'introduction', 'outro', 'alt_outro'];
+const GUIDE_TEXTS = ['framing', 'introduction', 'outro'];
 const SECTION_TEXTS = ['description'];
 const QUESTION_TEXTS = ['main_question', 'description'];
 const QUESTION_TEXT_LISTS = ['probes'];
@@ -510,6 +510,11 @@ function readQuestion(id: string, entry: Y.Map<unknown>): Json {
 export function readGuide(doc: Y.Doc): LocalizedInterviewGuide {
 	const { guide: top, sections, questions } = roots(doc);
 	const data = readEntity(top, GUIDE_TEXTS);
+	// A text the guide no longer has (`alt_outro`), in a doc seeded before:
+	// the next write from the server removes it.
+	for (const [key, value] of Object.entries(data)) {
+		if (value instanceof Y.Map) delete data[key];
+	}
 	const timed = top.get('timed_messages');
 	if (timed instanceof Y.Array) {
 		data.timed_messages = timed
