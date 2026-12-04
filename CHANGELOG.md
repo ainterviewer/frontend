@@ -4,6 +4,20 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.45] - 2026-12-04
+
+### Features
+
+- (dashboard) Prompt for a title when cloning a project
+
+### Bug Fixes
+
+- (sidebar) Restore the compact default width
+
+### Internal
+
+- (onboarding) Remove the project cloning tour step
+
 ## [0.9.44] - 2026-12-03
 
 ### Bug Fixes
