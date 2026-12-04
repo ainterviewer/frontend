@@ -67,13 +67,15 @@
      it and unmounts it to close it, so the root is always open here; closing
      from inside (Escape, the backdrop, ✕, Cancel) asks the page to unmount it. -->
 <Dialog.Root
-	open
-	onOpenChange={(open) => {
-		if (!open && !busy) onClose();
-	}}
+	bind:open={
+		() => true,
+		(open) => {
+			if (!open && !busy) onClose();
+		}
+	}
 >
 	<Dialog.Portal>
-		<Dialog.Overlay forceMount class="fixed inset-0 z-1000 bg-black/50 backdrop-blur-sm">
+		<Dialog.Overlay forceMount class="fixed inset-0 z-1200 bg-black/50 backdrop-blur-sm">
 			{#snippet child({ props, open })}
 				{#if open}
 					<div {...props} transition:fade={{ duration: 150 }}></div>
@@ -85,7 +87,7 @@
 			data-dashboard-dialog
 			onOpenAutoFocus={focusFirstField}
 			class={[
-				'fixed top-1/2 left-1/2 z-1000 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white shadow-xl focus:outline-none',
+				'fixed top-1/2 left-1/2 z-1200 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white shadow-xl focus:outline-none',
 				wide ? 'max-w-xl' : 'max-w-md'
 			]}
 		>
@@ -114,6 +116,7 @@
 									{/if}
 								</div>
 								<Dialog.Close
+									disabled={busy}
 									type="button"
 									class="-mt-1 -mr-1 rounded p-1 text-gray-400 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
 									aria-label="Close"
@@ -130,6 +133,7 @@
 								class="flex justify-end gap-2 rounded-b-xl border-t border-gray-100 bg-gray-50 px-5 py-3"
 							>
 								<Dialog.Close
+									disabled={busy}
 									type="button"
 									class="rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
 								>

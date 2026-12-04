@@ -16,6 +16,7 @@
 	import { toastApiError } from '$lib/utils/toast';
 
 	import type { PageData } from './$types';
+	import CloneProjectModal from './CloneProjectModal.svelte';
 	import CollaboratorsModal from './CollaboratorsModal.svelte';
 	import ConfirmDeleteModal from './ConfirmDeleteModal.svelte';
 	import CreateFolderModal from './CreateFolderModal.svelte';
@@ -92,6 +93,10 @@
 			}))
 	);
 
+	let firstProjectId = $derived(
+		visibleFolders.find((folder) => folder.projects.length)?.projects[0].id
+	);
+
 	let archivedCount = $derived(
 		folders.reduce(
 			(count, folder) =>
@@ -113,7 +118,7 @@
 		  }
 		| { kind: 'create-project'; folder: FolderWithProjectsPublic }
 		| { kind: 'move-project'; project: ProjectPublic; folderId: string }
-		| { kind: 'delete-project'; project: ProjectPublic };
+		| { kind: 'clone-project' | 'delete-project'; project: ProjectPublic };
 	let dialog = $state.raw<Dialog | null>(null);
 
 	function openDialog(next: Dialog) {
@@ -191,18 +196,6 @@
 				? `Archived "${project.title}". Show archived to find it again.`
 				: `${archived ? 'Archived' : 'Unarchived'} "${project.title}"`
 		);
-	}
-
-	async function handleCloneProject(project: ProjectPublic) {
-		const { error } = await Projects.cloneProject({
-			path: { project_id: project.id }
-		});
-		if (error) {
-			toastApiError(error, 'Failed to clone project');
-			return;
-		}
-		activeDropdown = null;
-		await invalidateAll();
 	}
 
 	async function moveProject(projectId: string, sourceFolderId: string, targetFolderId: string) {
@@ -510,7 +503,7 @@
 					ondragend={handleDragEnd}
 					onclick={() => handleRowClick(project.id, defaultLanguageOf(project))}
 					onkeydown={(e) => {
-						if (e.key === 'Enter' || e.key === ' ') {
+						if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
 							handleRowClick(project.id, defaultLanguageOf(project));
 						}
 					}}
@@ -554,6 +547,7 @@
 								class="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
 								onclick={(e) => toggleDropdown(e, project.id)}
 								aria-label="Project actions"
+								data-tour={project.id === firstProjectId ? 'project-actions' : undefined}
 							>
 								<i class="fa-solid fa-ellipsis-vertical"></i>
 							</button>
@@ -566,7 +560,7 @@
 										class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
 										onclick={(e) => {
 											e.stopPropagation();
-											handleCloneProject(project);
+											openDialog({ kind: 'clone-project', project });
 										}}
 									>
 										Clone
@@ -674,6 +668,13 @@
 		folderId={dialog.folder.id}
 		folderTitle={dialog.folder.title}
 		{languages}
+		onClose={closeDialog}
+	/>
+{:else if dialog?.kind === 'clone-project'}
+	<CloneProjectModal
+		projectId={dialog.project.id}
+		sourceTitle={dialog.project.title}
+		onCloned={invalidateAll}
 		onClose={closeDialog}
 	/>
 {:else if dialog?.kind === 'move-project'}

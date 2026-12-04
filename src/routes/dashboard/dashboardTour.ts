@@ -137,6 +137,19 @@ export function startDashboardTour(safetyCheck: boolean) {
 						'Inside a folder, you can create interview projects to get started on your interview guide and setup.'
 				}
 			},
+			...(document.querySelector('[data-tour="project-actions"]')
+				? [
+						{
+							id: 'clone-project',
+							element: '[data-tour="project-actions"]',
+							popover: {
+								title: 'Clone a Project',
+								description:
+									'Choose <u>Clone</u> from the project menu, then give the copy a title.'
+							}
+						}
+					]
+				: []),
 			{
 				id: 'organize-projects',
 				element: '[data-tour="organize-projects"]',

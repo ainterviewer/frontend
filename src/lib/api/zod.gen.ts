@@ -2417,6 +2417,7 @@ export const zInterviewConfig = z.object({
  * ProjectCloneRequest
  */
 export const zProjectCloneRequest = z.object({
+    title: z.string().min(1).nullish(),
     version_id: z.string().nullish()
 });
 

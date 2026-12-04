@@ -20,7 +20,6 @@
 		projectId,
 		lang,
 		availableLanguages = [],
-		copying = false,
 		onCopy,
 		onClose
 	}: {
@@ -30,8 +29,6 @@
 		lang: string;
 		/** For language names; codes are shown for any it does not list. */
 		availableLanguages?: ProjectLanguage[];
-		/** A copy into a new project is under way. */
-		copying?: boolean;
 		/** Start a new project from this version; no button without it. */
 		onCopy?: () => void;
 		onClose: () => void;
@@ -115,7 +112,7 @@
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') onClose();
+		if (!e.defaultPrevented && e.key === 'Escape') onClose();
 	}
 </script>
 
@@ -207,7 +204,6 @@
 							type="button"
 							class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-primary hover:bg-gray-100 disabled:opacity-50"
 							title="Start a new project from this version. Its history starts afresh."
-							disabled={copying}
 							onclick={onCopy}
 						>
 							<i class="fa-regular fa-copy text-xs"></i>

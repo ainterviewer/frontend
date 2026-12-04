@@ -5737,6 +5737,10 @@ export type ProbingStrategy = 'standard' | 'dice_master_to_one_probe' | 'dice_en
  */
 export type ProjectCloneRequest = {
     /**
+     * Title
+     */
+    title?: string | null;
+    /**
      * Version Id
      */
     version_id?: string | null;

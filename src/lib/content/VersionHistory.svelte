@@ -3,17 +3,20 @@
 
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Projects, Versions } from '$lib/api';
+	import { page } from '$app/state';
+	import { Versions } from '$lib/api';
 	import type {
 		ContentVersionPublic,
 		ContentVersionSummaryPublic,
-		ProjectLanguage
+		ProjectLanguage,
+		ProjectPublic
 	} from '$lib/api/types.gen';
 	import { hasErrorCode } from '$lib/utils/errors';
 	import { openUpwards } from '$lib/utils/openUpwards';
 	import { portal } from '$lib/utils/portal';
 	import { toastApiError } from '$lib/utils/toast';
 
+	import CloneProjectModal from '../../routes/dashboard/CloneProjectModal.svelte';
 	import { KIND_LABEL, KIND_PILL } from './labels';
 	import { contentRevision, saveWithRevision } from './revision.svelte';
 	import VersionCompare from './VersionCompare.svelte';
@@ -118,21 +121,14 @@
 		location.reload();
 	}
 
-	/** The version being copied into a new project. */
-	let copying = $state<string | null>(null);
+	let cloneVersionId = $state<string | null>(null);
 
-	async function copyToProject(version: { id: string }) {
+	function nameCopy(versionId: string) {
 		menu = null;
-		copying = version.id;
-		const { data, error } = await Projects.cloneProject({
-			path: { project_id: projectId },
-			body: { version_id: version.id }
-		});
-		copying = null;
-		if (error || !data) {
-			toastApiError(error, 'Failed to copy the project');
-			return;
-		}
+		cloneVersionId = versionId;
+	}
+
+	function showCopy(data: ProjectPublic) {
 		toast.success(`Copied into "${data.title}"`, {
 			description: 'A new project, unpublished, with its own history.',
 			action: {
@@ -150,7 +146,7 @@
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
-		if (e.key !== 'Escape') return;
+		if (e.defaultPrevented || e.key !== 'Escape') return;
 		if (menu) menu = null;
 		// The preview and the comparison close themselves on Escape.
 		else if (!preview && !comparing) open = false;
@@ -328,8 +324,7 @@
 											role="menuitem"
 											class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
 											title="Start a new project from this version. Its history starts afresh."
-											disabled={copying !== null}
-											onclick={() => copyToProject(version)}
+											onclick={() => nameCopy(version.id)}
 										>
 											<i class="fa-regular fa-copy w-4 text-xs text-gray-400"></i>
 											Copy to new project
@@ -366,8 +361,7 @@
 		{projectId}
 		{lang}
 		{availableLanguages}
-		copying={copying !== null}
-		onCopy={() => preview && copyToProject(preview)}
+		onCopy={() => preview && nameCopy(preview.id)}
 		onClose={() => (preview = null)}
 	/>
 {/if}
@@ -379,5 +373,15 @@
 		{lang}
 		{availableLanguages}
 		onClose={() => (comparing = null)}
+	/>
+{/if}
+
+{#if cloneVersionId}
+	<CloneProjectModal
+		{projectId}
+		sourceTitle={page.data.project?.title}
+		versionId={cloneVersionId}
+		onCloned={showCopy}
+		onClose={() => (cloneVersionId = null)}
 	/>
 {/if}
