@@ -112,8 +112,10 @@
 	onSetInProgress={handleSetInProgress}
 />
 
-<AddLanguageModal
-	bind:open={showAddModal}
-	onAdd={handleAdd}
-	existingLanguageCodes={availableLanguages.map((l) => l.code)}
-/>
+{#if showAddModal}
+	<AddLanguageModal
+		onAdd={handleAdd}
+		onClose={() => (showAddModal = false)}
+		existingLanguageCodes={availableLanguages.map((l) => l.code)}
+	/>
+{/if}

@@ -2,7 +2,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { Folders, type LanguageDict } from '$lib/api';
 	import DashboardModal, { inputClass, labelClass } from '$lib/components/DashboardModal.svelte';
-	import Select from '$lib/components/Select.svelte';
+	import LanguagePicker from '$lib/components/projectLanguage/LanguagePicker.svelte';
 	import { toastApiError } from '$lib/utils/toast';
 
 	interface Props {
@@ -17,7 +17,6 @@
 
 	let name = $state('');
 	let language = $state('EN');
-	let languageItems = $derived(languages.map((l) => ({ value: l.code, label: l.name })));
 
 	async function handleCreate() {
 		const { error } = await Folders.createProject({
@@ -57,8 +56,8 @@
 	</div>
 
 	<div>
-		<span class={labelClass}>Language</span>
-		<Select items={languageItems} bind:value={language} aria-label="Language" />
+		<label class={labelClass} for="project-language">Language</label>
+		<LanguagePicker id="project-language" {languages} bind:value={language} label="Language" />
 		<p class="mt-1.5 text-xs text-gray-500">The language the interview is held in by default.</p>
 	</div>
 </DashboardModal>

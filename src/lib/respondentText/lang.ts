@@ -16,9 +16,22 @@ export type Lang = (typeof LANGS)[number];
  * English.
  */
 export function toLang(code: string | null | undefined): Lang {
-	const upper = code?.toUpperCase();
-	return (LANGS as readonly string[]).includes(upper ?? '') ? (upper as Lang) : 'EN';
+	const upper = code?.toUpperCase() ?? '';
+	return isFullySupported(upper) ? (upper as Lang) : 'EN';
 }
+
+/**
+ * Whether respondents see the fixed text around a project language's content
+ * in that language. Any other language is only partly supported: its own
+ * content is in it, but the buttons and notices around it are in English.
+ */
+export function isFullySupported(code: string | null | undefined): boolean {
+	return (LANGS as readonly string[]).includes(code?.toUpperCase() ?? '');
+}
+
+/** What a researcher is told about a language that is only partly supported. */
+export const PARTIAL_SUPPORT_NOTE =
+	'Buttons and other fixed text respondents see are shown in English.';
 
 // Languages written right to left, of those the backend lists. Kurdish and
 // Kashmiri are left out: each is written in a Latin or Devanagari script as

@@ -305,12 +305,14 @@ export function startGuideTour() {
 				}
 			},
 			{
-				id: 'language-v2',
+				id: 'language-v3',
 				element: '[data-tour="language"]',
+				whatsNew:
+					'languages marked <i class="fa-solid fa-circle-half-stroke"></i> are only partly supported.',
 				popover: {
 					title: 'Language',
 					description:
-						'Switch between the languages your project supports, or add a new one. Every language shares the same questions and settings; switching changes only the text you edit. Mark a language as <u>in progress</u> while it is being translated: publishing leaves it out, and its missing text does not block publishing.'
+						'Switch between the languages your project supports, or add a new one. Every language shares the same questions and settings; switching changes only the text you edit. Mark a language as <u>in progress</u> while it is being translated: publishing leaves it out, and its missing text does not block publishing. A language marked <i class="fa-solid fa-circle-half-stroke"></i> is <u>partly supported</u>: respondents see its buttons and other fixed text in English.'
 				}
 			},
 			{

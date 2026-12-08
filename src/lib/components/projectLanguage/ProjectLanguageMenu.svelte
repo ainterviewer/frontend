@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { ProjectLanguage } from '$lib/api/types.gen';
+	import { isFullySupported, PARTIAL_SUPPORT_NOTE } from '$lib/respondentText';
 
 	let {
 		currentLang,
@@ -144,6 +145,14 @@
 									: 'border-gray-300 bg-white'}"
 							></span>
 							<span class="truncate">{lang.name}</span>
+							{#if !isFullySupported(lang.code)}
+								<i
+									class="fa-solid fa-circle-half-stroke shrink-0 text-xs text-gray-400"
+									role="img"
+									title="Partly supported. {PARTIAL_SUPPORT_NOTE}"
+									aria-label="Partly supported. {PARTIAL_SUPPORT_NOTE}"
+								></i>
+							{/if}
 						</button>
 
 						<div class="flex shrink-0 items-center gap-1 pr-2">

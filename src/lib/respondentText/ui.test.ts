@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isolate, LANGS, textDir, toLang } from './lang';
+import { isFullySupported, isolate, LANGS, textDir, toLang } from './lang';
 import { getUiText, splitWithdraw } from './ui';
 
 describe('toLang', () => {
@@ -11,6 +11,16 @@ describe('toLang', () => {
 
 	it.each(['JA', '', null, undefined])('falls back to English for %s', (code) => {
 		expect(toLang(code)).toBe('EN');
+	});
+});
+
+describe('isFullySupported', () => {
+	it.each(['da', 'DA', 'EN'])('holds for %s, whose fixed text is written', (code) => {
+		expect(isFullySupported(code)).toBe(true);
+	});
+
+	it.each(['JA', '', null, undefined])('does not hold for %s', (code) => {
+		expect(isFullySupported(code)).toBe(false);
 	});
 });
 
