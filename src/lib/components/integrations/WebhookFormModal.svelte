@@ -68,6 +68,7 @@
 </script>
 
 <DashboardModal
+	wide
 	title={endpoint ? 'Edit webhook' : 'Add webhook'}
 	description="Each event is POSTed to this URL as JSON, signed with the webhook's secret. It says when something happened; the partner API, with a key, says what was said."
 	submitLabel={endpoint ? 'Save' : 'Add webhook'}

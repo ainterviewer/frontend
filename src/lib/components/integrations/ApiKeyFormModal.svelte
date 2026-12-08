@@ -21,7 +21,7 @@
 
 	let name = $state('');
 	let scopes: ApiScope[] = $state(['interviews:read']);
-	let lifetime: number | null = $state(365);
+	let lifetime: number | null = $state(90);
 
 	function toggle(scope: ApiScope, on: boolean) {
 		scopes = on ? [...scopes, scope] : scopes.filter((s) => s !== scope);
@@ -41,6 +41,7 @@
 </script>
 
 <DashboardModal
+	wide
 	title="New API key"
 	description="A key reads this folder's interviews through the partner API. Give each partner their own, so one can be revoked without the others."
 	submitLabel="Create key"

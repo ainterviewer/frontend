@@ -38,6 +38,7 @@
 </script>
 
 <DashboardModal
+	wide
 	{title}
 	{description}
 	submitLabel="Done"

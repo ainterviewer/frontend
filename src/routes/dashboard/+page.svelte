@@ -463,7 +463,7 @@
 								onclick={() => openDialog({ kind: 'integrations', folder })}
 							>
 								Integrations
-								<PreviewBadge compact />
+								<PreviewBadge />
 							</button>
 						{/if}
 						{#if canArchive(folder, page.data.user)}
