@@ -4,6 +4,30 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.47] - 2026-12-08
+
+### Features
+
+- (projects) Show which languages are fully supported
+- (survey) Let researchers name the "Other" option
+
+### Bug Fixes
+
+- (setup) Reload welcome and consent when switching projects
+
+### Preview
+
+- [partner_api] (integrations) Manage API keys and webhooks from the dashboard
+- [partner_api] (integrations) Widen the dialogs and default keys to 90 days
+
+### Internal
+
+- [partner_api] (api) Regenerate the SDK for partner integrations
+- (api) Regenerate the SDK for a project's folder id
+- (dashboard) Move DashboardModal to lib and allow leaving out Cancel
+- (ui) Extract SearchPicker from ModelPicker
+- (api) Regenerate the SDK for the "Other" label
+
 ## [0.9.46] - 2026-12-04
 
 ### Preview
