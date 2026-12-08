@@ -79,6 +79,70 @@ export const zAnswerLength = z.enum([
 ]);
 
 /**
+ * ApiKeyRevokeRequest
+ */
+export const zApiKeyRevokeRequest = z.object({
+    reason: z.string().max(500).nullish()
+});
+
+/**
+ * ApiScope
+ *
+ * What a partner API key may read. The values are what partners see
+ * and ask for: add new ones, never rename one.
+ *
+ * `interviews:read` and `transcripts:read` are split so that a partner who
+ * only needs to know who finished gets a key that cannot read what anyone
+ * said.
+ */
+export const zApiScope = z.enum(['interviews:read', 'transcripts:read']);
+
+/**
+ * ApiKeyCreate
+ */
+export const zApiKeyCreate = z.object({
+    name: z.string().min(1).max(200),
+    scopes: z.array(zApiScope).min(1),
+    expires_in_days: z.int().gte(1).lte(3650).nullish().default(365)
+});
+
+/**
+ * ApiKeyCreateResponse
+ */
+export const zApiKeyCreateResponse = z.object({
+    id: z.string(),
+    name: z.string(),
+    prefix: z.string(),
+    scopes: z.array(zApiScope),
+    created_at: z.iso.datetime(),
+    created_by_id: z.string().nullable(),
+    last_used_at: z.iso.datetime().nullable(),
+    expires_at: z.iso.datetime().nullable(),
+    revoked_at: z.iso.datetime().nullable(),
+    revoked_reason: z.string().nullable(),
+    key: z.string()
+});
+
+/**
+ * ApiKeyPublic
+ *
+ * A key as the dashboard lists it. The key itself is never shown again
+ * after it is created; `prefix` tells keys apart.
+ */
+export const zApiKeyPublic = z.object({
+    id: z.string(),
+    name: z.string(),
+    prefix: z.string(),
+    scopes: z.array(zApiScope),
+    created_at: z.iso.datetime(),
+    created_by_id: z.string().nullable(),
+    last_used_at: z.iso.datetime().nullable(),
+    expires_at: z.iso.datetime().nullable(),
+    revoked_at: z.iso.datetime().nullable(),
+    revoked_reason: z.string().nullable()
+});
+
+/**
  * ArchiveRequest
  */
 export const zArchiveRequest = z.object({
@@ -687,6 +751,18 @@ export const zDeleteTestRunsRequest = z.object({
 });
 
 /**
+ * DeliveryStatus
+ *
+ * Where a webhook delivery is in being sent.
+ */
+export const zDeliveryStatus = z.enum([
+    'pending',
+    'in_flight',
+    'succeeded',
+    'failed'
+]);
+
+/**
  * DemoBudgetItem
  */
 export const zDemoBudgetItem = z.object({
@@ -844,6 +920,7 @@ export const zCodeFacets = z.object({
 export const zErrorCode = z.enum([
     'internal',
     'model_unavailable',
+    'rate_limited',
     'not_published',
     'cannot_publish',
     'not_distributable',
@@ -870,7 +947,10 @@ export const zErrorCode = z.enum([
     'role_above_own',
     'last_admin',
     'preview_features_required',
-    'demo_restricted'
+    'demo_restricted',
+    'api_key_invalid',
+    'api_key_scope',
+    'webhook_url_invalid'
 ]);
 
 /**
@@ -2320,7 +2400,8 @@ export const zPreviewFeature = z.enum([
     'audio',
     'probing',
     'safety',
-    'interview_flow'
+    'interview_flow',
+    'partner_api'
 ]);
 
 /**
@@ -4247,6 +4328,113 @@ export const zContentVersionPublic = z.object({
 });
 
 /**
+ * WebhookEvent
+ *
+ * An interview event a webhook endpoint can subscribe to.
+ *
+ * The values are what partners receive and match on: add new ones, never
+ * rename one.
+ */
+export const zWebhookEvent = z.enum([
+    'interview.started',
+    'interview.completed',
+    'interview.abandoned'
+]);
+
+/**
+ * WebhookDeliveryPublic
+ *
+ * One event sent, or being sent, to an endpoint: with the payload, so
+ * the dashboard shows exactly what the partner received.
+ */
+export const zWebhookDeliveryPublic = z.object({
+    id: z.string(),
+    endpoint_id: z.string(),
+    interview_id: z.uuid().nullable(),
+    event: zWebhookEvent,
+    payload: z.record(z.string(), z.unknown()),
+    status: zDeliveryStatus,
+    attempts: z.int(),
+    next_attempt_at: z.iso.datetime().nullable(),
+    last_response_code: z.int().nullable(),
+    last_error: z.string().nullable(),
+    created_at: z.iso.datetime(),
+    delivered_at: z.iso.datetime().nullable()
+});
+
+/**
+ * PaginatedResponse[WebhookDeliveryPublic]
+ */
+export const zPaginatedResponseWebhookDeliveryPublic = z.object({
+    total: z.int(),
+    items: z.array(zWebhookDeliveryPublic)
+});
+
+/**
+ * WebhookEndpointCreate
+ */
+export const zWebhookEndpointCreate = z.object({
+    url: z.string().max(2000),
+    events: z.array(zWebhookEvent).min(1).optional(),
+    project_ids: z.array(z.string()).nullish(),
+    description: z.string().max(500).nullish(),
+    include_tests: z.boolean().optional().default(false)
+});
+
+/**
+ * WebhookEndpointCreateResponse
+ */
+export const zWebhookEndpointCreateResponse = z.object({
+    id: z.string(),
+    folder_id: z.string(),
+    url: z.string(),
+    events: z.array(zWebhookEvent),
+    project_ids: z.array(z.string()).nullable(),
+    description: z.string().nullable(),
+    include_tests: z.boolean(),
+    enabled: z.boolean(),
+    created_at: z.iso.datetime(),
+    created_by_id: z.string().nullable(),
+    consecutive_failures: z.int(),
+    disabled_at: z.iso.datetime().nullable(),
+    disabled_reason: z.string().nullable(),
+    secret: z.string(),
+    secret_preview: z.string().readonly()
+});
+
+/**
+ * WebhookEndpointPublic
+ */
+export const zWebhookEndpointPublic = z.object({
+    id: z.string(),
+    folder_id: z.string(),
+    url: z.string(),
+    events: z.array(zWebhookEvent),
+    project_ids: z.array(z.string()).nullable(),
+    description: z.string().nullable(),
+    include_tests: z.boolean(),
+    enabled: z.boolean(),
+    created_at: z.iso.datetime(),
+    created_by_id: z.string().nullable(),
+    consecutive_failures: z.int(),
+    disabled_at: z.iso.datetime().nullable(),
+    disabled_reason: z.string().nullable(),
+    secret_preview: z.string().readonly()
+});
+
+/**
+ * WebhookEndpointUpdate
+ */
+export const zWebhookEndpointUpdate = z.object({
+    url: z.string().optional(),
+    events: z.array(zWebhookEvent).min(1).optional(),
+    project_ids: z.array(z.string()).nullish(),
+    description: z.string().nullish(),
+    include_tests: z.boolean().optional(),
+    enabled: z.boolean().optional()
+});
+
+/**
  * Welcome
  */
 export const zWelcome = z.object({
@@ -4545,6 +4733,45 @@ export const zRunComparisonWritable = z.object({
  */
 export const zRunComparisonResponseWritable = z.object({
     runs: z.array(zRunComparisonWritable)
+});
+
+/**
+ * WebhookEndpointCreateResponse
+ */
+export const zWebhookEndpointCreateResponseWritable = z.object({
+    id: z.string(),
+    folder_id: z.string(),
+    url: z.string(),
+    events: z.array(zWebhookEvent),
+    project_ids: z.array(z.string()).nullable(),
+    description: z.string().nullable(),
+    include_tests: z.boolean(),
+    enabled: z.boolean(),
+    created_at: z.iso.datetime(),
+    created_by_id: z.string().nullable(),
+    consecutive_failures: z.int(),
+    disabled_at: z.iso.datetime().nullable(),
+    disabled_reason: z.string().nullable(),
+    secret: z.string()
+});
+
+/**
+ * WebhookEndpointPublic
+ */
+export const zWebhookEndpointPublicWritable = z.object({
+    id: z.string(),
+    folder_id: z.string(),
+    url: z.string(),
+    events: z.array(zWebhookEvent),
+    project_ids: z.array(z.string()).nullable(),
+    description: z.string().nullable(),
+    include_tests: z.boolean(),
+    enabled: z.boolean(),
+    created_at: z.iso.datetime(),
+    created_by_id: z.string().nullable(),
+    consecutive_failures: z.int(),
+    disabled_at: z.iso.datetime().nullable(),
+    disabled_reason: z.string().nullable()
 });
 
 export const zGetCodebookPath = z.object({
@@ -5497,6 +5724,157 @@ export const zCreateProjectQuery = z.object({
  * Successful Response
  */
 export const zCreateProjectResponse = zProjectCreateResponse;
+
+export const zGetApiKeysPath = z.object({
+    folder_id: z.string().nullable()
+});
+
+export const zGetApiKeysQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Response Get Api Keys
+ *
+ * Successful Response
+ */
+export const zGetApiKeysResponse = z.array(zApiKeyPublic);
+
+export const zCreateApiKeyBody = zApiKeyCreate;
+
+export const zCreateApiKeyPath = z.object({
+    folder_id: z.string().nullable()
+});
+
+export const zCreateApiKeyQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateApiKeyResponse = zApiKeyCreateResponse;
+
+export const zRevokeApiKeyBody = zApiKeyRevokeRequest;
+
+export const zRevokeApiKeyPath = z.object({
+    folder_id: z.string().nullable(),
+    key_id: z.string()
+});
+
+export const zRevokeApiKeyQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zRevokeApiKeyResponse = zApiKeyPublic;
+
+export const zGetWebhooksPath = z.object({
+    folder_id: z.string().nullable()
+});
+
+export const zGetWebhooksQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Response Get Webhooks
+ *
+ * Successful Response
+ */
+export const zGetWebhooksResponse = z.array(zWebhookEndpointPublic);
+
+export const zCreateWebhookBody = zWebhookEndpointCreate;
+
+export const zCreateWebhookPath = z.object({
+    folder_id: z.string().nullable()
+});
+
+export const zCreateWebhookQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateWebhookResponse = zWebhookEndpointCreateResponse;
+
+export const zDeleteWebhookPath = z.object({
+    folder_id: z.string().nullable(),
+    webhook_id: z.string()
+});
+
+export const zDeleteWebhookQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteWebhookResponse = z.void();
+
+export const zUpdateWebhookBody = zWebhookEndpointUpdate;
+
+export const zUpdateWebhookPath = z.object({
+    folder_id: z.string().nullable(),
+    webhook_id: z.string()
+});
+
+export const zUpdateWebhookQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateWebhookResponse = zWebhookEndpointPublic;
+
+export const zTestWebhookPath = z.object({
+    folder_id: z.string().nullable(),
+    webhook_id: z.string()
+});
+
+export const zTestWebhookQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zTestWebhookResponse = zWebhookDeliveryPublic;
+
+export const zGetWebhookDeliveriesPath = z.object({
+    folder_id: z.string().nullable(),
+    webhook_id: z.string()
+});
+
+export const zGetWebhookDeliveriesQuery = z.object({
+    offset: z.int().gte(0).optional().default(0),
+    limit: z.int().gte(1).lte(100).optional().default(20),
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetWebhookDeliveriesResponse = zPaginatedResponseWebhookDeliveryPublic;
+
+export const zRetryWebhookDeliveryPath = z.object({
+    folder_id: z.string().nullable(),
+    webhook_id: z.string(),
+    delivery_id: z.string()
+});
+
+export const zRetryWebhookDeliveryQuery = z.object({
+    project_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zRetryWebhookDeliveryResponse = zWebhookDeliveryPublic;
 
 export const zDeleteParticipantsBody = zParticipantSelection;
 

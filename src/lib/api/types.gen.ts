@@ -232,6 +232,145 @@ export type ApiError = {
 };
 
 /**
+ * ApiKeyCreate
+ */
+export type ApiKeyCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Scopes
+     */
+    scopes: Array<ApiScope>;
+    /**
+     * Expires In Days
+     */
+    expires_in_days?: number | null;
+};
+
+/**
+ * ApiKeyCreateResponse
+ */
+export type ApiKeyCreateResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Prefix
+     */
+    prefix: string;
+    /**
+     * Scopes
+     */
+    scopes: Array<ApiScope>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Created By Id
+     */
+    created_by_id: string | null;
+    /**
+     * Last Used At
+     */
+    last_used_at: string | null;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
+    /**
+     * Revoked At
+     */
+    revoked_at: string | null;
+    /**
+     * Revoked Reason
+     */
+    revoked_reason: string | null;
+    /**
+     * Key
+     */
+    key: string;
+};
+
+/**
+ * ApiKeyPublic
+ *
+ * A key as the dashboard lists it. The key itself is never shown again
+ * after it is created; `prefix` tells keys apart.
+ */
+export type ApiKeyPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Prefix
+     */
+    prefix: string;
+    /**
+     * Scopes
+     */
+    scopes: Array<ApiScope>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Created By Id
+     */
+    created_by_id: string | null;
+    /**
+     * Last Used At
+     */
+    last_used_at: string | null;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
+    /**
+     * Revoked At
+     */
+    revoked_at: string | null;
+    /**
+     * Revoked Reason
+     */
+    revoked_reason: string | null;
+};
+
+/**
+ * ApiKeyRevokeRequest
+ */
+export type ApiKeyRevokeRequest = {
+    /**
+     * Reason
+     */
+    reason?: string | null;
+};
+
+/**
+ * ApiScope
+ *
+ * What a partner API key may read. The values are what partners see
+ * and ask for: add new ones, never rename one.
+ *
+ * `interviews:read` and `transcripts:read` are split so that a partner who
+ * only needs to know who finished gets a key that cannot read what anyone
+ * said.
+ */
+export type ApiScope = 'interviews:read' | 'transcripts:read';
+
+/**
  * ArchiveRequest
  */
 export type ArchiveRequest = {
@@ -1715,6 +1854,13 @@ export type DeleteTestRunsRequest = {
 };
 
 /**
+ * DeliveryStatus
+ *
+ * Where a webhook delivery is in being sent.
+ */
+export type DeliveryStatus = 'pending' | 'in_flight' | 'succeeded' | 'failed';
+
+/**
  * DemoBudget
  *
  * A demo user's synthetic-interview budgets and how much of each is spent.
@@ -2391,7 +2537,7 @@ export type EmbeddingTurn = {
  * Only errors a client handles differently carry one. Values are part of
  * the API -- the frontend matches on them -- so rename none without it.
  */
-export type ErrorCode = 'internal' | 'model_unavailable' | 'not_published' | 'cannot_publish' | 'not_distributable' | 'stale_revision' | 'revision_required' | 'project_language' | 'section_not_found' | 'invalid_link_params' | 'test_share_invalid' | 'invalid_codebook' | 'invalid_coding' | 'invalid_comment_thread' | 'invalid_keyword_query' | 'alias_taken' | 'email_taken' | 'email_not_verified' | 'account_expired' | 'email_send_failed' | 'email_link_invalid' | 'invite_required' | 'invite_invalid' | 'invite_expired' | 'already_collaborator' | 'role_above_own' | 'last_admin' | 'preview_features_required' | 'demo_restricted';
+export type ErrorCode = 'internal' | 'model_unavailable' | 'rate_limited' | 'not_published' | 'cannot_publish' | 'not_distributable' | 'stale_revision' | 'revision_required' | 'project_language' | 'section_not_found' | 'invalid_link_params' | 'test_share_invalid' | 'invalid_codebook' | 'invalid_coding' | 'invalid_comment_thread' | 'invalid_keyword_query' | 'alias_taken' | 'email_taken' | 'email_not_verified' | 'account_expired' | 'email_send_failed' | 'email_link_invalid' | 'invite_required' | 'invite_invalid' | 'invite_expired' | 'already_collaborator' | 'role_above_own' | 'last_admin' | 'preview_features_required' | 'demo_restricted' | 'api_key_invalid' | 'api_key_scope' | 'webhook_url_invalid';
 
 /**
  * ExperimentAllocation
@@ -5336,6 +5482,20 @@ export type PaginatedResponseContentVersionSummaryPublic = {
 };
 
 /**
+ * PaginatedResponse[WebhookDeliveryPublic]
+ */
+export type PaginatedResponseWebhookDeliveryPublic = {
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Items
+     */
+    items: Array<WebhookDeliveryPublic>;
+};
+
+/**
  * ParticipantCreate
  */
 export type ParticipantCreate = {
@@ -5628,7 +5788,7 @@ export type PlatformRelease = {
  * the name may stay behind in user rows and tokens, which
  * `PreviewFeatureList` ignores, so that needs no migration.
  */
-export type PreviewFeature = 'participants' | 'codebook' | 'report' | 'audio' | 'probing' | 'safety' | 'interview_flow';
+export type PreviewFeature = 'participants' | 'codebook' | 'report' | 'audio' | 'probing' | 'safety' | 'interview_flow' | 'partner_api';
 
 /**
  * ProbeSteering
@@ -7619,6 +7779,257 @@ export type VisualConfig = {
 };
 
 /**
+ * WebhookDeliveryPublic
+ *
+ * One event sent, or being sent, to an endpoint: with the payload, so
+ * the dashboard shows exactly what the partner received.
+ */
+export type WebhookDeliveryPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Endpoint Id
+     */
+    endpoint_id: string;
+    /**
+     * Interview Id
+     */
+    interview_id: string | null;
+    event: WebhookEvent;
+    /**
+     * Payload
+     */
+    payload: {
+        [key: string]: unknown;
+    };
+    status: DeliveryStatus;
+    /**
+     * Attempts
+     */
+    attempts: number;
+    /**
+     * Next Attempt At
+     */
+    next_attempt_at: string | null;
+    /**
+     * Last Response Code
+     */
+    last_response_code: number | null;
+    /**
+     * Last Error
+     */
+    last_error: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Delivered At
+     */
+    delivered_at: string | null;
+};
+
+/**
+ * WebhookEndpointCreate
+ */
+export type WebhookEndpointCreate = {
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Events
+     */
+    events?: Array<WebhookEvent>;
+    /**
+     * Project Ids
+     */
+    project_ids?: Array<string> | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Include Tests
+     */
+    include_tests?: boolean;
+};
+
+/**
+ * WebhookEndpointCreateResponse
+ */
+export type WebhookEndpointCreateResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Folder Id
+     */
+    folder_id: string;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Events
+     */
+    events: Array<WebhookEvent>;
+    /**
+     * Project Ids
+     */
+    project_ids: Array<string> | null;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Include Tests
+     */
+    include_tests: boolean;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Created By Id
+     */
+    created_by_id: string | null;
+    /**
+     * Consecutive Failures
+     */
+    consecutive_failures: number;
+    /**
+     * Disabled At
+     */
+    disabled_at: string | null;
+    /**
+     * Disabled Reason
+     */
+    disabled_reason: string | null;
+    /**
+     * Secret
+     */
+    secret: string;
+    /**
+     * Secret Preview
+     *
+     * The signing secret's last four characters, to tell secrets apart.
+     */
+    readonly secret_preview: string;
+};
+
+/**
+ * WebhookEndpointPublic
+ */
+export type WebhookEndpointPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Folder Id
+     */
+    folder_id: string;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Events
+     */
+    events: Array<WebhookEvent>;
+    /**
+     * Project Ids
+     */
+    project_ids: Array<string> | null;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Include Tests
+     */
+    include_tests: boolean;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Created By Id
+     */
+    created_by_id: string | null;
+    /**
+     * Consecutive Failures
+     */
+    consecutive_failures: number;
+    /**
+     * Disabled At
+     */
+    disabled_at: string | null;
+    /**
+     * Disabled Reason
+     */
+    disabled_reason: string | null;
+    /**
+     * Secret Preview
+     *
+     * The signing secret's last four characters, to tell secrets apart.
+     */
+    readonly secret_preview: string;
+};
+
+/**
+ * WebhookEndpointUpdate
+ */
+export type WebhookEndpointUpdate = {
+    /**
+     * Url
+     */
+    url?: string;
+    /**
+     * Events
+     */
+    events?: Array<WebhookEvent>;
+    /**
+     * Project Ids
+     */
+    project_ids?: Array<string> | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Include Tests
+     */
+    include_tests?: boolean;
+    /**
+     * Enabled
+     */
+    enabled?: boolean;
+};
+
+/**
+ * WebhookEvent
+ *
+ * An interview event a webhook endpoint can subscribe to.
+ *
+ * The values are what partners receive and match on: add new ones, never
+ * rename one.
+ */
+export type WebhookEvent = 'interview.started' | 'interview.completed' | 'interview.abandoned';
+
+/**
  * Welcome
  */
 export type Welcome = {
@@ -8121,6 +8532,126 @@ export type RunComparisonResponseWritable = {
      * Runs
      */
     runs: Array<RunComparisonWritable>;
+};
+
+/**
+ * WebhookEndpointCreateResponse
+ */
+export type WebhookEndpointCreateResponseWritable = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Folder Id
+     */
+    folder_id: string;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Events
+     */
+    events: Array<WebhookEvent>;
+    /**
+     * Project Ids
+     */
+    project_ids: Array<string> | null;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Include Tests
+     */
+    include_tests: boolean;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Created By Id
+     */
+    created_by_id: string | null;
+    /**
+     * Consecutive Failures
+     */
+    consecutive_failures: number;
+    /**
+     * Disabled At
+     */
+    disabled_at: string | null;
+    /**
+     * Disabled Reason
+     */
+    disabled_reason: string | null;
+    /**
+     * Secret
+     */
+    secret: string;
+};
+
+/**
+ * WebhookEndpointPublic
+ */
+export type WebhookEndpointPublicWritable = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Folder Id
+     */
+    folder_id: string;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Events
+     */
+    events: Array<WebhookEvent>;
+    /**
+     * Project Ids
+     */
+    project_ids: Array<string> | null;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Include Tests
+     */
+    include_tests: boolean;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Created By Id
+     */
+    created_by_id: string | null;
+    /**
+     * Consecutive Failures
+     */
+    consecutive_failures: number;
+    /**
+     * Disabled At
+     */
+    disabled_at: string | null;
+    /**
+     * Disabled Reason
+     */
+    disabled_reason: string | null;
 };
 
 export type GetCodebookData = {
@@ -11429,6 +11960,476 @@ export type CreateProjectResponses = {
 };
 
 export type CreateProjectResponse = CreateProjectResponses[keyof CreateProjectResponses];
+
+export type GetApiKeysData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/api-keys';
+};
+
+export type GetApiKeysErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type GetApiKeysError = GetApiKeysErrors[keyof GetApiKeysErrors];
+
+export type GetApiKeysResponses = {
+    /**
+     * Response Get Api Keys
+     *
+     * Successful Response
+     */
+    200: Array<ApiKeyPublic>;
+};
+
+export type GetApiKeysResponse = GetApiKeysResponses[keyof GetApiKeysResponses];
+
+export type CreateApiKeyData = {
+    body: ApiKeyCreate;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/api-keys';
+};
+
+export type CreateApiKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type CreateApiKeyError = CreateApiKeyErrors[keyof CreateApiKeyErrors];
+
+export type CreateApiKeyResponses = {
+    /**
+     * Successful Response
+     */
+    201: ApiKeyCreateResponse;
+};
+
+export type CreateApiKeyResponse = CreateApiKeyResponses[keyof CreateApiKeyResponses];
+
+export type RevokeApiKeyData = {
+    body: ApiKeyRevokeRequest;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+        /**
+         * Key Id
+         */
+        key_id: string;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/api-keys/{key_id}/revoke';
+};
+
+export type RevokeApiKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type RevokeApiKeyError = RevokeApiKeyErrors[keyof RevokeApiKeyErrors];
+
+export type RevokeApiKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: ApiKeyPublic;
+};
+
+export type RevokeApiKeyResponse = RevokeApiKeyResponses[keyof RevokeApiKeyResponses];
+
+export type GetWebhooksData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/webhooks';
+};
+
+export type GetWebhooksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type GetWebhooksError = GetWebhooksErrors[keyof GetWebhooksErrors];
+
+export type GetWebhooksResponses = {
+    /**
+     * Response Get Webhooks
+     *
+     * Successful Response
+     */
+    200: Array<WebhookEndpointPublic>;
+};
+
+export type GetWebhooksResponse = GetWebhooksResponses[keyof GetWebhooksResponses];
+
+export type CreateWebhookData = {
+    body: WebhookEndpointCreate;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/webhooks';
+};
+
+export type CreateWebhookErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type CreateWebhookError = CreateWebhookErrors[keyof CreateWebhookErrors];
+
+export type CreateWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    201: WebhookEndpointCreateResponse;
+};
+
+export type CreateWebhookResponse = CreateWebhookResponses[keyof CreateWebhookResponses];
+
+export type DeleteWebhookData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/webhooks/{webhook_id}';
+};
+
+export type DeleteWebhookErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type DeleteWebhookError = DeleteWebhookErrors[keyof DeleteWebhookErrors];
+
+export type DeleteWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteWebhookResponse = DeleteWebhookResponses[keyof DeleteWebhookResponses];
+
+export type UpdateWebhookData = {
+    body: WebhookEndpointUpdate;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/webhooks/{webhook_id}';
+};
+
+export type UpdateWebhookErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type UpdateWebhookError = UpdateWebhookErrors[keyof UpdateWebhookErrors];
+
+export type UpdateWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookEndpointPublic;
+};
+
+export type UpdateWebhookResponse = UpdateWebhookResponses[keyof UpdateWebhookResponses];
+
+export type TestWebhookData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/webhooks/{webhook_id}/test';
+};
+
+export type TestWebhookErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type TestWebhookError = TestWebhookErrors[keyof TestWebhookErrors];
+
+export type TestWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    201: WebhookDeliveryPublic;
+};
+
+export type TestWebhookResponse = TestWebhookResponses[keyof TestWebhookResponses];
+
+export type GetWebhookDeliveriesData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+    };
+    query?: {
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/webhooks/{webhook_id}/deliveries';
+};
+
+export type GetWebhookDeliveriesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type GetWebhookDeliveriesError = GetWebhookDeliveriesErrors[keyof GetWebhookDeliveriesErrors];
+
+export type GetWebhookDeliveriesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaginatedResponseWebhookDeliveryPublic;
+};
+
+export type GetWebhookDeliveriesResponse = GetWebhookDeliveriesResponses[keyof GetWebhookDeliveriesResponses];
+
+export type RetryWebhookDeliveryData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string | null;
+        /**
+         * Webhook Id
+         */
+        webhook_id: string;
+        /**
+         * Delivery Id
+         */
+        delivery_id: string;
+    };
+    query?: {
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+    };
+    url: '/api/folders/{folder_id}/webhooks/{webhook_id}/deliveries/{delivery_id}/retry';
+};
+
+export type RetryWebhookDeliveryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type RetryWebhookDeliveryError = RetryWebhookDeliveryErrors[keyof RetryWebhookDeliveryErrors];
+
+export type RetryWebhookDeliveryResponses = {
+    /**
+     * Successful Response
+     */
+    200: WebhookDeliveryPublic;
+};
+
+export type RetryWebhookDeliveryResponse = RetryWebhookDeliveryResponses[keyof RetryWebhookDeliveryResponses];
 
 export type DeleteParticipantsData = {
     body: ParticipantSelection;
