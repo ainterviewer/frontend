@@ -4191,6 +4191,7 @@ export const zProjectPublic = z.object({
     owner_id: z.string(),
     cloned_from_project_id: z.string().nullish(),
     cloned_from_version_id: z.string().nullish(),
+    folder_id: z.string(),
     n_interviews: z.int().nullish(),
     available_languages: z.array(zProjectLanguage).nullish(),
     owner: zUserPublic

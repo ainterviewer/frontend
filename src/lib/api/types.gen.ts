@@ -6038,6 +6038,10 @@ export type ProjectPublic = {
      */
     cloned_from_version_id?: string | null;
     /**
+     * Folder Id
+     */
+    folder_id: string;
+    /**
      * N Interviews
      */
     n_interviews?: number | null;
