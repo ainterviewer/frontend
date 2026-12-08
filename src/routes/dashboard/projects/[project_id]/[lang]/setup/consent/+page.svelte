@@ -7,7 +7,9 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
-{#key page.params.lang}
+<!-- SvelteKit reuses this page when the header switches projects: a new
+     project or language gets a new editor, with its own content session. -->
+{#key `${page.params.project_id}-${page.params.lang}`}
 	<Consent
 		initialData={data.consent}
 		initialErrors={data.docErrors}

@@ -54,7 +54,8 @@
 		initialErrors
 	}: Props = $props();
 
-	// The project a page is for never changes under it.
+	// The project a page is for never changes under it: `+page.svelte` keys this
+	// component on the project and the language.
 	const projectId = page.params.project_id ?? '';
 	let language = $derived(page.params.lang ?? '');
 	let platformVersion = $derived(page.data.platformVersion?.platform_version ?? null);
