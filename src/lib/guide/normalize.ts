@@ -35,7 +35,8 @@ function normalizeImage(image: LocalizedQuestion['image']): GuideImage | null {
 	};
 }
 
-// Every text in a survey item present: option texts and slider labels.
+// Every text in a survey item present: option texts, the name for "Other" and
+// slider labels.
 function normalizeSurveyItem(item: LocalizedQuestion['survey_item']): GuideQuestion['survey_item'] {
 	if (!item) return null;
 	if (item.type === 'likert_grid') {
@@ -50,14 +51,15 @@ function normalizeSurveyItem(item: LocalizedQuestion['survey_item']): GuideQuest
 		};
 	}
 	if ('options' in item) {
-		return {
-			...item,
-			options: item.options.map((o) => ({
-				...o,
-				id: o.id ?? crypto.randomUUID(),
-				text: o.text ?? {}
-			}))
-		};
+		const options = item.options.map((o) => ({
+			...o,
+			id: o.id ?? crypto.randomUUID(),
+			text: o.text ?? {}
+		}));
+		if (item.type === 'radio' || item.type === 'checkbox') {
+			return { ...item, options, other_label: item.other_label ?? {} };
+		}
+		return { ...item, options };
 	}
 	if (item.type === 'slider') {
 		return { ...item, min_label: item.min_label ?? {}, max_label: item.max_label ?? {} };
@@ -232,10 +234,14 @@ export function localizeRenderedQuestion(
 			}))
 		};
 	} else if (survey && 'options' in survey) {
-		survey_item = {
-			...survey,
-			options: survey.options.map((o) => ({ id: crypto.randomUUID(), text: textIn(language, o) }))
-		};
+		const options = survey.options.map((o) => ({
+			id: crypto.randomUUID(),
+			text: textIn(language, o)
+		}));
+		survey_item =
+			survey.type === 'radio' || survey.type === 'checkbox'
+				? { ...survey, options, other_label: textIn(language, survey.other_label) }
+				: { ...survey, options };
 	} else if (survey?.type === 'slider') {
 		survey_item = {
 			...survey,

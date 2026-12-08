@@ -687,7 +687,7 @@
 								disabled={disabled && !readonly}
 								class="me-3 h-4 w-4 border-gray-300 bg-white text-primary checked:border-primary checked:bg-primary focus:ring-primary disabled:text-gray-400"
 							/>
-							{t.other}
+							{surveyItem.other_label || t.other}
 						</label>
 					</div>
 					{#if otherSelected}

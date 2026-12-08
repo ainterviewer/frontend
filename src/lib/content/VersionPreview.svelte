@@ -344,7 +344,11 @@
 															</li>
 														{/each}
 														{#if 'with_other' in item && item.with_other}
-															<li class="text-gray-500 italic">Other…</li>
+															<li class="text-gray-500 italic">
+																{#if 'other_label' in item && hasText(item.other_label)}{@render text(
+																		item.other_label
+																	)}{:else}Other{/if}…
+															</li>
 														{/if}
 													</ul>
 													{#if item.type === 'ranking'}

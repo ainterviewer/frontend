@@ -64,6 +64,9 @@ export function questionTexts(q: GuideQuestion): LocalizedText[] {
 	if (q.survey_item?.type === 'likert_grid') {
 		for (const row of q.survey_item.rows) texts.push(row.text ?? {});
 	}
+	if (q.survey_item?.type === 'radio' || q.survey_item?.type === 'checkbox') {
+		texts.push(q.survey_item.other_label ?? {});
+	}
 	if (q.survey_item?.type === 'slider') {
 		texts.push(q.survey_item.min_label ?? {}, q.survey_item.max_label ?? {});
 	}

@@ -161,6 +161,17 @@ describe('renderLocal', () => {
 		expect(gated.main_question).toBe('Why?');
 	});
 
+	it('renders the name for "Other" in the language, unset as unset', () => {
+		const { top, sections, questions } = mapToLocal(guide());
+		const radio = questions[SECTION][0];
+		const item = () => renderLocal(top, sections, questions, ['DA', 'EN']).questions[SECTION][0];
+
+		expect(item().survey_item).toMatchObject({ other_label: null });
+		if (radio.survey_item?.type !== 'radio') throw new Error('expected a radio item');
+		radio.survey_item.other_label = { EN: 'Something else', DA: 'Noget andet' };
+		expect(item().survey_item).toMatchObject({ other_label: 'Noget andet' });
+	});
+
 	it("writes the option's text in the language into the trigger", () => {
 		const { top, sections, questions } = mapToLocal(guide());
 
@@ -287,6 +298,14 @@ describe('countUntranslated', () => {
 		// DA lacks the introduction and the gated question's main question.
 		expect(countUntranslated(top, sections, questions, 'DA')).toBe(2);
 		expect(countUntranslated(top, sections, questions, 'EN')).toBe(0);
+	});
+
+	it('counts a name for "Other" written in another language', () => {
+		const { top, sections, questions } = mapToLocal(guide());
+		const radio = questions[SECTION][0];
+		if (radio.survey_item?.type !== 'radio') throw new Error('expected a radio item');
+		radio.survey_item.other_label = { EN: 'Something else' };
+		expect(countUntranslated(top, sections, questions, 'DA')).toBe(3);
 	});
 });
 

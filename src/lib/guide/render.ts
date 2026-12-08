@@ -42,7 +42,11 @@ export function renderSurveyItem(
 		};
 	}
 	if ('options' in item) {
-		return { ...item, options: item.options.map((option) => pick(option.text, languages)) };
+		const options = item.options.map((option) => pick(option.text, languages));
+		if (item.type === 'radio' || item.type === 'checkbox') {
+			return { ...item, options, other_label: pick(item.other_label, languages) || null };
+		}
+		return { ...item, options };
 	}
 	if (item.type === 'slider') {
 		return {

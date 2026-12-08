@@ -6,7 +6,7 @@
 	import { pick, surveyItemOptions } from '$lib/guide/localized';
 	import { renderSurveyItem } from '$lib/guide/render';
 	import type { GuideQuestion } from '$lib/guide/types';
-	import { textDir } from '$lib/respondentText';
+	import { getUiText, textDir } from '$lib/respondentText';
 	import { getGuideStore } from '$lib/stores/guideStore.svelte';
 	import { describeListBounds } from '$lib/survey/list';
 	import { describeRankingBounds } from '$lib/survey/ranking';
@@ -48,6 +48,7 @@
 		const keptOptions = options?.length ? options : [option()];
 		const withOther =
 			'with_other' in prev && prev.with_other != null ? { with_other: prev.with_other } : {};
+		const otherLabel = ('other_label' in prev && prev.other_label) || {};
 		const shuffleOptions =
 			'shuffle_options' in prev && prev.shuffle_options != null
 				? { shuffle_options: prev.shuffle_options }
@@ -65,6 +66,7 @@
 				...base,
 				options: keptOptions,
 				...withOther,
+				other_label: otherLabel,
 				...shuffleOptions
 			};
 		} else if (type === 'likert') {
@@ -119,6 +121,9 @@
 	}
 
 	const guideStore = getGuideStore();
+	// The respondent's word for "Other" in the language being edited, shown
+	// when the item gives it no name of its own.
+	let otherWord = $derived(getUiText(guideStore.lang).survey.other);
 
 	// A list asks for exactly so many entries when its bounds are equal, and
 	// otherwise for between them. Read off the bounds rather than kept apart,
@@ -566,9 +571,19 @@
 						Include "Other" option
 						<HoverInfo
 							iconColor="gray-500"
-							text="Include and 'Other' option that allows the user to input their own answer."
+							text="Include an 'Other' option that allows the user to input their own answer."
 						></HoverInfo>
 					</label>
+					{#if surveyItem.with_other}
+						<label class="ms-6 block text-sm text-gray-500">
+							Name for "Other"
+							<TextField
+								class="mt-1 w-full rounded border-gray-200 p-1.5 text-sm focus:border-primary focus:ring-primary/20"
+								placeholder={otherWord}
+								text={surveyItem.other_label!}
+							/>
+						</label>
+					{/if}
 					<label
 						class="flex cursor-pointer items-center gap-2 text-sm text-gray-700 transition-colors hover:text-primary"
 					>

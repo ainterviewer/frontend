@@ -30,7 +30,7 @@ const GUIDE_TEXTS = ['framing', 'introduction', 'outro', 'alt_outro'];
 const SECTION_TEXTS = ['description'];
 const QUESTION_TEXTS = ['main_question', 'description'];
 const QUESTION_TEXT_LISTS = ['probes'];
-const SURVEY_TEXTS = ['min_label', 'max_label'];
+const SURVEY_TEXTS = ['min_label', 'max_label', 'other_label'];
 /** A survey item's lists of things with ids: a choice's options, a grid's rows. */
 const SURVEY_KEYED = ['options', 'rows'];
 const IMAGE_TEXTS = ['primer', 'description', 'alt'];

@@ -89,6 +89,24 @@ describe('guide doc', () => {
 		expect(slider.survey_item).toMatchObject({ min: 0, max: 10, min_label: { EN: 'Low' } });
 	});
 
+	it('keeps the name for "Other" as text per language', () => {
+		const g = guide();
+		g.question_sections![1].questions![0].survey_item = {
+			type: 'radio',
+			options: [{ id: crypto.randomUUID(), text: { EN: 'A' } }],
+			with_other: true,
+			other_label: { EN: 'Something else' }
+		};
+		const doc = new Y.Doc();
+		applyGuide(doc, g, ['EN', 'DA']);
+
+		const item = (roots(doc).questions.get(Q3) as Y.Map<Y.Map<unknown>>).get('survey_item')!;
+		expect((item.get('other_label') as Y.Map<Y.Text>).get('DA')).toBeInstanceOf(Y.Text);
+		expect(readGuide(doc).question_sections![1].questions![0].survey_item).toMatchObject({
+			other_label: { EN: 'Something else' }
+		});
+	});
+
 	it('gives every text an empty entry per language, read back as untranslated', () => {
 		const doc = seeded(['EN', 'DA', 'DE']);
 		expect(text(doc, Q2, 'main_question', 'DE').toString()).toBe('');

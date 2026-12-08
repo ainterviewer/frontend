@@ -97,7 +97,7 @@ function buildSurveyItemContent(item: SurveyItem): PdfNode[] {
 		});
 		if ('with_other' in item && item.with_other) {
 			content.push({
-				text: '+ Other (free text)',
+				text: `+ ${('other_label' in item && item.other_label) || 'Other'} (free text)`,
 				fontSize: 9,
 				italics: true,
 				margin: [12, 0, 0, 4]

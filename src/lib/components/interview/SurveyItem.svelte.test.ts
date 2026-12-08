@@ -320,6 +320,17 @@ describe('shuffled options', () => {
 		expect(shownLabels(screen.container)).toEqual(['c', 'a', 'b', 'Other']);
 	});
 
+	test('"Other" goes by the name the item gives it', async () => {
+		const screen = await render(SurveyItem, {
+			type: 'checkbox',
+			options: ['a'],
+			with_other: true,
+			other_label: 'Something else',
+			preview: true
+		});
+		expect(shownLabels(screen.container)).toEqual(['a', 'Something else']);
+	});
+
 	test('show as authored when no order was drawn', async () => {
 		const screen = await render(SurveyItem, {
 			type: 'checkbox',
