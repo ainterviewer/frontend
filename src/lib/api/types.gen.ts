@@ -702,6 +702,12 @@ export type CheckboxItem = {
      * With Other
      */
     with_other?: boolean;
+    /**
+     * Other Label
+     *
+     * What the "Other" option is called, when `with_other` is on. Unset, it is the word for "Other" in the respondent's language.
+     */
+    other_label?: string | null;
 };
 
 /**
@@ -4280,6 +4286,10 @@ export type LocalizedCheckboxItem = {
      */
     with_other?: boolean;
     /**
+     * What the "Other" option is called, when `with_other` is on. Unset, it is the word for "Other" in the respondent's language.
+     */
+    other_label?: LocalizedText | null;
+    /**
      * Shuffle Options
      *
      * Show the options in a random order, drawn once per interview.
@@ -4644,6 +4654,10 @@ export type LocalizedRadioItem = {
      * With Other
      */
     with_other?: boolean;
+    /**
+     * What the "Other" option is called, when `with_other` is on. Unset, it is the word for "Other" in the respondent's language.
+     */
+    other_label?: LocalizedText | null;
     /**
      * Shuffle Options
      *
@@ -6366,6 +6380,12 @@ export type RadioItem = {
      * With Other
      */
     with_other?: boolean;
+    /**
+     * Other Label
+     *
+     * What the "Other" option is called, when `with_other` is on. Unset, it is the word for "Other" in the respondent's language.
+     */
+    other_label?: string | null;
 };
 
 /**

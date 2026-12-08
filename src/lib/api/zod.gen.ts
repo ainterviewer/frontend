@@ -103,7 +103,7 @@ export const zApiScope = z.enum(['interviews:read', 'transcripts:read']);
 export const zApiKeyCreate = z.object({
     name: z.string().min(1).max(200),
     scopes: z.array(zApiScope).min(1),
-    expires_in_days: z.int().gte(1).lte(3650).nullish().default(365)
+    expires_in_days: z.int().gte(1).lte(3650).nullish().default(90)
 });
 
 /**
@@ -255,7 +255,8 @@ export const zCheckboxItem = z.object({
     shuffle_options: z.boolean().optional().default(false),
     option_order: z.array(z.int()).nullish(),
     type: z.literal('checkbox').optional().default('checkbox'),
-    with_other: z.boolean().optional().default(false)
+    with_other: z.boolean().optional().default(false),
+    other_label: z.string().nullish()
 });
 
 /**
@@ -1920,6 +1921,7 @@ export const zLocalizedCheckboxItem = z.object({
     type: z.literal('checkbox').optional().default('checkbox'),
     options: z.array(zLocalizedOption),
     with_other: z.boolean().optional().default(false),
+    other_label: zLocalizedText.nullish(),
     shuffle_options: z.boolean().optional().default(false)
 });
 
@@ -1952,6 +1954,7 @@ export const zLocalizedRadioItem = z.object({
     type: z.literal('radio').optional().default('radio'),
     options: z.array(zLocalizedOption),
     with_other: z.boolean().optional().default(false),
+    other_label: zLocalizedText.nullish(),
     shuffle_options: z.boolean().optional().default(false)
 });
 
@@ -2715,7 +2718,8 @@ export const zRadioItem = z.object({
     shuffle_options: z.boolean().optional().default(false),
     option_order: z.array(z.int()).nullish(),
     type: z.literal('radio').optional().default('radio'),
-    with_other: z.boolean().optional().default(false)
+    with_other: z.boolean().optional().default(false),
+    other_label: z.string().nullish()
 });
 
 /**
