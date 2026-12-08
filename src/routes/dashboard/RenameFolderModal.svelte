@@ -3,9 +3,8 @@
 
 	import { invalidateAll } from '$app/navigation';
 	import { Folders, type FolderWithProjectsPublic } from '$lib/api';
+	import DashboardModal, { inputClass, labelClass } from '$lib/components/DashboardModal.svelte';
 	import { toastApiError } from '$lib/utils/toast';
-
-	import DashboardModal, { inputClass, labelClass } from './DashboardModal.svelte';
 
 	interface Props {
 		folder: FolderWithProjectsPublic;

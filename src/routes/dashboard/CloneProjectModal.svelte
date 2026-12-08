@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { type ProjectPublic, Projects } from '$lib/api';
+	import DashboardModal, { inputClass, labelClass } from '$lib/components/DashboardModal.svelte';
 	import { toastApiError } from '$lib/utils/toast';
-
-	import DashboardModal, { inputClass, labelClass } from './DashboardModal.svelte';
 
 	let {
 		projectId,

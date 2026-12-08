@@ -2,9 +2,9 @@
 	import type { Snippet } from 'svelte';
 
 	import type { CollaboratorRole } from '$lib/api';
+	import { inputClass } from '$lib/components/DashboardModal.svelte';
 	import Select from '$lib/components/Select.svelte';
 
-	import { inputClass } from './DashboardModal.svelte';
 	import RoleInfo from './RoleInfo.svelte';
 
 	interface Props {

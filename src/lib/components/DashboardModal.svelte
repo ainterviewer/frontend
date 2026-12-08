@@ -19,6 +19,9 @@
 		/** Room for a list of collaborators. */
 		wide?: boolean;
 		submitLabel: string;
+		/** The button that closes without submitting; null leaves it out, for
+		 *  a dialog whose changes are made as they happen and submit is Done. */
+		cancelLabel?: string | null;
 		canSubmit?: boolean;
 		/** Runs on the submit button or Enter; the button spins until it settles. */
 		onSubmit: () => unknown;
@@ -32,6 +35,7 @@
 		danger = false,
 		wide = false,
 		submitLabel,
+		cancelLabel = 'Cancel',
 		canSubmit = true,
 		onSubmit,
 		onClose,
@@ -132,13 +136,15 @@
 							<div
 								class="flex justify-end gap-2 rounded-b-xl border-t border-gray-100 bg-gray-50 px-5 py-3"
 							>
-								<Dialog.Close
-									disabled={busy}
-									type="button"
-									class="rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
-								>
-									Cancel
-								</Dialog.Close>
+								{#if cancelLabel !== null}
+									<Dialog.Close
+										disabled={busy}
+										type="button"
+										class="rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"
+									>
+										{cancelLabel}
+									</Dialog.Close>
+								{/if}
 								<button
 									type="submit"
 									class={[

@@ -3,10 +3,10 @@
 
 	import { invalidateAll } from '$app/navigation';
 	import { type CollaboratorRole, Folders } from '$lib/api';
+	import DashboardModal, { inputClass, labelClass } from '$lib/components/DashboardModal.svelte';
 	import { toastApiError } from '$lib/utils/toast';
 
 	import CollaboratorEditor from './CollaboratorEditor.svelte';
-	import DashboardModal, { inputClass, labelClass } from './DashboardModal.svelte';
 	import { ROLE_ITEMS } from './folderAccess';
 
 	interface Props {

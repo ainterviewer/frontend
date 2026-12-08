@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import DashboardModal, { inputClass, labelClass } from '$lib/components/DashboardModal.svelte';
 	import { toastApiError } from '$lib/utils/toast';
-
-	import DashboardModal, { inputClass, labelClass } from './DashboardModal.svelte';
 
 	interface Props {
 		/** What is deleted, as in "Delete folder". */

@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { Folders, type LanguageDict } from '$lib/api';
+	import DashboardModal, { inputClass, labelClass } from '$lib/components/DashboardModal.svelte';
 	import Select from '$lib/components/Select.svelte';
 	import { toastApiError } from '$lib/utils/toast';
-
-	import DashboardModal, { inputClass, labelClass } from './DashboardModal.svelte';
 
 	interface Props {
 		/** The folder the project is created in. */

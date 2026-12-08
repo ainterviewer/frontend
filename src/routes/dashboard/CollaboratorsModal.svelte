@@ -10,10 +10,10 @@
 		Folders,
 		type FolderWithProjectsPublic
 	} from '$lib/api';
+	import DashboardModal from '$lib/components/DashboardModal.svelte';
 	import { toastApiError } from '$lib/utils/toast';
 
 	import CollaboratorEditor from './CollaboratorEditor.svelte';
-	import DashboardModal from './DashboardModal.svelte';
 	import { folderRoleOf, ROLE_ITEMS, roleAtMost } from './folderAccess';
 
 	interface Props {

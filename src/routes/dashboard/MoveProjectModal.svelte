@@ -2,9 +2,8 @@
 	import { untrack } from 'svelte';
 
 	import type { FolderWithProjectsPublic, ProjectPublic } from '$lib/api';
+	import DashboardModal, { labelClass } from '$lib/components/DashboardModal.svelte';
 	import Select from '$lib/components/Select.svelte';
-
-	import DashboardModal, { labelClass } from './DashboardModal.svelte';
 
 	interface Props {
 		project: ProjectPublic;
