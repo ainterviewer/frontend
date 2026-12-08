@@ -7,9 +7,11 @@
 	import { page } from '$app/state';
 	import type { FolderWithProjectsPublic, ProjectLanguage, ProjectPublic } from '$lib/api';
 	import { Folders, Projects } from '$lib/api';
+	import PreviewBadge from '$lib/components/PreviewBadge.svelte';
 	import Select from '$lib/components/Select.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import { mainSidebarItems } from '$lib/config/sidebar';
+	import { canManageIntegrations } from '$lib/integrations';
 	import { hasPreview } from '$lib/preview';
 	import { formatDate, formatDay } from '$lib/utils/datetime';
 	import { openUpwards } from '$lib/utils/openUpwards';
@@ -30,7 +32,8 @@
 		type SortKey,
 		sortProjects
 	} from './dashboardView';
-	import { canArchive, isCollaborator } from './folderAccess';
+	import { canArchive, folderRoleOf, isCollaborator } from './folderAccess';
+	import IntegrationsModal from './IntegrationsModal.svelte';
 	import LeaveFolderModal from './LeaveFolderModal.svelte';
 	import MoveProjectModal from './MoveProjectModal.svelte';
 	import RenameFolderModal from './RenameFolderModal.svelte';
@@ -109,7 +112,7 @@
 	type Dialog =
 		| { kind: 'create-folder' }
 		| {
-				kind: 'rename-folder' | 'collaborators' | 'leave-folder' | 'delete-folder';
+				kind: 'rename-folder' | 'collaborators' | 'integrations' | 'leave-folder' | 'delete-folder';
 				folder: FolderWithProjectsPublic;
 		  }
 		| { kind: 'create-project'; folder: FolderWithProjectsPublic }
@@ -454,6 +457,15 @@
 								{folder.collaborators?.length ?? 0}
 							</span>
 						</button>
+						{#if canManageIntegrations(page.data.user, folderRoleOf(folder, page.data.user))}
+							<button
+								class="flex w-full items-center justify-between px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+								onclick={() => openDialog({ kind: 'integrations', folder })}
+							>
+								Integrations
+								<PreviewBadge compact />
+							</button>
+						{/if}
 						{#if canArchive(folder, page.data.user)}
 							<button
 								class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
@@ -648,6 +660,8 @@
 	<RenameFolderModal folder={dialog.folder} onClose={closeDialog} />
 {:else if dialog?.kind === 'collaborators'}
 	<CollaboratorsModal folder={dialog.folder} onClose={closeDialog} />
+{:else if dialog?.kind === 'integrations'}
+	<IntegrationsModal folder={dialog.folder} onClose={closeDialog} />
 {:else if dialog?.kind === 'leave-folder'}
 	<LeaveFolderModal folder={dialog.folder} onClose={closeDialog} />
 {:else if dialog?.kind === 'delete-folder'}

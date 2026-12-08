@@ -14,11 +14,13 @@
 	import type { PreviewFeature } from '$lib/api/types.gen';
 	import PreviewBadge from '$lib/components/PreviewBadge.svelte';
 	import { contentRevision, saveWithRevision } from '$lib/content/revision.svelte';
+	import { canManageIntegrations } from '$lib/integrations';
 	import { hasPreview } from '$lib/preview';
 	import { hasErrorCode } from '$lib/utils/errors';
 	import { toastApiError } from '$lib/utils/toast';
 
 	import type { PageData } from './$types';
+	import ProjectWebhooks from './ProjectWebhooks.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -28,6 +30,11 @@
 	// Speech goes somewhere this deployment allows in test interviews only:
 	// with audio on, the project cannot be published (app/distribution.py).
 	let speechTestOnly = $derived(!!page.data.instance?.speech_test_only);
+	// Webhooks are managed by the folder's admins (app/api/dashboard/integrations.py).
+	let folderId = $derived(page.data.project?.folder_id);
+	let showWebhooks = $derived(
+		!!folderId && canManageIntegrations(user, page.data.permissions?.role)
+	);
 
 	// Advanced settings state
 	let advancedOpen = $state(false);
@@ -711,6 +718,13 @@
 						Save
 					</button>
 				</div>
+
+				{#if showWebhooks && folderId}
+					<hr class="my-6 border-gray-200" />
+
+					<h3 class="text-sm font-semibold text-gray-900">Webhooks <PreviewBadge /></h3>
+					<ProjectWebhooks {projectId} {folderId} />
+				{/if}
 			</div>
 		{/if}
 	</div>
