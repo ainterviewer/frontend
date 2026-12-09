@@ -423,16 +423,20 @@
 <div class="print-guide">
 	<CollabPill {session} invalidLabel="Invalid: fix the guide" />
 	<h1 class="page-title">Interview Guide</h1>
-	<div class="mb-6 flex items-center gap-8">
-		<p class="min-w-0 flex-1 text-gray-600">
+	<!-- Wraps instead of squeezing: the description keeps at least 20rem, and
+	     once the buttons no longer fit beside it they drop below it. Narrower
+	     than one row of buttons, they stack at full width. Sized off this row,
+	     not the viewport, as the sidebar takes a varying share of the screen. -->
+	<div class="@container mb-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+		<p class="min-w-0 flex-1 basis-80 text-gray-600">
 			On this page, you can create an interview guide that will be used by AInterviewer to conduct
 			the model. The interview guide consists of different components with different settings.
 		</p>
-		<div class="flex shrink-0 gap-2">
+		<div class="flex w-full flex-col gap-2 @xl:w-auto @xl:flex-row @xl:flex-wrap">
 			{#if canViewFlow}
 				<button
 					data-tour="flow-viewer"
-					class="rounded-full bg-primary/10 px-6 py-2 font-medium text-primary hover:bg-primary/20 disabled:opacity-50"
+					class="rounded-full bg-primary/10 px-6 py-2 font-medium whitespace-nowrap text-primary hover:bg-primary/20 disabled:opacity-50"
 					onclick={() => (showInterviewFlow = !showInterviewFlow)}
 					disabled={totalQuestions === 0}
 					title={totalQuestions === 0 ? 'Add a question first' : 'Show the interview flow'}
@@ -444,7 +448,7 @@
 			{/if}
 			<button
 				data-tour="bulk-settings"
-				class="rounded-full bg-gray-100 px-6 py-2 font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+				class="rounded-full bg-gray-100 px-6 py-2 font-medium whitespace-nowrap text-gray-700 hover:bg-gray-200 disabled:opacity-50"
 				onclick={() => (showBulkSettingsModal = true)}
 				disabled={!editable || totalQuestions === 0}
 				title={totalQuestions === 0 ? 'Add a question first' : 'Edit settings for all questions'}
@@ -454,7 +458,7 @@
 			</button>
 			<button
 				data-tour="generate"
-				class="rounded-full bg-secondary px-6 py-2 font-medium text-gray-700 hover:brightness-95"
+				class="rounded-full bg-secondary px-6 py-2 font-medium whitespace-nowrap text-gray-700 hover:brightness-95"
 				onclick={() => (showGenerateGuideModal = true)}
 				disabled={!editable}
 			>
