@@ -80,11 +80,18 @@
 <div class="relative">
 	<button
 		type="button"
-		class="rounded-full bg-gray-100 px-6 py-2 font-medium whitespace-nowrap text-gray-700 hover:bg-gray-200"
+		class="rounded-full bg-gray-100 px-4 py-2 font-medium whitespace-nowrap text-gray-700 hover:bg-gray-200 @5xl:px-6"
+		title={currentLanguageName}
+		aria-label="Language: {currentLanguageName}"
 		onclick={toggle}
 	>
+		<!-- The language code until the action bar has room for the name, as its
+		     other buttons drop their labels (`@5xl:` queries the bar's width).
+		     Not `sr-only`/`not-sr-only`: Font Awesome's unlayered `.sr-only`
+		     outranks Tailwind's, so `not-sr-only` never takes effect. -->
 		<i class="fa-solid fa-globe mr-2"></i>
-		{currentLanguageName}
+		<span class="@5xl:hidden">{currentLang.toUpperCase()}</span>
+		<span class="hidden @5xl:inline">{currentLanguageName}</span>
 		{#if currentLanguage?.in_progress}
 			<span
 				class="ml-1 h-2 w-2 rounded-full bg-amber-500 align-middle"
