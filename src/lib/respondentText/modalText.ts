@@ -77,6 +77,16 @@ const MODEL_SECTION: Record<
 		base: 'Ili kuendesha mahojiano haya tunatumia modeli kubwa ya lugha inayotunga maswali kulingana na maelekezo yetu na mazungumzo yanayoendelea. Modeli kama hizi pia hutegemea data zilizotumika kuzifunza awali pamoja na muundo mahususi uliotumika.',
 		intro: (noun) => `Kwa mahojiano haya tumechagua ${noun}:`,
 		noun: ['modeli ya lugha ifuatayo', 'modeli za lugha zifuatazo']
+	},
+	RW: {
+		base: "Kugira ngo dukore iki kiganiro, dukoresha modeli nini y'ururimi itegura ibibazo ishingiye ku mabwiriza yacu no ku kiganiro kirimo kuba. Modeli nk'izo kandi ziterwa n'amakuru zatorejweho mbere ndetse n'imiterere yihariye yazo.",
+		intro: (noun) => `Kuri iki kiganiro twahisemo ${noun}:`,
+		noun: ["modeli y'ururimi ikurikira", "modeli z'ururimi zikurikira"]
+	},
+	HT: {
+		base: 'Pou nou fè entèvyou sa a, nou itilize yon gwo modèl lang ki kreye kesyon yo selon enstriksyon nou yo ak konvèsasyon k ap fèt la. Modèl sa yo depann tou de done yo te itilize pou antrene yo okòmansman ak de achitekti espesifik yo itilize a.',
+		intro: (noun) => `Pou entèvyou sa a, nou chwazi ${noun}:`,
+		noun: ['modèl lang sa a', 'modèl lang sa yo']
 	}
 };
 
@@ -103,7 +113,11 @@ const CONTACT: Record<Lang, (email: string) => string> = {
 	AR: (email) =>
 		`<p>إذا كانت لديك أي أسئلة أو تصحيحات أو مخاوف بشأن المحاور بالذكاء الاصطناعي، يُرجى التواصل معنا عبر <a href="mailto:${email}">${email}</a>.</p>`,
 	SW: (email) =>
-		`<p>Ikiwa una maswali, masahihisho au wasiwasi wowote kuhusu mhoji wa AI, tafadhali wasiliana nasi kupitia <a href="mailto:${email}">${email}</a>.</p>`
+		`<p>Ikiwa una maswali, masahihisho au wasiwasi wowote kuhusu mhoji wa AI, tafadhali wasiliana nasi kupitia <a href="mailto:${email}">${email}</a>.</p>`,
+	RW: (email) =>
+		`<p>Niba ufite ibibazo, ibikosorwa cyangwa impungenge ku byerekeye ikiganiro gikorwa na AI, twandikire kuri <a href="mailto:${email}">${email}</a>.</p>`,
+	HT: (email) =>
+		`<p>Si ou gen nenpòt kesyon, koreksyon oswa enkyetid sou sistèm AI ki fè entèvyou a, tanpri kontakte nou nan <a href="mailto:${email}">${email}</a>.</p>`
 };
 
 // Per-language modal copy. `help_text` receives the model section and the
@@ -234,6 +248,42 @@ const MODAL: Record<Lang, (modelHtml: string, contactHtml: string) => ModalText>
 			'<p>Ukitoka sasa, hutaweza tena kuendelea na mahojiano baadaye.</p>'
 		].join(''),
 		exit_button: 'Toka'
+	}),
+	RW: (modelHtml, contactHtml) => ({
+		help_title: 'Ubufasha',
+		help_text: [
+			'<p>Usubiza buri kibazo wandika igisubizo cyawe mu kazu k\'inyandiko hanyuma ukanda kuri buto ya "Ohereza", cyangwa ukoresheje uburyo bwihuse bwa mwandikisho bugaragara iruhande rwayo.</p>',
+			'<p>Niba wifuza gusimbuka ikibazo, shyira imbeba ku kibazo (cyangwa ugikoreho kuri telefoni cyangwa tablet) hanyuma ukande kuri buto ya "Simbuka" igaragara.</p>',
+			"<p>Niba ikibazo gisa n'aho kidakwiye, gitukana cyangwa kidafite aho gihuriye n'ingingo, ushobora kukimenyekanisha: shyira imbeba ku kibazo cyangwa ugikoreho, hanyuma ukande kuri buto y'ibendera. Ushobora kutubwira ikitagenda neza, hanyuma uzahabwa amahirwe yo kugisimbuka.</p>",
+			"<p>Ushobora guhagarika ikiganiro by'agateganyo ukazakomeza nyuma — ibisubizo byawe bibikwa mu buryo bwikora. Niba ushaka gusoza ikiganiro burundu, kanda kuri buto yo gusohoka iri mu nguni yo hasi ibumoso.</p>",
+			modelHtml,
+			contactHtml
+		].join(''),
+		exit_title: 'Sohoka mu kiganiro',
+		exit_text: [
+			'<p>Uzi neza ko ushaka gusohoka mu kiganiro?</p>',
+			'<p>Ibisubizo watanze kugeza ubu byamaze kubikwa.</p>',
+			'<p>Nusohoka ubu, ntuzongera gushobora gukomeza ikiganiro nyuma.</p>'
+		].join(''),
+		exit_button: 'Sohoka'
+	}),
+	HT: (modelHtml, contactHtml) => ({
+		help_title: 'Èd',
+		help_text: [
+			'<p>Ou reponn chak kesyon lè w ekri repons ou nan bwat tèks la epi w peze bouton "Voye" a, oswa lè w itilize rakousi klavye ki parèt bò kote l la.</p>',
+			'<p>Si ou vle sote yon kesyon, mete sourit la sou kesyon an (oswa touche l sou yon telefòn oswa yon tablèt) epi klike sou bouton "Sote" ki parèt la.</p>',
+			'<p>Si yon kesyon sanble pa apwopriye, ofansan oswa pa gen rapò, ou ka siyale l: mete sourit la sou kesyon an oswa touche l, epi klike sou bouton drapo a. Ou ka di nou sa ki pa bon, epi apre sa n ap ofri w chans pou w sote l.</p>',
+			'<p>Ou ka kanpe entèvyou a pou yon ti tan epi kontinye pita — repons ou yo anrejistre otomatikman. Si ou vle fini entèvyou a nèt, klike sou bouton sòti a nan kwen anba agoch la.</p>',
+			modelHtml,
+			contactHtml
+		].join(''),
+		exit_title: 'Sòti nan entèvyou a',
+		exit_text: [
+			'<p>Èske ou sèten ou vle sòti nan entèvyou a?</p>',
+			'<p>Repons ou bay jiska prezan yo deja anrejistre.</p>',
+			'<p>Si ou sòti kounye a, ou p ap ka kontinye entèvyou a pita.</p>'
+		].join(''),
+		exit_button: 'Sòti'
 	})
 };
 

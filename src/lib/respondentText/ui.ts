@@ -766,6 +766,189 @@ const UI: Record<Lang, UiText> = {
 			notRanked: 'Hazijapangwa',
 			submit: 'Tuma mpangilio'
 		}
+	},
+	RW: {
+		welcome: {
+			withdraw:
+				'Niba wifuza gukuraho uruhushya watanze cyangwa guhindura ibisubizo byawe, twandikire kuri {email} uvuga kode ikurikira:',
+			store_code:
+				'Ni inshingano zawe kubika iyi kode ahantu hizewe mbere yo gutangira ikiganiro. Ni yo nzira yonyine dushobora gukoresha kugira ngo tumenye amakuru yawe, tuyahindure cyangwa tuyasibe.',
+			start: 'Tangira ikiganiro',
+			video_unsupported: 'Mushakisha yawe ntishobora gukina iyi videwo.'
+		},
+		consent: { accept: 'Emera', decline: 'Anga' },
+		chat: {
+			send: 'Ohereza',
+			send_title: (shortcut) => `Ohereza ubutumwa (${shortcut})`,
+			skip: 'Simbuka',
+			skip_title: 'Simbuka iki kibazo',
+			upload_image: 'Ohereza ifoto',
+			image_upload_failed: 'Ifoto ntiyashoboye koherezwa.',
+			read_aloud: 'Soma ibibazo mu ijwi riranguruye',
+			stop_reading_aloud: 'Hagarika gusoma ibibazo mu ijwi riranguruye',
+			show_help: 'Erekana ubufasha',
+			end_interview: 'Soza ikiganiro',
+			record_audio: 'Fata amajwi',
+			test_banner:
+				"Ikiganiro cy'igerageza — ibisubizo byawe ntibizabarirwa mu musaruro w'ubushakashatsi.",
+			dismiss_notice: 'Sawa'
+		},
+		connection: {
+			reconnecting: 'Turimo kongera guhuza...',
+			lost: 'Ihuza ryacitse. Ntibyashobotse kongera guhuza.',
+			retry: 'Ongera ugerageze',
+			unavailable_title: 'Ikiganiro ntigishobora gukomeza',
+			unavailable_text:
+				"Hari ikibazo kiri ku ruhande rwacu kibuza ikiganiro gukomeza. Ibisubizo byawe kugeza ubu byabitswe. Ongera ugerageze nyuma, cyangwa uvugane n'uwagusangije iki kiganiro.",
+			expired_title: 'Igihe cyawe cyarangiye',
+			expired_text:
+				'Ntitwashoboye gukomeza ikiganiro cyawe — ibi bishobora kubaho iyo hashize igihe kirekire cyangwa iyo mushakisha yawe yasibye amakuru yayo. Ntushobora gukomeza iki kiganiro aho wari ugeze.',
+			start_over: 'Tangira ikiganiro gishya',
+			busy: "Serivisi y'ikiganiro irahuze. Turongera kugerageza mu kanya gato…",
+			starting: (m) =>
+				`Turimo gutegura ikiganiro. Bifata nk'${m === 1 ? 'umunota umwe' : `iminota ${m}`}, kandi kirakomeza ubwacyo.`,
+			redirecting: (s) => `Uzoherezwa ahandi mu ${s === 1 ? 'isegonda 1' : `masegonda ${s}`}.`,
+			continue_now: 'Komeza ubu'
+		},
+		speech: {
+			discard: 'Siba amajwi yafashwe',
+			send: 'Ohereza amajwi yafashwe',
+			could_not_start: 'Ntibyashobotse gutangira gufata amajwi.',
+			transcribing: 'Turimo kwandika ibyavuzwe...',
+			recording: 'Gufata amajwi',
+			transcription_unavailable: 'Kwandika ibyavuzwe ntibishoboka'
+		},
+		survey: {
+			pickValue: 'Hitamo agaciro',
+			chooseOne: 'Hitamo kimwe',
+			enterNumber: 'Andika umubare',
+			pickDate: 'Hitamo itariki',
+			pickDateTime: "Hitamo itariki n'isaha",
+			pickTime: 'Hitamo isaha',
+			selectMultiple: 'Hitamo byinshi',
+			other: 'Ikindi',
+			pleaseSpecify: 'Sobanura...',
+			mustBeAtLeast: 'Umubare ugomba kuba nibura',
+			mustBeAtMost: 'Umubare ntugomba kurenga',
+			pleaseProvideValue: 'Tanga igisubizo'
+		},
+		grid: {
+			rateEach: 'Tanga amanota kuri buri nteruro',
+			required: 'Ni ngombwa',
+			submit: 'Ohereza ibisubizo',
+			clear: 'Siba'
+		},
+		list: {
+			legend: 'Andika ibisubizo byawe',
+			legendExactly: (n) => (n === 1 ? 'Tanga igisubizo 1' : `Tanga ibisubizo ${n}`),
+			entry: (n) => `Igisubizo ${n}`,
+			add: 'Ongeraho ikindi',
+			remove: 'Kuraho',
+			submit: 'Ohereza ibisubizo'
+		},
+		ranking: {
+			legend: 'Tondeka amahitamo yose',
+			legendTop: (n) => `Tondeka amahitamo ${n} ukunda kurusha ayandi`,
+			legendBetween: (min, max) => `Tondeka hagati y'amahitamo ${min} na ${max}`,
+			empty: 'Hitamo amahitamo ari hepfo ukurikije uko uyakunda',
+			add: 'Tondeka',
+			remove: 'Kuraho',
+			moveUp: 'Zamura',
+			moveDown: 'Manura',
+			notRanked: 'Ataratondekwa',
+			submit: 'Ohereza uko watondetse'
+		}
+	},
+	HT: {
+		welcome: {
+			withdraw:
+				'Si ou vle retire konsantman ou oswa chanje repons ou yo, tanpri kontakte {email} epi bay kòd sa a:',
+			store_code:
+				'Se responsablite pa w pou w kenbe kòd sa a yon kote ki an sekirite anvan w kòmanse entèvyou a. Se sèl fason nou ka idantifye done ou yo, modifye yo oswa efase yo.',
+			start: 'Kòmanse entèvyou a',
+			video_unsupported: 'Navigatè ou a pa ka jwe videyo sa a.'
+		},
+		consent: { accept: 'Aksepte', decline: 'Refize' },
+		chat: {
+			send: 'Voye',
+			send_title: (shortcut) => `Voye mesaj la (${shortcut})`,
+			skip: 'Sote',
+			skip_title: 'Sote kesyon sa a',
+			upload_image: 'Voye yon imaj',
+			image_upload_failed: 'Nou pa t ka voye imaj la.',
+			read_aloud: 'Li kesyon yo awotvwa',
+			stop_reading_aloud: 'Sispann li kesyon yo awotvwa',
+			show_help: 'Montre èd',
+			end_interview: 'Fini entèvyou a',
+			record_audio: 'Anrejistre vwa ou',
+			test_banner: 'Entèvyou tès — repons ou yo p ap fè pati rezilta etid la.',
+			dismiss_notice: 'Dakò'
+		},
+		connection: {
+			reconnecting: 'N ap rekonekte...',
+			lost: 'Koneksyon an koupe. Nou pa ka rekonekte.',
+			retry: 'Eseye ankò',
+			unavailable_title: 'Entèvyou a pa ka kontinye',
+			unavailable_text:
+				'Yon pwoblèm bò kote nou ap anpeche entèvyou a kontinye. Repons ou bay jiska prezan yo anrejistre. Tanpri eseye ankò pita, oswa kontakte moun ki te pataje entèvyou sa a avè w.',
+			expired_title: 'Sesyon ou a ekspire',
+			expired_text:
+				'Nou pa t ka reprann entèvyou ou a — sa ka rive si twòp tan pase oswa si navigatè ou a efase done li yo. Ou pa ka kontinye entèvyou sa a kote ou te kite l la.',
+			start_over: 'Kòmanse yon nouvo entèvyou',
+			busy: 'Sèvis entèvyou a okipe. N ap eseye ankò nan yon ti moman…',
+			starting: (m) =>
+				`N ap prepare entèvyou a. Sa pran anviwon ${m} minit, epi l ap kontinye pou kont li.`,
+			redirecting: (s) => `N ap voye w sou yon lòt paj nan ${s} segonn.`,
+			continue_now: 'Kontinye kounye a'
+		},
+		speech: {
+			discard: 'Efase anrejistreman an',
+			send: 'Voye anrejistreman an',
+			could_not_start: 'Nou pa t ka kòmanse anrejistre.',
+			transcribing: 'N ap transkri...',
+			recording: 'N ap anrejistre',
+			transcription_unavailable: 'Transkripsyon pa disponib'
+		},
+		survey: {
+			pickValue: 'Chwazi yon valè',
+			chooseOne: 'Chwazi youn',
+			enterNumber: 'Ekri yon nimewo',
+			pickDate: 'Chwazi yon dat',
+			pickDateTime: 'Chwazi yon dat ak yon lè',
+			pickTime: 'Chwazi yon lè',
+			selectMultiple: 'Chwazi plizyè',
+			other: 'Lòt',
+			pleaseSpecify: 'Tanpri presize...',
+			mustBeAtLeast: 'Nimewo a dwe omwen',
+			mustBeAtMost: 'Nimewo a pa dwe depase',
+			pleaseProvideValue: 'Tanpri bay yon repons'
+		},
+		grid: {
+			rateEach: 'Bay chak fraz yon nòt',
+			required: 'Obligatwa',
+			submit: 'Voye repons yo',
+			clear: 'Efase'
+		},
+		list: {
+			legend: 'Ekri repons ou yo',
+			legendExactly: (n) => `Bay ${n} repons`,
+			entry: (n) => `Repons ${n}`,
+			add: 'Ajoute yon lòt',
+			remove: 'Retire',
+			submit: 'Voye repons yo'
+		},
+		ranking: {
+			legend: 'Klase tout opsyon yo',
+			legendTop: (n) => `Klase ${n} opsyon ou pi renmen yo`,
+			legendBetween: (min, max) => `Klase ant ${min} ak ${max} opsyon`,
+			empty: 'Chwazi opsyon ki anba yo nan lòd ou prefere yo',
+			add: 'Klase',
+			remove: 'Retire',
+			moveUp: 'Monte',
+			moveDown: 'Desann',
+			notRanked: 'Pa klase',
+			submit: 'Voye klasman an'
+		}
 	}
 };
 

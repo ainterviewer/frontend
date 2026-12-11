@@ -117,6 +117,34 @@ const TEXT: Record<Lang, SecurityText> = {
 			skip_section: 'Endelea na mada hii',
 			skip_probes: 'Endelea kujibu swali hili'
 		}
+	},
+	RW: {
+		title: "Igenzura ry'umutekano",
+		acknowledge: 'Sawa',
+		accept: {
+			end_interview: 'Soza ikiganiro',
+			skip_section: 'Komeza ku ngingo ikurikira',
+			skip_probes: 'Komeza ku kibazo gikurikira'
+		},
+		override: {
+			end_interview: 'Komeza ikiganiro',
+			skip_section: 'Guma kuri iyi ngingo',
+			skip_probes: 'Komeza gusubiza iki kibazo'
+		}
+	},
+	HT: {
+		title: 'Verifikasyon sekirite',
+		acknowledge: 'Dakò',
+		accept: {
+			end_interview: 'Fini entèvyou a',
+			skip_section: 'Pase nan pwochen sijè a',
+			skip_probes: 'Pase nan pwochen kesyon an'
+		},
+		override: {
+			end_interview: 'Kontinye entèvyou a',
+			skip_section: 'Rete sou sijè sa a',
+			skip_probes: 'Kontinye reponn kesyon sa a'
+		}
 	}
 };
 

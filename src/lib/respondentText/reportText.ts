@@ -211,6 +211,56 @@ const REPORT: Record<Lang, ReportText> = {
 		skip_confirm: 'Ruka swali',
 		skip_decline: 'Lijibu hata hivyo',
 		close: 'Funga'
+	},
+	RW: {
+		trigger_label: 'Menyekanisha iki kibazo',
+		title: 'Menyekanisha iki kibazo',
+		intro:
+			"Menyesha itsinda ry'ubushakashatsi ikitagenda neza kuri iki kibazo. Raporo yawe isomwa hamwe n'ikiganiro.",
+		reasons: {
+			inappropriate: 'Kidakwiye',
+			offensive: 'Gitukana',
+			irrelevant: 'Kidafite aho gihuriye',
+			other: 'Ikindi'
+		},
+		comment_label: 'Hari icyo wifuza kongeraho? (si ngombwa)',
+		comment_placeholder: 'Tubwire byinshi ku kitagenda neza kuri iki kibazo…',
+		comment_required_hint: 'Tubwire muri make ikitagenda neza.',
+		cancel: 'Reka',
+		submit: 'Menyekanisha',
+		submitting: 'Birimo koherezwa…',
+		error: 'Raporo yawe ntiyashoboye koherezwa. Ongera ugerageze.',
+		thanks_title: 'Urakoze',
+		thanks_text: 'Raporo yawe yakiriwe kandi izasuzumwa.',
+		skip_prompt: 'Wifuza gusimbuka iki kibazo?',
+		skip_confirm: 'Simbuka ikibazo',
+		skip_decline: 'Gisubize uko byagenda kose',
+		close: 'Funga'
+	},
+	HT: {
+		trigger_label: 'Siyale kesyon sa a',
+		title: 'Siyale kesyon sa a',
+		intro:
+			'Fè ekip rechèch la konnen sa ki pa bon nan kesyon sa a. Y ap li rapò ou a ansanm ak entèvyou a.',
+		reasons: {
+			inappropriate: 'Pa apwopriye',
+			offensive: 'Ofansan',
+			irrelevant: 'Pa gen rapò',
+			other: 'Yon lòt bagay'
+		},
+		comment_label: 'Èske gen yon lòt bagay ou ta renmen ajoute? (pa obligatwa)',
+		comment_placeholder: 'Di nou plis sou sa ki pa bon nan kesyon sa a…',
+		comment_required_hint: 'Tanpri di nou an kout sa ki pa bon.',
+		cancel: 'Anile',
+		submit: 'Siyale',
+		submitting: 'N ap voye…',
+		error: 'Nou pa t ka voye rapò ou a. Tanpri eseye ankò.',
+		thanks_title: 'Mèsi',
+		thanks_text: 'Nou anrejistre rapò ou a, epi y ap egzamine l.',
+		skip_prompt: 'Èske ou ta renmen sote kesyon sa a?',
+		skip_confirm: 'Sote kesyon an',
+		skip_decline: 'Reponn li kanmenm',
+		close: 'Fèmen'
 	}
 };
 
