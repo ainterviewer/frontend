@@ -4,6 +4,12 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.49] - 2026-12-12
+
+### Features
+
+- (interview) Show buttons and messages in Kinyarwanda and Haitian Creole to respondents
+
 ## [0.9.48] - 2026-12-09
 
 ### Bug Fixes
