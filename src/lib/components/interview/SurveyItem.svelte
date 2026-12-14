@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 
+	import { answerField, getAnswerInput } from '$lib/interview/answerInput';
 	import { getUiText } from '$lib/respondentText';
 	import { CHECKBOX_SEPARATOR, splitCheckboxAnswer } from '$lib/survey/checkbox';
 	import type { GivesWay } from '$lib/survey/likert';
@@ -36,6 +37,9 @@
 		/** Lay out as on a phone whatever the screen: the editor's phone preview. */
 		phone?: boolean;
 	} = $props();
+
+	// Blocks or records pasting in the live interview; nothing elsewhere.
+	const answerInput = getAnswerInput();
 
 	let t = $derived(getUiText(lang).survey);
 	/** The roomier option rows a screen from `sm` up gets, unless previewing a phone. */
@@ -699,6 +703,7 @@
 								disabled={disabled && !readonly}
 								class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60 {roomy}"
 								placeholder={t.pleaseSpecify}
+								{@attach answerField(answerInput)}
 							/>
 						</div>
 					{/if}

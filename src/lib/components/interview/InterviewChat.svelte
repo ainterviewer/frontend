@@ -3,6 +3,7 @@
 
 	import { Auth, type InterviewConfig, type InterviewType, type ReportReason } from '$lib/api';
 	import InterviewMessage from '$lib/components/interview/InterviewMessage.svelte';
+	import { answerField, type AnswerInput, setAnswerInput } from '$lib/interview/answerInput';
 	import { type ChatClient } from '$lib/interview/chat.svelte';
 	import { getReportText, getUiText } from '$lib/respondentText';
 
@@ -90,6 +91,53 @@
 	);
 
 	let imageUpload = $state(false);
+
+	/*
+	 * Text that does not come from the respondent's keyboard: blocked where the
+	 * project blocks pasting, recorded where it does not (see
+	 * `$lib/interview/answerInput`). The survey's text fields take the same
+	 * rules from context. Copies out of the conversation and leaving the page
+	 * are recorded either way.
+	 */
+	const blockPaste = $derived(interviewConfig.block_paste ?? false);
+	let pasteBlockedShown = $state(false);
+	let pasteBlockedTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const answerInput: AnswerInput = {
+		get blockPaste() {
+			return blockPaste;
+		},
+		onBlocked() {
+			pasteBlockedShown = true;
+			clearTimeout(pasteBlockedTimer);
+			pasteBlockedTimer = setTimeout(() => (pasteBlockedShown = false), 4000);
+		},
+		record(kind, measure) {
+			chat.recordInputEvent(kind, measure);
+		}
+	};
+	setAnswerInput(answerInput);
+
+	/** Text copied out of the conversation, such as a question to look up. */
+	function onTranscriptCopy() {
+		const length = document.getSelection()?.toString().length ?? 0;
+		if (length) answerInput.record('copy', { length });
+	}
+
+	// Leaving the page for another tab or app, and for how long. Recorded on
+	// coming back, so a respondent who never returns leaves no event; under a
+	// second is a notification glanced at, not worth a line.
+	let hiddenAt: number | null = null;
+	function onVisibilityChange() {
+		if (document.visibilityState === 'hidden') {
+			hiddenAt = performance.now();
+		} else if (hiddenAt !== null) {
+			const duration_ms = Math.round(performance.now() - hiddenAt);
+			hiddenAt = null;
+			if (duration_ms >= 1000) answerInput.record('left_page', { duration_ms });
+		}
+	}
+	onMount(() => () => clearTimeout(pasteBlockedTimer));
 
 	// Detected after mount to avoid a hydration mismatch on the shortcut hint
 	let isMac = $state(false);
@@ -376,6 +424,7 @@
 	<div
 		id="messages"
 		bind:this={messagesContainer}
+		oncopy={onTranscriptCopy}
 		class="w-full flex-1 px-2.5 pt-1 sm:w-[90%] sm:max-w-175 sm:min-w-125 sm:px-0 lg:pt-4"
 	>
 		{#each chat.messages as msg, i (i)}
@@ -546,8 +595,19 @@
 	<TimedMessageModal text={chat.timedNotices[0]} {lang} onClose={() => chat.timedNotices.shift()} />
 {/if}
 
+<svelte:document onvisibilitychange={onVisibilityChange} />
+
 <!-- Input Area -->
 <div class="flex w-full flex-col items-center pb-2">
+	<!-- Always rendered, so screen readers announce the notice when it fills;
+	     empty, it takes no room. -->
+	<p role="status" class="px-4 text-center text-xs text-gray-600 sm:px-0">
+		{#if pasteBlockedShown}
+			<span class="mb-1 block">
+				<i class="fa-solid fa-ban me-1" aria-hidden="true"></i>{chatText.paste_blocked}
+			</span>
+		{/if}
+	</p>
 	<form
 		onsubmit={handleSubmit}
 		class="flex w-full flex-row items-center justify-center px-4 sm:px-0"
@@ -628,7 +688,8 @@
 				class:min-h-25={!surveyActive}
 				class:min-h-10={surveyActive}
 				oninput={handleInput}
-				onkeydown={handleKeydown}></textarea>
+				onkeydown={handleKeydown}
+				{@attach answerField(answerInput)}></textarea>
 		{/if}
 
 		<!-- Send Button -->

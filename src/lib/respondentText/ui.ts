@@ -38,6 +38,9 @@ export interface UiText {
 		test_banner: string;
 		/** Closes a timed message the guide shows in a modal. */
 		dismiss_notice: string;
+		/** Shown above the message box when a paste or drop is refused, in an
+		 *  interview that blocks pasting. */
+		paste_blocked: string;
 	};
 	/** The interview's connection, and the screens shown when it cannot go on. */
 	connection: {
@@ -159,7 +162,8 @@ const UI: Record<Lang, UiText> = {
 			end_interview: 'End interview',
 			record_audio: 'Record audio',
 			test_banner: "Test interview — your answers will not be part of the study's results.",
-			dismiss_notice: 'OK'
+			dismiss_notice: 'OK',
+			paste_blocked: 'Pasting is turned off for this interview.'
 		},
 		connection: {
 			reconnecting: 'Reconnecting...',
@@ -245,7 +249,8 @@ const UI: Record<Lang, UiText> = {
 			end_interview: 'Afslut interview',
 			record_audio: 'Optag lyd',
 			test_banner: 'Testinterview – dine svar indgår ikke i undersøgelsens resultater.',
-			dismiss_notice: 'OK'
+			dismiss_notice: 'OK',
+			paste_blocked: 'Indsætning er slået fra i dette interview.'
 		},
 		connection: {
 			reconnecting: 'Genopretter forbindelsen...',
@@ -331,7 +336,8 @@ const UI: Record<Lang, UiText> = {
 			end_interview: 'Interview beenden',
 			record_audio: 'Audio aufnehmen',
 			test_banner: 'Testinterview – Ihre Antworten fließen nicht in die Ergebnisse der Studie ein.',
-			dismiss_notice: 'OK'
+			dismiss_notice: 'OK',
+			paste_blocked: 'Das Einfügen ist in diesem Interview deaktiviert.'
 		},
 		connection: {
 			reconnecting: 'Verbindung wird wiederhergestellt...',
@@ -423,7 +429,8 @@ const UI: Record<Lang, UiText> = {
 			record_audio: 'Grabar audio',
 			test_banner:
 				'Entrevista de prueba: tus respuestas no formarán parte de los resultados del estudio.',
-			dismiss_notice: 'Aceptar'
+			dismiss_notice: 'Aceptar',
+			paste_blocked: 'Pegar texto está desactivado en esta entrevista.'
 		},
 		connection: {
 			reconnecting: 'Reconectando...',
@@ -514,7 +521,8 @@ const UI: Record<Lang, UiText> = {
 			end_interview: "Terminer l'entretien",
 			record_audio: 'Enregistrer un message audio',
 			test_banner: "Entretien test : vos réponses ne feront pas partie des résultats de l'étude.",
-			dismiss_notice: 'OK'
+			dismiss_notice: 'OK',
+			paste_blocked: 'Le collage est désactivé pour cet entretien.'
 		},
 		connection: {
 			reconnecting: 'Reconnexion...',
@@ -605,7 +613,8 @@ const UI: Record<Lang, UiText> = {
 			end_interview: 'إنهاء المقابلة',
 			record_audio: 'تسجيل صوتي',
 			test_banner: 'مقابلة تجريبية — لن تُحتسب إجاباتك ضمن نتائج الدراسة.',
-			dismiss_notice: 'حسنًا'
+			dismiss_notice: 'حسنًا',
+			paste_blocked: 'اللصق غير متاح في هذه المقابلة.'
 		},
 		connection: {
 			reconnecting: 'جارٍ إعادة الاتصال...',
@@ -699,7 +708,8 @@ const UI: Record<Lang, UiText> = {
 			end_interview: 'Maliza mahojiano',
 			record_audio: 'Rekodi sauti',
 			test_banner: 'Mahojiano ya majaribio — majibu yako hayatakuwa sehemu ya matokeo ya utafiti.',
-			dismiss_notice: 'Sawa'
+			dismiss_notice: 'Sawa',
+			paste_blocked: 'Kubandika kumezimwa katika mahojiano haya.'
 		},
 		connection: {
 			reconnecting: 'Inaunganisha upya...',
@@ -791,7 +801,8 @@ const UI: Record<Lang, UiText> = {
 			record_audio: 'Fata amajwi',
 			test_banner:
 				"Ikiganiro cy'igerageza — ibisubizo byawe ntibizabarirwa mu musaruro w'ubushakashatsi.",
-			dismiss_notice: 'Sawa'
+			dismiss_notice: 'Sawa',
+			paste_blocked: 'Ntushobora gushyiramo inyandiko wakoporoye muri iki kiganiro.'
 		},
 		connection: {
 			reconnecting: 'Turimo kongera guhuza...',
@@ -882,7 +893,8 @@ const UI: Record<Lang, UiText> = {
 			end_interview: 'Fini entèvyou a',
 			record_audio: 'Anrejistre vwa ou',
 			test_banner: 'Entèvyou tès — repons ou yo p ap fè pati rezilta etid la.',
-			dismiss_notice: 'Dakò'
+			dismiss_notice: 'Dakò',
+			paste_blocked: 'Ou pa ka kole tèks nan entèvyou sa a.'
 		},
 		connection: {
 			reconnecting: 'N ap rekonekte...',

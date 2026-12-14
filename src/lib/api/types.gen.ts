@@ -192,6 +192,63 @@ export type AgentConfigs = {
 };
 
 /**
+ * AnswerInputEventCreate
+ *
+ * Something the respondent did while answering, sent by their client.
+ *
+ * Carries no interview or project id: both come from the `interview_token`
+ * cookie, as with `MessageReportCreate`, so a respondent can only record
+ * events in their own interview.
+ */
+export type AnswerInputEventCreate = {
+    /**
+     * Message Id
+     */
+    message_id: number;
+    kind: AnswerInputEventKind;
+    /**
+     * Length
+     */
+    length?: number | null;
+    /**
+     * Duration Ms
+     */
+    duration_ms?: number | null;
+};
+
+/**
+ * AnswerInputEventKind
+ *
+ * Something a respondent did while answering a question, other than
+ * typing: what `AnswerInputEventTable` records for researchers who want to
+ * know where an answer's text may have come from.
+ */
+export type AnswerInputEventKind = 'paste' | 'drop' | 'blocked_paste' | 'blocked_drop' | 'copy' | 'left_page';
+
+/**
+ * AnswerInputEventPublic
+ */
+export type AnswerInputEventPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    kind: AnswerInputEventKind;
+    /**
+     * Length
+     */
+    length?: number | null;
+    /**
+     * Duration Ms
+     */
+    duration_ms?: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * AnswerLength
  */
 export type AnswerLength = 'short' | 'medium' | 'long';
@@ -3211,6 +3268,12 @@ export type InterviewConfig = {
      */
     with_audio?: boolean;
     /**
+     * Block Paste
+     *
+     * Stops respondents from pasting or dropping text into their answers, and turns off the browser's autocomplete there.
+     */
+    block_paste?: boolean;
+    /**
      * Probing Strategy
      */
     probing_strategy?: Array<ProbingStrategy>;
@@ -5059,6 +5122,10 @@ export type MessagePublic = {
      * Reports
      */
     reports?: Array<MessageReportPublic>;
+    /**
+     * Input Events
+     */
+    input_events?: Array<AnswerInputEventPublic>;
     interview_type: InterviewType;
 };
 
@@ -17588,6 +17655,39 @@ export type ReportMessageResponses = {
 };
 
 export type ReportMessageResponse = ReportMessageResponses[keyof ReportMessageResponses];
+
+export type RecordInputEventData = {
+    body: AnswerInputEventCreate;
+    path?: never;
+    query?: never;
+    url: '/api/input-event';
+};
+
+export type RecordInputEventErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type RecordInputEventError = RecordInputEventErrors[keyof RecordInputEventErrors];
+
+export type RecordInputEventResponses = {
+    /**
+     * Successful Response
+     */
+    201: AnswerInputEventPublic;
+};
+
+export type RecordInputEventResponse = RecordInputEventResponses[keyof RecordInputEventResponses];
 
 export type UploadInterviewImageData = {
     body: BodyUploadInterviewImage;

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 
+	import { answerField, getAnswerInput } from '$lib/interview/answerInput';
 	import { getUiText } from '$lib/respondentText';
 	import {
 		encodeListAnswer,
@@ -44,6 +45,9 @@
 		phone?: boolean;
 		onAnswer?: (answer: string) => boolean | void;
 	} = $props();
+
+	// Blocks or records pasting in the live interview; nothing elsewhere.
+	const answerInput = getAnswerInput();
 
 	let t = $derived(getUiText(lang).list);
 
@@ -128,6 +132,7 @@
 						aria-label={t.entry(index + 1)}
 						disabled={locked}
 						onkeydown={(event) => onkeydown(event, index)}
+						{@attach answerField(answerInput)}
 					/>
 					{#if canRemove && !locked}
 						<button

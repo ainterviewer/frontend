@@ -70,6 +70,49 @@ export const zAgentConfig = z.object({
 });
 
 /**
+ * AnswerInputEventKind
+ *
+ * Something a respondent did while answering a question, other than
+ * typing: what `AnswerInputEventTable` records for researchers who want to
+ * know where an answer's text may have come from.
+ */
+export const zAnswerInputEventKind = z.enum([
+    'paste',
+    'drop',
+    'blocked_paste',
+    'blocked_drop',
+    'copy',
+    'left_page'
+]);
+
+/**
+ * AnswerInputEventCreate
+ *
+ * Something the respondent did while answering, sent by their client.
+ *
+ * Carries no interview or project id: both come from the `interview_token`
+ * cookie, as with `MessageReportCreate`, so a respondent can only record
+ * events in their own interview.
+ */
+export const zAnswerInputEventCreate = z.object({
+    message_id: z.int(),
+    kind: zAnswerInputEventKind,
+    length: z.int().gte(0).lte(10000000).nullish(),
+    duration_ms: z.int().gte(0).lte(604800000).nullish()
+});
+
+/**
+ * AnswerInputEventPublic
+ */
+export const zAnswerInputEventPublic = z.object({
+    id: z.string(),
+    kind: zAnswerInputEventKind,
+    length: z.int().nullish(),
+    duration_ms: z.int().nullish(),
+    created_at: z.iso.datetime()
+});
+
+/**
  * AnswerLength
  */
 export const zAnswerLength = z.enum([
@@ -2495,6 +2538,7 @@ export const zInterviewConfig = z.object({
     with_consent: z.boolean().optional().default(true),
     with_welcome: z.boolean().optional().default(true),
     with_audio: z.boolean().optional().default(false),
+    block_paste: z.boolean().optional().default(false),
     probing_strategy: z.array(zProbingStrategy).optional()
 });
 
@@ -3706,6 +3750,7 @@ export const zMessagePublic = z.object({
     codings: z.array(zCodingPublic).optional().default([]),
     comments: z.array(zMessageCommentPublic).optional().default([]),
     reports: z.array(zMessageReportPublic).optional().default([]),
+    input_events: z.array(zAnswerInputEventPublic).optional().default([]),
     interview_type: zInterviewType
 });
 
@@ -7465,6 +7510,13 @@ export const zReportMessageBody = zMessageReportCreate;
  * Successful Response
  */
 export const zReportMessageResponse = zMessageReportPublic;
+
+export const zRecordInputEventBody = zAnswerInputEventCreate;
+
+/**
+ * Successful Response
+ */
+export const zRecordInputEventResponse = zAnswerInputEventPublic;
 
 export const zUploadInterviewImageBody = zBodyUploadInterviewImage;
 

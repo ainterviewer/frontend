@@ -52,7 +52,7 @@
 	];
 
 	const configToggles: {
-		key: 'with_consent' | 'with_welcome' | 'with_audio';
+		key: 'with_consent' | 'with_welcome' | 'with_audio' | 'block_paste';
 		label: string;
 		description: string;
 		preview_feature?: PreviewFeature;
@@ -73,6 +73,12 @@
 			description:
 				'Let respondents record answers as audio messages, which are transcribed before being sent to the AInterviewer.',
 			preview_feature: 'audio'
+		},
+		{
+			key: 'block_paste',
+			label: 'Block pasting into answers',
+			description:
+				"Stop respondents from pasting or dragging text into their answers, and turn off the browser's suggestions there. Either way, the transcript and the export show where respondents copied text from the conversation or left the page while answering, and where they pasted or dragged text in, or tried to."
 		}
 	];
 

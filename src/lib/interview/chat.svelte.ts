@@ -2,6 +2,7 @@ import { tick } from 'svelte';
 
 import { browser } from '$app/environment';
 import {
+	type AnswerInputEventKind,
 	Auth,
 	Interviews,
 	type InterviewToken,
@@ -568,6 +569,36 @@ export class ChatClient {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Record something the respondent did while answering (see
+	 * `$lib/interview/answerInput`), on the question that is open: the latest
+	 * interviewer message. Nothing is recorded before the first one arrives,
+	 * nor for anyone but the respondent.
+	 *
+	 * Scoped by the interview_token cookie like `sendReport`. Fire and forget:
+	 * a lost event costs the record one line, and must not get in the
+	 * respondent's way.
+	 */
+	async recordInputEvent(
+		kind: AnswerInputEventKind,
+		measure: { length?: number; duration_ms?: number }
+	) {
+		if (this.role !== 'respondent' || !this.interview_id) return;
+		const question = this.messages.findLast(
+			(m) => m.type === 'received' && Number.isInteger(Number(m.message_id))
+		);
+		if (!question) return;
+
+		const { error } = await Interviews.recordInputEvent({
+			body: { message_id: Number(question.message_id), kind, ...measure },
+			// Leaving the page may be the last thing done before closing it.
+			keepalive: true
+		});
+		if (error) {
+			console.error('Error recording input event', error);
+		}
 	}
 
 	async sendImage(file: File) {
