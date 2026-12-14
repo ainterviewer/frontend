@@ -1,4 +1,4 @@
-import type { MessagePublic, MessageReportPublic } from '$lib/api';
+import type { AnswerInputEventPublic, MessagePublic, MessageReportPublic } from '$lib/api';
 
 import type { SecurityEvent } from './security';
 
@@ -33,6 +33,12 @@ export interface Message {
 	 * dialog's business and is not drawn into the conversation.
 	 */
 	reports?: MessageReportPublic[];
+	/**
+	 * What the respondent did besides typing while answering: pasting,
+	 * copying, leaving the page. Only on the transcript, where it is moved
+	 * from the question it is stored on to the answer given to it.
+	 */
+	input_events?: AnswerInputEventPublic[];
 	survey_item?: SurveyItemUnion | null;
 	/** A survey message whose answer has been submitted. Set live by the chat
 	 *  client; the transcript builds already-answered messages without it. */

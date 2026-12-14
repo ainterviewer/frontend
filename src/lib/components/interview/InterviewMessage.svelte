@@ -3,6 +3,7 @@
 
 	import AudioMessage from './AudioMessage.svelte';
 	import FeedbackToggle from './FeedbackToggle.svelte';
+	import InputEventIndicator from './InputEventIndicator.svelte';
 	import MessageBubble from './MessageBubble.svelte';
 	import ReportButton from './ReportButton.svelte';
 	import ReportIndicator from './ReportIndicator.svelte';
@@ -44,6 +45,11 @@
 	// drawn into the conversation the respondent is reading.
 	let reports = $derived(message.reports ?? []);
 	let showReportIndicator = $derived(readonly && reports.length > 0);
+	let inputEvents = $derived(message.input_events ?? []);
+	let showInputEventIndicator = $derived(readonly && inputEvents.length > 0);
+	let showIndicators = $derived(
+		showFeedbackIndicator || showReportIndicator || showInputEventIndicator
+	);
 
 	// A survey answered before -- replayed on resuming -- shows the answer it
 	// was given and takes no other; one answered just now keeps its own.
@@ -114,7 +120,7 @@
 		{/snippet}
 
 		{#snippet controls()}
-			{#if (showControls && !readonly) || showFeedbackIndicator || showReportIndicator}
+			{#if (showControls && !readonly) || showIndicators}
 				<!-- Beside the bubble as an overlay from `sm` up, so the controls take
 			     no width from it: in the flow, appearing on hover squeezed the
 			     bubble and rewrapped the question being read. A phone has no room
@@ -123,9 +129,7 @@
 				<div
 					class="mt-2 items-center gap-2 self-end whitespace-nowrap sm:absolute sm:top-1/2 sm:mt-0 sm:-translate-y-1/2 {isReceived
 						? 'sm:inset-s-full sm:ms-2'
-						: 'sm:inset-e-full sm:me-2'} {showFeedbackIndicator || showReportIndicator || revealed
-						? 'flex'
-						: CONCEALED}"
+						: 'sm:inset-e-full sm:me-2'} {showIndicators || revealed ? 'flex' : CONCEALED}"
 				>
 					{#if readonly}
 						{#if message.feedback === 'positive'}
@@ -145,6 +149,9 @@
 						{/if}
 						{#if showReportIndicator}
 							<ReportIndicator {reports} />
+						{/if}
+						{#if showInputEventIndicator}
+							<InputEventIndicator events={inputEvents} />
 						{/if}
 					{:else}
 						<FeedbackToggle

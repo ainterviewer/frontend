@@ -155,6 +155,7 @@
 				skipped_by_condition: msg.skipped_by_condition,
 				feedback: msg.feedback,
 				reports: msg.reports,
+				input_events: msg.input_events,
 				survey_item: msg.survey_item,
 				image: image,
 				can_answer: msg.can_answer,
@@ -173,6 +174,22 @@
 				...securityFields(msg)
 			} as Message & { id: string };
 		});
+
+		// Input events are stored on the question that was open when they
+		// happened, the answer not existing yet; they are shown on the answer
+		// given to it. A question left unanswered keeps its own.
+		for (let i = 0; i < transformed.length; i++) {
+			const question = transformed[i];
+			if (question.type !== 'received' || !question.input_events?.length) continue;
+			const next = transformed.slice(i + 1).find((m) => m.type !== 'system');
+			if (next?.type === 'sent') {
+				transformed[transformed.indexOf(next)] = {
+					...next,
+					input_events: [...(next.input_events ?? []), ...question.input_events]
+				};
+				transformed[i] = { ...question, input_events: undefined };
+			}
+		}
 
 		// In the transcript, survey items belong to the user's answer bubble:
 		// move survey_item from the assistant question onto the following user message.
