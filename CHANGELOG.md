@@ -4,6 +4,13 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.50] - 2026-12-14
+
+### Features
+
+- (interview) Let projects block pasting into answers
+- (interviews) Show where respondents pasted, copied or left the page while answering
+
 ## [0.9.49] - 2026-12-12
 
 ### Features
