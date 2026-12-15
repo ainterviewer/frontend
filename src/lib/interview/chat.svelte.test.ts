@@ -1,10 +1,16 @@
 import '/src/app.css';
 
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 
-import type { OutgoingHistoryMessage, OutgoingMessage, SecurityIntervention } from '$lib/api';
+import {
+	Auth,
+	Interviews,
+	type OutgoingHistoryMessage,
+	type OutgoingMessage,
+	type SecurityIntervention
+} from '$lib/api';
 import SecurityInterventionModal from '$lib/components/interview/SecurityInterventionModal.svelte';
 import TimedMessageModal from '$lib/components/interview/TimedMessageModal.svelte';
 import WaitingNotice from '$lib/components/interview/WaitingNotice.svelte';
@@ -463,5 +469,52 @@ describe('ChatClient reconnecting', () => {
 
 		expect(chat.securityIntervention?.text).toBe(TEXT);
 		expect(chat.messages).toEqual([]);
+	});
+});
+
+describe('ChatClient input events', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	/** A respondent's client in a running interview, on an open question. */
+	async function inInterview() {
+		const record = vi
+			.spyOn(Interviews, 'recordInputEvent')
+			.mockResolvedValue({ data: undefined, error: undefined } as never);
+		const exit = vi
+			.spyOn(Auth, 'exit')
+			.mockResolvedValue({ data: undefined, error: undefined } as never);
+		const { chat } = connectedClient();
+		chat.interview_id = 'interview';
+		await chat.processSingleMessage({
+			type: 'message',
+			content: 'What did you think?',
+			role: 'assistant',
+			message_id: 4,
+			can_answer: true
+		});
+		return { chat, record, exit };
+	}
+
+	test('are recorded on the open question', async () => {
+		const { chat, record } = await inInterview();
+
+		await chat.recordInputEvent('copy', { length: 12 });
+
+		expect(record).toHaveBeenCalledOnce();
+		expect(record.mock.calls[0][0].body).toEqual({ message_id: 4, kind: 'copy', length: 12 });
+	});
+
+	// The end drops the interview_token cookie the endpoint is scoped by, but
+	// the transcript stays open: a copy from it, or a trip to another tab for
+	// a completion code, would only be refused.
+	test('stop once the interview has ended', async () => {
+		const { chat, record, exit } = await inInterview();
+
+		await chat.processSingleMessage({ type: 'data', content: '<|endofinterview|>' });
+		await chat.recordInputEvent('copy', { length: 12 });
+		await chat.recordInputEvent('left_page', { duration_ms: 30_000 });
+
+		expect(exit).toHaveBeenCalledOnce();
+		expect(record).not.toHaveBeenCalled();
 	});
 });

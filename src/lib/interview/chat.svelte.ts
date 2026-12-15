@@ -205,6 +205,10 @@ export class ChatClient {
 	 *  in the interview's language; shown in place of the typing dots until the
 	 *  next message arrives. */
 	waitingNotice = $state<string | null>(null);
+	/** The interview_token cookie has been dropped (`Auth.exit`): the interview
+	 *  ended, restarted or expired. The page can stay open after that, but
+	 *  nothing scoped by the cookie can be sent any more. */
+	private credentialDropped = false;
 	private redirectTimer: ReturnType<typeof setInterval> | null = null;
 
 	// Show the typing indicator whenever we're waiting on the server. The chat
@@ -496,6 +500,7 @@ export class ChatClient {
 		this.forceTypingIndicator = false;
 		this.sessionExpired = true;
 
+		this.credentialDropped = true;
 		const { error: exitError } = await Auth.exit();
 		if (exitError) {
 			console.error('Error during exit', exitError);
@@ -577,7 +582,10 @@ export class ChatClient {
 	 * interviewer message. Nothing is recorded before the first one arrives,
 	 * nor for anyone but the respondent.
 	 *
-	 * Scoped by the interview_token cookie like `sendReport`. Fire and forget:
+	 * Scoped by the interview_token cookie like `sendReport`, so nothing is
+	 * recorded once that is gone: a respondent copying from the finished
+	 * transcript, or leaving for the panel to enter a completion code, would
+	 * only get a 401. Fire and forget:
 	 * a lost event costs the record one line, and must not get in the
 	 * respondent's way.
 	 */
@@ -585,7 +593,7 @@ export class ChatClient {
 		kind: AnswerInputEventKind,
 		measure: { length?: number; duration_ms?: number }
 	) {
-		if (this.role !== 'respondent' || !this.interview_id) return;
+		if (this.role !== 'respondent' || !this.interview_id || this.credentialDropped) return;
 		const question = this.messages.findLast(
 			(m) => m.type === 'received' && Number.isInteger(Number(m.message_id))
 		);
@@ -1014,6 +1022,7 @@ export class ChatClient {
 
 				if (data.content === '<|restartinterview|>') {
 					this.disableReconnect();
+					this.credentialDropped = true;
 					const { error: exitError } = await Auth.exit();
 					if (exitError) {
 						console.error('Error during exit', exitError);
@@ -1025,6 +1034,7 @@ export class ChatClient {
 				if (data.content === '<|endofinterview|>') {
 					this.disableReconnect();
 
+					this.credentialDropped = true;
 					const { error: exitError } = await Auth.exit();
 					if (exitError) {
 						console.error('Error during exit', exitError);
