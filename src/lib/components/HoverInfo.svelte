@@ -2,6 +2,8 @@
 	import { Tooltip } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 
+	import { inHoverInfoGroup } from './HoverInfoGroup.svelte';
+
 	let {
 		text = '',
 		content,
@@ -29,9 +31,20 @@
 	} = $props();
 
 	let isDisabled = $derived(!text && !content);
+
+	/** Inside a `HoverInfoGroup`, its provider: one tooltip open at a time. */
+	const grouped = inHoverInfoGroup();
 </script>
 
-<Tooltip.Provider>
+{#if grouped}
+	{@render root()}
+{:else}
+	<Tooltip.Provider>
+		{@render root()}
+	</Tooltip.Provider>
+{/if}
+
+{#snippet root()}
 	<Tooltip.Root delayDuration={delay} disabled={isDisabled}>
 		{#if asChild}
 			<Tooltip.Trigger>
@@ -70,4 +83,4 @@
 			</Tooltip.Content>
 		</Tooltip.Portal>
 	</Tooltip.Root>
-</Tooltip.Provider>
+{/snippet}
