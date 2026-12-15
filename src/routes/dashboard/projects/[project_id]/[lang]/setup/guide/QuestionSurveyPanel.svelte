@@ -149,6 +149,12 @@
 
 	type Bounds = { min_entries?: number | null; max_entries?: number | null };
 
+	// A min above the max leaves no answer that fits, so a required item could
+	// never be answered.
+	function reversed<T extends number | string>(min?: T | null, max?: T | null) {
+		return min != null && max != null && min > max;
+	}
+
 	// A ranking ranks every option with neither bound set, exactly its most
 	// with only that set (the fewest then defaults to it, as migrated top-N
 	// rankings have it), and otherwise between the two. Read off the bounds
@@ -756,6 +762,11 @@
 							/>
 						</label>
 					</div>
+				{/if}
+				{#if (surveyItem.type === 'slider' || surveyItem.type === 'number' || surveyItem.type === 'date' || surveyItem.type === 'datetime' || surveyItem.type === 'time') && reversed(surveyItem.min, surveyItem.max)}
+					<p class="text-xs text-red-600">
+						The min can't be more than the max: no answer would fit.
+					</p>
 				{/if}
 			</div>
 			{#if previewItem}
