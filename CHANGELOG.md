@@ -4,6 +4,15 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.51] - 2026-12-15
+
+### Bug Fixes
+
+- (guide) Stop a slider with a step of 0 from freezing the page
+- (guide) Warn when a survey item's min is above its max
+- (interview) Show respondents the nearest allowed numbers when an answer is off the step
+- (guide) Say that a slider needs both a min and a max
+
 ## [0.9.50] - 2026-12-14
 
 ### Features
