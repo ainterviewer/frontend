@@ -226,6 +226,27 @@ describe('likert grid layout', () => {
 	});
 });
 
+describe('number', () => {
+	test('a number off the step names the allowed ones either side', async () => {
+		const screen = await render(SurveyItem, { type: 'number', min: 0, max: 100, step: 5 });
+		const input = screen.getByRole('spinbutton');
+		await input.fill('12');
+		await expect.element(screen.getByText('Nearest allowed: 10, 15')).toBeInTheDocument();
+		await expect.element(screen.getByRole('button')).toBeDisabled();
+		await input.fill('15');
+		await expect.element(screen.getByText(/Nearest allowed/)).not.toBeInTheDocument();
+		await expect.element(screen.getByRole('button')).toBeEnabled();
+	});
+
+	test('a number without a step takes any value', async () => {
+		const screen = await render(SurveyItem, { type: 'number', min: 0, max: 100, step: null });
+		const input = screen.getByRole('spinbutton');
+		await expect.element(input).toHaveAttribute('step', 'any');
+		await input.fill('3.7');
+		await expect.element(screen.getByRole('button')).toBeEnabled();
+	});
+});
+
 describe('slider', () => {
 	test('a slider starts in the middle and only answers after interaction', async () => {
 		let given: unknown;

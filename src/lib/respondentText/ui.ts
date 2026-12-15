@@ -84,6 +84,8 @@ export interface UiText {
 		pleaseSpecify: string;
 		mustBeAtLeast: string;
 		mustBeAtMost: string;
+		/** Followed by the allowed numbers either side of one off the item's step. */
+		nearestAllowed: string;
 		pleaseProvideValue: string;
 	};
 	grid: {
@@ -202,6 +204,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Please specify...',
 			mustBeAtLeast: 'Must be at least',
 			mustBeAtMost: 'Must be at most',
+			nearestAllowed: 'Nearest allowed:',
 			pleaseProvideValue: 'Please provide a value'
 		},
 		grid: { rateEach: 'Rate each', required: 'Required', submit: 'Submit answers', clear: 'Clear' },
@@ -289,6 +292,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Angiv venligst...',
 			mustBeAtLeast: 'Skal mindst være',
 			mustBeAtMost: 'Må højst være',
+			nearestAllowed: 'Nærmeste tilladte:',
 			pleaseProvideValue: 'Angiv venligst en værdi'
 		},
 		grid: { rateEach: 'Vurder hver', required: 'Påkrævet', submit: 'Send svar', clear: 'Ryd' },
@@ -376,6 +380,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Bitte angeben...',
 			mustBeAtLeast: 'Muss mindestens sein',
 			mustBeAtMost: 'Darf höchstens sein',
+			nearestAllowed: 'Nächste zulässige Werte:',
 			pleaseProvideValue: 'Bitte einen Wert angeben'
 		},
 		grid: {
@@ -469,6 +474,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Por favor, especifica...',
 			mustBeAtLeast: 'Debe ser al menos',
 			mustBeAtMost: 'Debe ser como máximo',
+			nearestAllowed: 'Valores permitidos más cercanos:',
 			pleaseProvideValue: 'Por favor, introduce un valor'
 		},
 		grid: {
@@ -561,6 +567,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Veuillez préciser...',
 			mustBeAtLeast: 'Doit être au moins',
 			mustBeAtMost: 'Doit être au plus',
+			nearestAllowed: 'Valeurs autorisées les plus proches :',
 			pleaseProvideValue: 'Veuillez fournir une valeur'
 		},
 		grid: {
@@ -654,6 +661,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'يُرجى التحديد...',
 			mustBeAtLeast: 'يجب ألا تقل القيمة عن',
 			mustBeAtMost: 'يجب ألا تزيد القيمة عن',
+			nearestAllowed: 'أقرب القيم المسموح بها:',
 			pleaseProvideValue: 'يُرجى إدخال قيمة'
 		},
 		grid: {
@@ -748,6 +756,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Tafadhali fafanua...',
 			mustBeAtLeast: 'Lazima iwe angalau',
 			mustBeAtMost: 'Lazima isizidi',
+			nearestAllowed: 'Thamani zinazoruhusiwa zilizo karibu:',
 			pleaseProvideValue: 'Tafadhali weka thamani'
 		},
 		grid: {
@@ -841,6 +850,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Sobanura...',
 			mustBeAtLeast: 'Umubare ugomba kuba nibura',
 			mustBeAtMost: 'Umubare ntugomba kurenga',
+			nearestAllowed: 'Imibare yemewe yegereye:',
 			pleaseProvideValue: 'Tanga igisubizo'
 		},
 		grid: {
@@ -933,6 +943,7 @@ const UI: Record<Lang, UiText> = {
 			pleaseSpecify: 'Tanpri presize...',
 			mustBeAtLeast: 'Nimewo a dwe omwen',
 			mustBeAtMost: 'Nimewo a pa dwe depase',
+			nearestAllowed: 'Nimewo ki pi pre ki pèmèt:',
 			pleaseProvideValue: 'Tanpri bay yon repons'
 		},
 		grid: {

@@ -13,6 +13,7 @@
 		likertMinWidth,
 		sliderLabelsMinWidth
 	} from '$lib/survey/likert';
+	import { nearestOnStep, numberStep } from '$lib/survey/number';
 	import { sliderStep as positiveStep, sliderTicks as ticksOf } from '$lib/survey/slider';
 
 	import SurveyGrid from './SurveyGrid.svelte';
@@ -130,6 +131,8 @@
 			return `${t.mustBeAtLeast} ${surveyItem.min}`;
 		if (surveyItem.max != null && numberValue > surveyItem.max)
 			return `${t.mustBeAtMost} ${surveyItem.max}`;
+		const nearest = nearestOnStep(numberValue, surveyItem);
+		if (nearest.length) return `${t.nearestAllowed} ${nearest.join(', ')}`;
 		return '';
 	});
 
@@ -591,7 +594,7 @@
 						bind:value={numberValue}
 						min={surveyItem.min ?? undefined}
 						max={surveyItem.max ?? undefined}
-						step={surveyItem.step ?? undefined}
+						step={numberStep(surveyItem.step) ?? 'any'}
 						disabled={disabled && !readonly}
 						class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 shadow-sm transition-all focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
 						class:focus:ring-red-500={numberError}
