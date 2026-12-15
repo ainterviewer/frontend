@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { toast } from 'svelte-sonner';
 
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { ExternalParam } from '$lib/api/types.gen';
 	import Select from '$lib/components/Select.svelte';
+	import Wave from '$lib/components/Wave.svelte';
 	import { hasPreview } from '$lib/preview';
 
 	import type { PageData } from './$types';
@@ -63,13 +65,27 @@
 	});
 	const qrSrc = $derived(`/api/projects/${projectId}/qr.png${qrQuery ? `?${qrQuery}` : ''}`);
 
-	// The first QR is taken as shown: it may well have loaded before hydration,
-	// when no load handler was there to hear it. Every later one is waited for,
-	// since the backend renders it on request and the old one would otherwise
-	// sit there passing for the new link.
-	let shownQrSrc = $state(`/api/projects/${page.params.project_id}/qr.png`);
+	// Every QR is waited for, the first included: the backend renders it on
+	// request, and the old one would otherwise sit there passing for the new
+	// link. One that loaded before hydration is not missed, as Svelte replays
+	// an image's load and error events once its handlers are attached.
+	let shownQrSrc = $state('');
 	let qrFailed = $state(false);
 	const qrPending = $derived(query !== qrQuery || shownQrSrc !== qrSrc);
+
+	// Shown only once the QR has kept us waiting a moment. One the browser
+	// already has (moving between projects, or a page load) arrives sooner,
+	// and a loading state would only flash. Being set from an effect, it is
+	// also off on the server's first paint.
+	let qrSlow = $state(false);
+	$effect(() => {
+		if (!qrPending) {
+			qrSlow = false;
+			return;
+		}
+		const timer = setTimeout(() => (qrSlow = true), 200);
+		return () => clearTimeout(timer);
+	});
 
 	let linkInput = $state<HTMLInputElement>();
 	let copied = $state(false);
@@ -247,7 +263,14 @@
 				<img
 					src={qrSrc}
 					alt="QR code for the interview link"
-					class={['h-56 w-56 transition-opacity', qrPending && 'opacity-30']}
+					class={[
+						// The alt text is for screen readers: drawn while the QR loads,
+						// it would only clutter the space the wave stands in. A failed
+						// QR is left out too, for the message below to explain.
+						'h-56 w-56 text-transparent transition-opacity',
+						qrSlow && 'opacity-10',
+						qrFailed && 'invisible'
+					]}
 					onload={(e) => {
 						shownQrSrc = e.currentTarget.getAttribute('src') ?? '';
 						qrFailed = false;
@@ -257,9 +280,15 @@
 						qrFailed = true;
 					}}
 				/>
-				{#if qrPending}
-					<div class="absolute inset-0 flex items-center justify-center text-2xl text-primary">
-						<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+				{#if qrSlow}
+					<!-- The logo the backend embeds takes the middle 25% of the QR
+					     (qrcode's default ratio); the moving wave sits right over it,
+					     so the logo itself seems to come alive while the QR fades.
+					     With no QR yet, it stands alone in the middle of the space. -->
+					<div class="absolute inset-0 flex items-center justify-center">
+						<div aria-hidden="true">
+							<Wave className="size-14" animate={!prefersReducedMotion.current} color="#196858" />
+						</div>
 						<span class="sr-only">Updating QR code</span>
 					</div>
 				{/if}
@@ -273,7 +302,7 @@
 				download="interview-qr.png"
 				class="mt-4 inline-flex h-10 items-center gap-2 rounded-md border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
 				class:pointer-events-none={isDemo || qrPending || qrFailed}
-				class:opacity-50={isDemo || qrPending || qrFailed}
+				class:opacity-50={isDemo || qrSlow || qrFailed}
 				aria-disabled={isDemo || qrPending || qrFailed}
 				tabindex={isDemo || qrPending || qrFailed ? -1 : undefined}
 			>
