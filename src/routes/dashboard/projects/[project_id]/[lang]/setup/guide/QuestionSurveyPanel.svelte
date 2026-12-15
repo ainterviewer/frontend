@@ -676,7 +676,7 @@
 							<input
 								type="number"
 								class="mt-1 w-full rounded border-gray-200 p-1.5 text-sm focus:border-primary focus:ring-primary/20"
-								placeholder="No min"
+								placeholder="Required"
 								bind:value={surveyItem.min}
 							/>
 						</label>
@@ -685,7 +685,7 @@
 							<input
 								type="number"
 								class="mt-1 w-full rounded border-gray-200 p-1.5 text-sm focus:border-primary focus:ring-primary/20"
-								placeholder="No max"
+								placeholder="Required"
 								bind:value={surveyItem.max}
 							/>
 						</label>
@@ -699,6 +699,9 @@
 							/>
 						</label>
 					</div>
+					{#if surveyItem.min == null || surveyItem.max == null}
+						<p class="text-xs text-red-600">A slider needs both a min and a max.</p>
+					{/if}
 					{#if surveyItem.step != null && surveyItem.step <= 0}
 						<p class="text-xs text-red-600">The step must be more than 0, or it is ignored.</p>
 					{/if}
