@@ -641,6 +641,9 @@
 							/>
 						</label>
 					</div>
+					{#if surveyItem.step != null && surveyItem.step <= 0}
+						<p class="text-xs text-red-600">The step must be more than 0, or it is ignored.</p>
+					{/if}
 				{/if}
 				{#if surveyItem.type === 'slider'}
 					<div class="grid grid-cols-2 gap-2">
@@ -690,6 +693,9 @@
 							/>
 						</label>
 					</div>
+					{#if surveyItem.step != null && surveyItem.step <= 0}
+						<p class="text-xs text-red-600">The step must be more than 0, or it is ignored.</p>
+					{/if}
 				{/if}
 				{#if surveyItem.type === 'date'}
 					<div class="grid grid-cols-2 gap-2">

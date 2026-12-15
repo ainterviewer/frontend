@@ -247,6 +247,13 @@ describe('slider', () => {
 		expect(given).toBe('3');
 	});
 
+	test('a step of 0 moves by 1 rather than hang the page', async () => {
+		// Typing 0.5 into the guide's Step field passes through 0.
+		const screen = await render(SurveyItem, { type: 'slider', min: 0, max: 10, step: 0 });
+		await expect.element(screen.getByRole('status')).toHaveTextContent('5');
+		await expect.element(screen.getByRole('slider')).toHaveAttribute('step', '1');
+	});
+
 	test('an answer the chat could not send leaves the survey open', async () => {
 		// The chat refuses while reconnecting; the respondent submits again.
 		let connected = false;

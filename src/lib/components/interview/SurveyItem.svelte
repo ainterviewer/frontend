@@ -13,6 +13,7 @@
 		likertMinWidth,
 		sliderLabelsMinWidth
 	} from '$lib/survey/likert';
+	import { sliderStep as positiveStep, sliderTicks as ticksOf } from '$lib/survey/slider';
 
 	import SurveyGrid from './SurveyGrid.svelte';
 	import SurveyList from './SurveyList.svelte';
@@ -70,7 +71,7 @@
 		if (surveyItem.type === 'slider') {
 			const min = surveyItem.min ?? 0;
 			const max = surveyItem.max ?? 100;
-			const step = surveyItem.step ?? 1;
+			const step = positiveStep(surveyItem.step);
 			sliderValue = min + Math.round((max - min) / (2 * step)) * step;
 		}
 	});
@@ -118,15 +119,10 @@
 	// Slider defaults
 	let sliderMin = $derived(surveyItem.type === 'slider' ? (surveyItem.min ?? 0) : 0);
 	let sliderMax = $derived(surveyItem.type === 'slider' ? (surveyItem.max ?? 100) : 100);
-	let sliderStep = $derived(surveyItem.type === 'slider' ? (surveyItem.step ?? 1) : 1);
-	let sliderTicks = $derived.by(() => {
-		if (surveyItem.type !== 'slider') return [];
-		const ticks: number[] = [];
-		for (let v = sliderMin; v <= sliderMax; v += sliderStep) {
-			ticks.push(v);
-		}
-		return ticks;
-	});
+	let sliderStep = $derived(surveyItem.type === 'slider' ? positiveStep(surveyItem.step) : 1);
+	let sliderTicks = $derived(
+		surveyItem.type === 'slider' ? ticksOf(sliderMin, sliderMax, sliderStep) : []
+	);
 
 	let numberError = $derived.by(() => {
 		if (surveyItem.type !== 'number' || numberValue === null) return '';
@@ -445,7 +441,7 @@
 							: 'accent-primary'} disabled:cursor-not-allowed"
 						list={sliderTicksId}
 					/>
-					{#if sliderTicks.length <= 20}
+					{#if sliderTicks.length}
 						<datalist id={sliderTicksId}>
 							{#each sliderTicks as tick (tick)}
 								<option value={tick}>{tick}</option>
