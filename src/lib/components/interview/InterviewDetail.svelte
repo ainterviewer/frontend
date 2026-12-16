@@ -80,13 +80,17 @@
 	const codings = new MessageCodings(() => data.project_id);
 	const comments = new MessageComments(() => data.project_id);
 
-	// Initialize codings and comment threads from server data
+	// Initialize codings and comment threads from server data. Read through a
+	// `$derived` rather than off `data` in the effect: `data` is a new object
+	// whenever any load above the page re-runs, and re-seeding on that would
+	// drop every coding and comment added since the transcript was loaded.
+	const loadedMessages = $derived(data.messages);
 	$effect(() => {
 		codings.clear();
 		comments.clear();
-		if (data.messages) {
-			codings.seed(data.messages);
-			comments.seed(data.messages);
+		if (loadedMessages) {
+			codings.seed(loadedMessages);
+			comments.seed(loadedMessages);
 		}
 	});
 

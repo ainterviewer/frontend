@@ -99,11 +99,20 @@
 		examplesText = joinLines(agents.probing?.few_shot_examples);
 	}
 
+	// What the editors are seeded from, each through a `$derived` of its own.
+	// `data` is a new object whenever any load above this page re-runs, and an
+	// effect that read it would re-seed on that too, discarding unsaved prompt
+	// edits. A `$derived` only passes a change on when the value is a different
+	// one, which a reload of this page's own data always gives.
+	const loadedAgents = $derived(data.agents);
+	const loadedModels = $derived(data.models);
+	const loadedPromptDefaults = $derived(data.promptDefaults);
+
 	// Re-seed whenever the loaded data changes (e.g. navigating between languages).
 	$effect(() => {
-		agents = data.agents;
-		models = data.models;
-		promptDefaults = data.promptDefaults;
+		agents = loadedAgents;
+		models = loadedModels;
+		promptDefaults = loadedPromptDefaults;
 		untrack(() => {
 			seedSlotEditors();
 			// What was loaded is what is saved, at the revision it was loaded

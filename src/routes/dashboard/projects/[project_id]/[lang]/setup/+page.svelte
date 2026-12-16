@@ -82,16 +82,27 @@
 		}
 	];
 
+	// What the editable copies below are seeded from, each through a `$derived`
+	// of its own rather than read off `data` in the effect. `data` is a new
+	// object whenever any load above this page re-runs, and an effect that read
+	// it would re-seed on that too, discarding whatever the reader had typed
+	// but not saved. A `$derived` only passes a change on when the value is a
+	// different one: a project switch, or the reload after a save.
+	const loadedConfig = $derived(data.config);
+	const loadedConfigRevision = $derived(data.configRevision);
+	const loadedExternalParams = $derived(data.external_params);
+	const loadedRedirects = $derived(data.redirects);
+
 	let savingConfig = $state(false);
 	// The revision the settings on screen were loaded at, for the save's If-Match.
-	$effect(() => contentRevision.set(projectId, 'settings', data.configRevision));
+	$effect(() => contentRevision.set(projectId, 'settings', loadedConfigRevision));
 	// svelte-ignore state_referenced_locally
 	// eslint-disable-next-line svelte/prefer-writable-derived -- nested form bindings need deeply reactive state
 	let config: InterviewConfig = $state(structuredClone(data.config ?? {}));
 	// SvelteKit reuses this page when switching projects from the header.
 	// Refresh editable copies when their loaded data changes too.
 	$effect(() => {
-		config = structuredClone(data.config ?? {});
+		config = structuredClone(loadedConfig ?? {});
 	});
 
 	function toggleProbing(strategy: ProbingStrategy, checked: boolean) {
@@ -141,7 +152,7 @@
 	// eslint-disable-next-line svelte/prefer-writable-derived -- parameter edits and array mutations need deeply reactive state
 	let externalParams: ExternalParam[] = $state(structuredClone(data.external_params ?? []));
 	$effect(() => {
-		externalParams = structuredClone(data.external_params ?? []);
+		externalParams = structuredClone(loadedExternalParams ?? []);
 	});
 
 	const paramCount = $derived(externalParams.length);
@@ -203,7 +214,7 @@
 	// eslint-disable-next-line svelte/prefer-writable-derived -- nested form bindings need deeply reactive state
 	let redirects: CompletionRedirects = $state(redirectsFrom(data.redirects));
 	$effect(() => {
-		redirects = redirectsFrom(data.redirects);
+		redirects = redirectsFrom(loadedRedirects);
 	});
 	let savingRedirects = $state(false);
 

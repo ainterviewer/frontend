@@ -74,6 +74,20 @@
 
 	let { data }: { data: PageData } = $props();
 
+	// What the effects below read of `data`, each through a `$derived` of its
+	// own. `data` is a new object whenever any load above this page re-runs,
+	// and an effect that read `data.project_id` would re-run on that even with
+	// the project unchanged: refetching the corpus, re-clustering the map and
+	// dropping every page the reader had loaded past the first. A `$derived`
+	// only passes a change on when its value is a different one.
+	const projectId = $derived(data.project_id);
+	const statusRequest = $derived(data.status);
+	const guideRequest = $derived(data.guide);
+	const surveyFacetsRequest = $derived(data.surveyFacets);
+	const preloadedFacetQuery = $derived(data.facetQuery);
+	const clustersRequest = $derived(data.clusters);
+	const preloadedClusterSettings = $derived(data.clusterSettings);
+
 	/** One option in the language controls. `count` is null until status lands. */
 	type ExploreLanguage = { code: LanguageCode; name: string; count: number | null };
 
@@ -84,7 +98,7 @@
 	// copy of it -- see `codebookFor`. Derived, not captured: SvelteKit reuses
 	// this component across a change of project, and a captured codebook would
 	// go on showing the one the reader has left.
-	const book = $derived(codebookFor(data.project_id));
+	const book = $derived(codebookFor(projectId));
 
 	/**
 	 * Coding, from the reading surface.
@@ -98,7 +112,7 @@
 	 * `codingSurface.svelte`.
 	 */
 	let userId = $derived(page.data.user?.id ?? '');
-	const codings = new MessageCodings(() => data.project_id);
+	const codings = new MessageCodings(() => projectId);
 	let codeMenu = $state<CodeMenuRequest | null>(null);
 
 	/**
@@ -461,7 +475,7 @@
 		// `load` has already asked, and asks again on every navigation, so there
 		// is never a second request to send from here. The strip below hands its
 		// own refreshed status back up while a backfill drains.
-		const request = data.status;
+		const request = statusRequest;
 
 		let disposed = false;
 		(async () => {
@@ -494,7 +508,7 @@
 	let guide = $state<InterviewGuide | null>(null);
 
 	$effect(() => {
-		const request = data.guide;
+		const request = guideRequest;
 
 		let disposed = false;
 		(async () => {
@@ -542,15 +556,15 @@
 	 * reader clears their filters.
 	 */
 	$effect(() => {
-		const projectId = data.project_id;
+		const project = projectId;
 		const query = cohortQuery(filters);
-		const preloaded = data.surveyFacets;
+		const preloaded = surveyFacetsRequest;
 
 		let disposed = false;
 		(async () => {
-			const { data: body } = sameCohortQuery(query, data.facetQuery)
+			const { data: body } = sameCohortQuery(query, preloadedFacetQuery)
 				? await preloaded
-				: await Analysis.readSurveyFacets({ path: { project_id: projectId }, query });
+				: await Analysis.readSurveyFacets({ path: { project_id: project }, query });
 			if (disposed) return;
 			// Left standing on failure rather than blanked: the picker's options
 			// are still the project's options, and a control that vanished
@@ -587,14 +601,14 @@
 	 * numbers are worth having.
 	 */
 	$effect(() => {
-		const projectId = data.project_id;
+		const project = projectId;
 		const currentKind = kind;
 		const query = filterQuery(filters);
 
 		let disposed = false;
 		(async () => {
 			const { data: body } = await Analysis.readCodeFacets({
-				path: { project_id: projectId },
+				path: { project_id: project },
 				query: { ...unitQuery(currentKind), ...query }
 			});
 			if (disposed) return;
@@ -649,15 +663,15 @@
 	let lastClusterSettings: ClusterSettings | null = null;
 
 	$effect(() => {
-		const projectId = data.project_id;
-		const preloaded = data.clusters;
+		const project = projectId;
+		const preloaded = clustersRequest;
 		const query = clusterQuery(settings);
 
 		// Never show one project's map as if it were another's. A settings change
 		// within a project keeps the current scatter up until the recompute lands,
 		// since it is the same corpus either way.
-		if (clusterProjectId !== projectId) {
-			clusterProjectId = projectId;
+		if (clusterProjectId !== project) {
+			clusterProjectId = project;
 			clusters = null;
 			clusterError = null;
 		}
@@ -682,7 +696,7 @@
 		// change made while listing is the reader arriving at the map with it,
 		// not flicking a control on it.
 		const adopting =
-			preloaded !== seenClusterPreload && sameClusterSettings(settings, data.clusterSettings);
+			preloaded !== seenClusterPreload && sameClusterSettings(settings, preloadedClusterSettings);
 		seenClusterPreload = preloaded;
 
 		const fromToolbar = isToolbarChange(lastClusterSettings, settings);
@@ -700,7 +714,7 @@
 				const request = adopting
 					? preloaded
 					: Analysis.clusterEmbeddings({
-							path: { project_id: projectId },
+							path: { project_id: project },
 							query,
 							signal: controller.signal
 						});
@@ -780,7 +794,7 @@
 
 	function scope(): Scope {
 		return {
-			projectId: data.project_id,
+			projectId,
 			kind,
 			filters: filterQuery(filters),
 			whole: wholeInterviews
