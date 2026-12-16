@@ -4,6 +4,17 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.54] - 2026-12-16
+
+### Features
+
+- (admin) Show each EC2 instance's backup rank and zone on the AWS page
+- (distribution) Say when a project is inactive and what that means
+
+### Preview
+
+- [participants] Explain why emails cannot be sent while a project is inactive
+
 ## [0.9.53] - 2026-12-15
 
 ### Features
