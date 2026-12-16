@@ -13,6 +13,7 @@
 	} from '$lib/api/types.gen';
 	import ActionBar from '$lib/components/ActionBar.svelte';
 	import PlaceholderInput from '$lib/components/editor/PlaceholderInput.svelte';
+	import InactiveProjectNotice from '$lib/components/InactiveProjectNotice.svelte';
 	import { EditorLinkModal } from '$lib/components/modals';
 	import EmailPreview from '$lib/components/preview/EmailPreview.svelte';
 	import ProjectLanguagePicker from '$lib/components/projectLanguage/ProjectLanguagePicker.svelte';
@@ -34,6 +35,9 @@
 	const project_id = $derived(page.params.project_id as string);
 	const language = $derived(page.params.lang as string);
 	const isDemo = $derived(page.data.user?.scope === 'demo');
+	// The backend refuses to send while the links would not open, so say why
+	// before anyone writes an email to send.
+	const isInactive = $derived(page.data.project?.status === 'inactive');
 	const availableLanguages = $derived(data.available_languages ?? []);
 
 	type Kind = 'invitation' | 'reminder';
@@ -123,6 +127,7 @@
 	);
 	const canSend = $derived(
 		!isDemo &&
+			!isInactive &&
 			!current.sending &&
 			!current.loading &&
 			!dirty &&
@@ -403,6 +408,14 @@
 	<div class="mb-2">
 		<h1 class="page-title">Email templates</h1>
 	</div>
+
+	{#if isInactive}
+		<InactiveProjectNotice
+			projectId={project_id}
+			lang={language}
+			consequence="Emails cannot be sent until it is active again: the interview links in them would not open."
+		/>
+	{/if}
 
 	<div class="mb-3 flex gap-1 border-b border-gray-200">
 		<button
@@ -709,15 +722,17 @@
 			class="flex items-center gap-2 rounded-full bg-primary px-6 py-2 font-medium text-white shadow-sm hover:bg-dark disabled:opacity-50"
 			onclick={sendToParticipants}
 			disabled={!canSend}
-			title={dirty
-				? 'Wait for your changes to be saved before sending'
-				: !current.subject.trim()
-					? 'Subject is empty'
-					: missingInterviewUrl
-						? 'Template must include {{ interview_url }}'
-						: !current.templateHtml.trim()
-							? 'Template is empty'
-							: sendLabel}
+			title={isInactive
+				? 'The project is inactive'
+				: dirty
+					? 'Wait for your changes to be saved before sending'
+					: !current.subject.trim()
+						? 'Subject is empty'
+						: missingInterviewUrl
+							? 'Template must include {{ interview_url }}'
+							: !current.templateHtml.trim()
+								? 'Template is empty'
+								: sendLabel}
 		>
 			<i class="fa-solid fa-paper-plane"></i>
 			{current.sending ? sendingLabel : sendLabel}
