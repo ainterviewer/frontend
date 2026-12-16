@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 
-	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Projects } from '$lib/api';
@@ -87,7 +86,12 @@
 	// object whenever any load above this page re-runs, and an effect that read
 	// it would re-seed on that too, discarding whatever the reader had typed
 	// but not saved. A `$derived` only passes a change on when the value is a
-	// different one: a project switch, or the reload after a save.
+	// different one: a project switch, or a reload of this page's own data.
+	//
+	// A save does not reload. Each form already holds what it saved, and a
+	// reload would hand all three forms new objects, re-seeding the two that
+	// were not saved and dropping their unsaved edits -- along with anything
+	// typed into the saved one while its request was out.
 	const loadedConfig = $derived(data.config);
 	const loadedConfigRevision = $derived(data.configRevision);
 	const loadedExternalParams = $derived(data.external_params);
@@ -130,8 +134,8 @@
 		} else if (error) {
 			toastApiError(error, 'Failed to save interview configuration');
 		} else {
-			await invalidateAll();
-			config = structuredClone(data.config ?? {});
+			// saveWithRevision has taken the new revision, and the publish bar
+			// refetches its status on that.
 			toast.success('Interview configuration saved');
 		}
 		savingConfig = false;
@@ -220,15 +224,20 @@
 
 	async function saveRedirects() {
 		savingRedirects = true;
-		const { error } = await Projects.replaceRedirects({
+		const sent = $state.snapshot(redirects);
+		const { data: saved, error } = await Projects.replaceRedirects({
 			path: { project_id: projectId },
-			body: redirects
+			body: sent
 		});
 		if (error) {
 			toastApiError(error, 'Failed to save the redirects');
 		} else {
-			await invalidateAll();
-			redirects = redirectsFrom(data.redirects);
+			// The server's copy has its URLs trimmed. Shown only if the form is as
+			// it was sent: an edit made while the save was out is the reader's
+			// next change, not something to overwrite.
+			if (saved && JSON.stringify($state.snapshot(redirects)) === JSON.stringify(sent)) {
+				redirects = redirectsFrom(saved);
+			}
 			toast.success('Redirects saved');
 		}
 		savingRedirects = false;
@@ -243,8 +252,6 @@
 		if (error) {
 			toastApiError(error, 'Failed to save external parameters');
 		} else {
-			await invalidateAll();
-			externalParams = structuredClone(data.external_params ?? []);
 			toast.success('External parameters saved');
 		}
 		savingParams = false;
