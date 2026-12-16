@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { ExternalParam } from '$lib/api/types.gen';
+	import InactiveProjectNotice from '$lib/components/InactiveProjectNotice.svelte';
 	import Select from '$lib/components/Select.svelte';
 	import Wave from '$lib/components/Wave.svelte';
 	import { hasPreview } from '$lib/preview';
@@ -134,6 +135,14 @@
 				</a>.
 			</p>
 		</div>
+	{/if}
+
+	{#if page.data.project?.status === 'inactive'}
+		<InactiveProjectNotice
+			{projectId}
+			{lang}
+			consequence="No new interviews start: respondents who open the link are told the study is not open right now."
+		/>
 	{/if}
 
 	<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">

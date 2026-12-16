@@ -154,6 +154,11 @@
 						{project.status}
 					</span>
 				</div>
+				<p class="mb-4 text-sm text-gray-600">
+					An inactive project takes no new respondents: its link tells them the study is not open
+					right now. Interviews already under way can still be finished, and you can keep testing
+					it.
+				</p>
 				<div>
 					<button
 						onclick={toggleStatus}
