@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 
-	import { afterNavigate, beforeNavigate, invalidate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import { Default, Me } from '$lib/api';
 	import Header from '$lib/components/Header.svelte';
 	import { WhatsNewModal } from '$lib/components/modals';
+	import { RELEASES_SHOWN, setDashboardLive } from '$lib/dashboardLive.svelte';
 	import { sidebar } from '$lib/sidebar.svelte';
 	import { whatsNew } from '$lib/whatsNew.svelte';
 
@@ -18,12 +20,13 @@
 	});
 
 	/**
-	 * How often an open dashboard re-checks its badge counts.
+	 * How often an open dashboard re-checks its badge counts and releases.
 	 *
-	 * Reports arrive over hours, so this is deliberately slow: it exists so a
-	 * tab left open all afternoon notices one, not so the count is live. Every
-	 * navigation re-runs the layout load anyway, and acting on a report
-	 * invalidates it immediately.
+	 * Reports arrive over hours and releases over days, so this is deliberately
+	 * slow: it exists so a tab left open all afternoon notices one, not so
+	 * either is live. Every navigation re-runs the layout load anyway, and
+	 * acting on a report invalidates it immediately. The rest of the layout's
+	 * data (the user, project and permissions) waits for the next navigation.
 	 */
 	const NOTIFICATION_POLL_MS = 5 * 60 * 1000;
 
@@ -47,15 +50,51 @@
 		else if (from.route.id === DASHBOARD) main.scrollTop = 0;
 	});
 
+	/**
+	 * The badge counts and releases: the load's on every navigation and
+	 * `invalidateAll`, the poll's in between.
+	 *
+	 * Polled with fetches of their own rather than by invalidating the load.
+	 * Any change to this layout's data hands every page beneath it a new
+	 * `data` object, and an effect that reads `data` re-runs on that even when
+	 * nothing it reads has changed: the setup forms dropped unsaved edits and
+	 * the explore list fell back to its first page, every five minutes and on
+	 * every return to the tab. See `DashboardLive`.
+	 */
+	let notifications = $derived(data.notifications);
+	let releases = $derived(data.releases);
+
+	setDashboardLive({
+		get notifications() {
+			return notifications;
+		},
+		get releases() {
+			return releases;
+		}
+	});
+
 	onMount(() => {
-		// Only `app:notifications` is invalidated, not the whole load: this must
-		// not refetch the project, its permissions and the release list every
-		// five minutes, and it must not disturb a route's own data.
-		const refresh = () => {
+		let inFlight = false;
+		const refresh = async () => {
 			// A hidden tab is not being read, and a laptop that was asleep would
 			// otherwise fire every missed interval at once on waking.
-			if (document.visibilityState !== 'visible') return;
-			invalidate('app:notifications');
+			if (document.visibilityState !== 'visible' || inFlight) return;
+			inFlight = true;
+			try {
+				const [counts, news] = await Promise.all([
+					Me.getNotifications(),
+					Default.releases({ query: { limit: RELEASES_SHOWN } })
+				]);
+				// A failed poll keeps what is on screen: unlike a failed load there
+				// is something there already, and the next poll or navigation
+				// corrects it.
+				if (counts.data) notifications = counts.data;
+				if (news.data) releases = news.data;
+			} catch {
+				// Offline: as above, the count on screen stands.
+			} finally {
+				inFlight = false;
+			}
 		};
 
 		const timer = setInterval(refresh, NOTIFICATION_POLL_MS);
@@ -69,11 +108,11 @@
 	});
 </script>
 
-<Header {data} />
+<Header {data} {notifications} {releases} />
 
 <!-- Rendered once here: the sidebar is per-route, but both it and the header
      open this dialog. -->
-<WhatsNewModal releases={data.releases} docsUrl={data.instance?.docs_url} />
+<WhatsNewModal {releases} docsUrl={data.instance?.docs_url} />
 
 <div class="bg-dark">
 	<!-- How tall a table card may grow before it scrolls its own rows instead of

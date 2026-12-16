@@ -1,16 +1,17 @@
 import { error, redirect } from '@sveltejs/kit';
 
 import { Auth, Default, Me, Projects } from '$lib/api';
+import { RELEASES_SHOWN } from '$lib/dashboardLive.svelte';
 import { clearAuthCookies } from '$lib/server/auth';
 import { loginUrl, parseProjectRoute } from '$lib/utils/urls';
 
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = async ({ cookies, depends, url }) => {
-	// Declared so the account-menu badge can be refreshed on its own, without
-	// a navigation: the dashboard layout re-runs this load on
-	// `invalidate('app:notifications')`. See the poll in +layout.svelte.
-	depends('app:notifications');
+export const load: LayoutServerLoad = async ({ cookies, url }) => {
+	// Nothing here is polled by invalidating this load: a change to its data
+	// re-runs every effect that reads `data` in every page beneath it. The badge
+	// counts and releases are refreshed by fetches of their own (see
+	// +layout.svelte and `DashboardLive`).
 
 	// Releases ride along with the version call so the "What's new" dot can be
 	// rendered without a second round trip — and so it keys off the newest
@@ -31,7 +32,7 @@ export const load: LayoutServerLoad = async ({ cookies, depends, url }) => {
 	] = await Promise.all([
 		Auth.me(),
 		Default.version(),
-		Default.releases({ query: { limit: 10 } }),
+		Default.releases({ query: { limit: RELEASES_SHOWN } }),
 		// Badge counts for the account menu. In this fan-out rather than a
 		// client fetch so the dot is right on the first paint.
 		Me.getNotifications(),

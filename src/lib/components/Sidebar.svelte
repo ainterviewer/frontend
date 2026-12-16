@@ -4,6 +4,7 @@
 	import { type LivePart, sessionErrors } from '$lib/collab/contentSession.svelte';
 	import { type SidebarItem } from '$lib/config/sidebar';
 	import { invalidParts, pageName, partErrors, skippedNote } from '$lib/content/invalidParts';
+	import { getDashboardLive, hasDashboardLive } from '$lib/dashboardLive.svelte';
 	import { hasPreview } from '$lib/preview';
 	import { sidebar } from '$lib/sidebar.svelte';
 	import { parseProjectRoute } from '$lib/utils/urls';
@@ -124,6 +125,11 @@
 	}
 
 	let platformVersion = $derived(page.data.platformVersion);
+	// The polled list where the dashboard layout provides one, so the version
+	// link opens on the same release the header's dot is about. The load's
+	// otherwise (a sidebar rendered on its own, as in tests).
+	const dashboardLive = hasDashboardLive() ? getDashboardLive() : null;
+	let releases = $derived(dashboardLive ? dashboardLive.releases : page.data.releases);
 </script>
 
 <div
@@ -186,7 +192,7 @@
 						{...props}
 						data-tour="platform-version"
 						type="button"
-						onclick={() => whatsNew.open(newsworthyVersion(page.data.releases))}
+						onclick={() => whatsNew.open(newsworthyVersion(releases))}
 						class="cursor-pointer border-none bg-transparent p-0 font-normal whitespace-nowrap text-light/60 hover:text-light"
 					>
 						{collapsed

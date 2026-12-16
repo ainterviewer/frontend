@@ -22,15 +22,19 @@
 		data: {
 			user: UserPublic;
 			project?: ProjectPublic | null;
-			releases?: PlatformRelease[];
-			/** Badge counts from the dashboard layout; null if they failed to load. */
-			notifications?: UserNotifications | null;
 			/** This deployment's contact and links; null if they failed to load. */
 			instance?: InstanceInfo | null;
 		};
+		/**
+		 * Badge counts, kept current by the dashboard layout's poll; null if they
+		 * failed to load. Apart from `data` because they change without it.
+		 */
+		notifications?: UserNotifications | null;
+		/** Newest first, kept current by the same poll. */
+		releases?: PlatformRelease[];
 	}
 
-	let { data }: HeaderProps = $props();
+	let { data, notifications, releases }: HeaderProps = $props();
 
 	// Whoever runs this deployment grants upgrades, so the notice points there.
 	let contactEmail = $derived(data.instance?.contact_email);
@@ -62,7 +66,7 @@
 		menuButton?.focus();
 	}
 
-	let latestRelease = $derived(newsworthyVersion(data.releases));
+	let latestRelease = $derived(newsworthyVersion(releases));
 	let hasUnseenRelease = $derived(whatsNew.isUnseen(latestRelease));
 
 	// Flagged messages waiting on this user, counted server-side — unlike the
@@ -74,8 +78,8 @@
 	// in both queues, and they are different jobs — rewording your own question
 	// is not reviewing somebody else's for safety. A single count could only
 	// point at one of them, which left the other invisible.
-	let unreadReports = $derived(data.notifications?.unread_reports ?? 0);
-	let unreadPlatformReports = $derived(data.notifications?.unread_platform_reports ?? 0);
+	let unreadReports = $derived(notifications?.unread_reports ?? 0);
+	let unreadPlatformReports = $derived(notifications?.unread_platform_reports ?? 0);
 	/** Only admins are counted on the platform track, so only they see its row. */
 	let isPlatformReviewer = $derived(data.user?.scope === 'admin');
 
