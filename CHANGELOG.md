@@ -4,6 +4,17 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.55] - 2026-12-16
+
+### Bug Fixes
+
+- Stop open pages from resetting every few minutes
+- Keep unsaved setup changes when another section is saved
+
+### Internal
+
+- Re-seed page state only when its own data changes
+
 ## [0.9.54] - 2026-12-16
 
 ### Features
