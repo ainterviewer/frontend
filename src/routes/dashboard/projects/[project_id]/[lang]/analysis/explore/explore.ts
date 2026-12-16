@@ -43,31 +43,31 @@ export const KINDS: { value: Unit; label: string; plural: string; hint: string }
 		value: 'main_question',
 		label: 'Main question',
 		plural: 'Main questions',
-		hint: 'A main question and the answer it drew, without the probes that followed — the answers to what the guide asked, side by side.'
+		hint: 'A main question and its answer, without the probes.'
 	},
 	{
 		value: 'message',
 		label: 'Single Q&A turn',
 		plural: 'Single Q&A turns',
-		hint: 'One question — the main question or a probe — and the answer it drew. Short, but grouped by what was said rather than by what was asked.'
+		hint: 'A single question or probe and its answer.'
 	},
 	{
 		value: 'qa_pair',
 		label: 'Main question & probes',
 		plural: 'Main questions & probes',
-		hint: 'A main question, its answer, and every probe that followed. The unit most analysis wants.'
+		hint: 'A main question, its answer and all its probes.'
 	},
 	{
 		value: 'section',
 		label: 'Section',
 		plural: 'Sections',
-		hint: 'A whole section of the guide. The unit to read when a section opens with a closed question — “how often were you stressed?” — and then asks the open ones about it: the answer to the first is context for the rest, and no smaller unit holds both.'
+		hint: 'A whole section of the guide, so related answers are read together.'
 	},
 	{
 		value: 'interview',
 		label: 'Interview',
 		plural: 'Interviews',
-		hint: 'A whole transcript, for finding comparable conversations rather than comparable answers. The card shows the opening of one — or the part the keyword hit — and links to the rest.'
+		hint: 'A whole interview, to compare conversations rather than single answers.'
 	}
 ];
 
@@ -102,12 +102,12 @@ export const PROJECTIONS: { value: Projection; label: string; hint: string }[] =
 	{
 		value: 'umap',
 		label: 'UMAP',
-		hint: 'Non-linear, straight to two dimensions. Separates neighbourhoods far more sharply and is usually the readable picture. Costs seconds rather than milliseconds, reports no variance figure, and can split one topic in two — check the representatives before believing a split.'
+		hint: 'Usually the clearest picture. Takes a few seconds, and distances on it mean little.'
 	},
 	{
 		value: 'pca',
 		label: 'PCA',
-		hint: 'Linear, 50 components, milliseconds — and the two plotted axes carry a stated share of the total variance. Its weakness is that 50 dimensions of text embedding are still enough for distances to concentrate, so HDBSCAN tends to find a few large blobs rather than themes.'
+		hint: 'Fast, and distances are meaningful, but it tends to find a few large groups rather than themes.'
 	}
 ];
 
@@ -948,22 +948,22 @@ export const GROUP_MODES: { value: GroupKind; label: string; hint: string }[] = 
 	{
 		value: 'cluster',
 		label: 'Clusters',
-		hint: 'Groups HDBSCAN found in the vectors. Unnamed by construction — the panel lists the chunks nearest each centre so you can name them.'
+		hint: 'Groups of similar answers. Read the answers nearest each centre to name them.'
 	},
 	{
 		value: 'question',
 		label: 'Questions',
-		hint: 'The interview guide’s own questions. Colour by these to see whether a cluster is a theme or just a question everyone was asked.'
+		hint: 'Shows whether a cluster is a theme or just one question.'
 	},
 	{
 		value: 'section',
 		label: 'Sections',
-		hint: 'The guide’s sections. Broader than questions, and the quickest read on whether the map is recovering the guide’s structure.'
+		hint: 'The guide’s sections, a broader view than questions.'
 	},
 	{
 		value: 'language',
 		label: 'Languages',
-		hint: 'The language each interview was answered in. If the blobs line up with these, the map has found which language people spoke rather than what they said — turn on centring by language.'
+		hint: 'If groups follow language, turn on Centre by language.'
 	}
 ];
 

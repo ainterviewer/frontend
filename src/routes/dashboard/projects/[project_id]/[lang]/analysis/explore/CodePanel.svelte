@@ -194,12 +194,12 @@
 		{
 			value: 'and',
 			label: 'AND',
-			hint: 'Both rows must hold — the four quadrants: coded by both, only you, to review, read by nobody.'
+			hint: 'Both rows must match.'
 		},
 		{
 			value: 'or',
 			label: 'OR',
-			hint: 'Either row is enough — the complements: “coded by anyone” is Coded or Coded, “not coded by both” is Uncoded or Uncoded.'
+			hint: 'Either row is enough.'
 		}
 	];
 

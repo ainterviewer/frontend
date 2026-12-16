@@ -1443,9 +1443,8 @@
 		     here, rather than repeated on every control it takes away -- those
 		     carry a title each and no more. -->
 		<p class="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-xs text-gray-500">
-			This deployment does not run an embedding server, so searching by meaning, the map and
-			“nearest neighbours” are unavailable. Keyword search, the filters and coding read the
-			transcripts themselves and work as normal.
+			Search by meaning, the map and “nearest neighbours” are not available here. Keyword search,
+			the filters and coding work as normal.
 		</p>
 	{:else if status && !status.healthy}
 		<p class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
@@ -1558,9 +1557,7 @@
 				<span class="w-8 font-mono text-xs text-gray-600 tabular-nums">
 					{scoreCutoff.toFixed(2)}
 				</span>
-				<HoverInfo
-					text="A real cosine similarity, so the cut-off means something. Applied to the hits already fetched — moving it does not re-run anything — and to the neighbours of an anchored chunk as well as to search results. Past it, there is no more to load: a ranked list only goes down."
-				/>
+				<HoverInfo text="Hides results less similar than this." />
 			</div>
 		{/if}
 
@@ -1814,16 +1811,14 @@
 								     apart really are far apart, but points close together need
 								     not be. -->
 								<HoverInfo
-									text="The map is a flat shadow of a {clusters.components}-dimensional space, and shows about {formatPercent(
-										clusters.explained_variance_2d
-									)} of the variation in it. Read distance as a navigation aid, not as evidence — things far apart on screen are genuinely far apart, but things close together may not be."
+									text="Points far apart really are different; points close together may not be."
 								/>
 							</span>
 						{:else}
 							<span class="flex items-center gap-1">
 								Neighbourhood layout — distances are not to scale
 								<HoverInfo
-									text="UMAP is fitted to keep neighbours together, not to preserve distance, so there is no share-of-variance to report. Read which points sit with which; do not read how far apart two blobs are, or how big one is. A theme split across two blobs is a real possibility here — check each one's representatives before treating them as separate findings."
+									text="Read which points sit together, not how far apart groups are. One theme can split in two, so check the answers before treating two groups as different."
 								/>
 							</span>
 						{/if}
@@ -1842,7 +1837,7 @@
 							<span class="flex items-center gap-1">
 								Showing {visibleLanguages.map((code) => code.toUpperCase()).join(', ')}
 								<HoverInfo
-									text="A view filter: the map is unchanged and the other languages are faded, not removed. The counts here still describe every plotted chunk. To leave a language out of the projection and the clustering, use Languages under Corpus in the controls."
+									text="The other languages are faded, not removed. To leave a language out of the map, use Languages under Corpus."
 								/>
 							</span>
 						{/if}

@@ -148,7 +148,7 @@
 			<span class="flex items-center gap-1">
 				embedded
 				<HoverInfo
-					text="Chunks with a stored vector, counted over the whole project — the filters do not narrow these. An interview counts once as an interview chunk, again as each of its Q&A pairs, and again as each message, so the three are different cuts of the same transcripts rather than parts of a total. Fewer than the project holds means something has not been embedded yet."
+					text="How much of the sample is ready for search by meaning, per unit. The filters do not change these numbers."
 				/>
 			</span>
 		</span>
@@ -162,7 +162,7 @@
 		<span class="flex items-center gap-1 text-amber-700">
 			{formatNumber(status.queue_dropped ?? 0)} dropped
 			<HoverInfo
-				text="Chunks the live queue could not take while the server was busy or down. Nothing is lost — a backfill re-derives them — but until one runs, search is behind the transcripts."
+				text="Chunks skipped while the server was busy. Nothing is lost: re-embedding catches them up."
 				iconColor="amber-500"
 				iconHoverColor="amber-700"
 			/>

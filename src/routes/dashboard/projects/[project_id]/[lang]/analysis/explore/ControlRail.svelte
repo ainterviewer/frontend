@@ -786,7 +786,7 @@
 			{#if !listing && multilingual}
 				{@render stacked(
 					'Show',
-					'Which languages to look at. The map is not recomputed — the same points stay where they are and the rest fade back, so a language can be picked out of the layout the whole corpus produced. Cluster sizes, counts and purity still describe every point. To leave a language out of the projection itself, use the filter under Corpus.',
+					'Fades the other languages without changing the map. To leave a language out of the map, use Languages under Corpus.',
 					visibleLanguages.length === 0
 						? 'All'
 						: `${visibleLanguages.length} of ${languages.length}`,
@@ -803,14 +803,14 @@
 			)}
 			{@render stacked(
 				'Interviews',
-				'Which interviews the chunks are drawn from. Applied in SQL before anything is scored, so it narrows the pool rather than the result list — asking for ten hits from completed interviews returns ten of those.',
+				'Only include interviews with this status.',
 				null,
 				statusControl
 			)}
 			{#if multilingual}
 				{@render stacked(
 					'Languages',
-					'Which languages the chunks are drawn from. Applied in SQL before anything is embedded into the projection, so the axes, the clusters and every purity figure are computed over the languages left — a real narrowing of the corpus, and a recompute. To keep the whole map and just look at one language, use Show under Colour.',
+					'Only include answers in these languages. The map is recomputed without the others; to just highlight one, use Show under Colour.',
 					filterLanguages.length === 0 ? 'All' : `${filterLanguages.length} of ${languages.length}`,
 					filterLanguageControl
 				)}
@@ -818,7 +818,7 @@
 			{#if questionsAvailable}
 				{@render stacked(
 					'Questions',
-					'Which parts of the interview guide the chunks are drawn from. Read against the unit on screen: a single Q&A or a main question matches the questions picked, a section is kept when a question inside it is picked, and an interview is kept when it answered one — a kept chunk is always shown whole. Applied in SQL before anything is embedded into the projection, exactly as the language filter is, so the axes, the clusters and every purity figure are computed over what is left. Narrowing to one question is the way to cluster within an answer rather than across the guide, and it makes centring by question redundant: there is only one question left to subtract.',
+					'Only include answers to these questions. A section or interview is kept when it contains one of them. Pick a single question to find the themes within its answers.',
 					filterQuestions.length === 0 ? 'All' : `${filterQuestions.length} of ${questionCount}`,
 					guideQuestionControl
 				)}
@@ -826,7 +826,7 @@
 			{#if facets.length > 0}
 				{@render stacked(
 					'Survey answers',
-					'Who the chunks come from, rather than which question they answer. Filtering on an answer keeps every chunk of every interview whose respondent gave it — "what did the dissatisfied ones talk about" — so it narrows the corpus before it is projected, exactly as the language and question filters do. Values within one item are OR-ed and items are AND-ed. The number beside each value is how many interviews of the sample gave it, with every other filter applied but this item’s own selection: choosing a value never makes the rest of the item vanish.',
+					'Only include respondents who gave these answers. Any chosen answer within an item counts; every item with a choice must hold. The numbers are interviews in the sample.',
 					surveyItems === 0 ? 'All' : `${surveyItems} of ${facets.length}`,
 					surveyControl
 				)}
@@ -847,13 +847,13 @@
 					     neither, and the page does not send them under it. -->
 					{@render stacked(
 						'Neighbours',
-						'How much of the corpus each point is fitted against. Low keeps local detail and fragments the map; high recovers global structure and smooths the detail away. 15 is a reasonable middle.',
+						'Low keeps local detail; high shows the broader structure. 15 is a good middle.',
 						String(nNeighbors),
 						neighborsControl
 					)}
 					{@render stacked(
 						'Min distance',
-						'How tightly points may pack. 0 gives the clumped layout HDBSCAN reads best; raising it spreads each blob out, which is easier to look at and harder to cluster.',
+						'How tightly points may pack. 0 clusters best; higher is easier to look at.',
 						minDist.toFixed(2),
 						minDistControl
 					)}
@@ -871,22 +871,22 @@
 						'Min cluster size',
 						clustering
 							? projection === 'pca'
-								? 'The smallest group HDBSCAN will call a cluster. Lower it to break the map into finer themes; raise it for a few broad ones. Recomputes in about a fifth of a second, so drag it.'
-								: 'The smallest group HDBSCAN will call a cluster. Lower it to break the map into finer themes; raise it for a few broad ones. Under UMAP each change is a few seconds, so nudge it rather than dragging.'
-							: 'Only affects the clusters, which is not what the map is coloured by right now. Switch back to Clusters to use it.',
+								? 'The smallest group counted as a cluster. Lower it for finer themes, raise it for a few broad ones.'
+								: 'The smallest group counted as a cluster. Lower it for finer themes, raise it for a few broad ones. Each change takes a few seconds.'
+							: 'Only used when the map is coloured by clusters.',
 						String(minClusterSize),
 						clusterSizeControl
 					)}
 				</div>
 				{@render inline(
 					'Centre by question',
-					"Every respondent was asked the same questions, and a chunk contains its question verbatim — so left alone, clustering recovers the interview guide rather than what anyone said. Centring subtracts each question's average before grouping, leaving the variation between answers. Turn it off to see the raw structure.",
+					'Groups answers by what people said rather than by which question they answered.',
 					questionControl
 				)}
 				{#if multilingual}
 					{@render inline(
 						'Centre by language',
-						"Language is one of the loudest signals in an embedding: left alone, the Danish answers sit with the Danish answers whatever anybody said. Centring subtracts each language's average before grouping, so the map is about what was said rather than what it was said in. Turn it off to see how much of the structure was language.",
+						'Groups answers by what people said rather than by the language they said it in.',
 						languageControl
 					)}
 				{/if}

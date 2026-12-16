@@ -57,17 +57,17 @@ export const LIST_ORDERS: { value: ListOrder; label: string; hint: string }[] = 
 	{
 		value: 'random',
 		label: 'Random',
-		hint: 'A new shuffle each visit. The top of a list is read more carefully than the bottom, so a fixed order decides whose answers get the close reading — this spreads that around instead. One interview’s chunks still stay together.'
+		hint: 'A new shuffle each visit, so the same respondents aren’t always read first.'
 	},
 	{
 		value: 'interview_asc',
 		label: 'Oldest first',
-		hint: 'By when the interview was started, earliest first — interview #1 at the top.'
+		hint: 'Earliest interviews first.'
 	},
 	{
 		value: 'interview_desc',
 		label: 'Newest first',
-		hint: 'By when the interview was started, most recent first. What a collection still running has just added.'
+		hint: 'Most recent interviews first.'
 	}
 ];
 
@@ -88,12 +88,12 @@ export const LIST_GROUPINGS: { value: ListGrouping; label: string; hint: string 
 	{
 		value: 'interview',
 		label: 'Interview',
-		hint: 'One conversation at a time: an interview’s chunks stay together and the interviews move past each other in whatever order is chosen.'
+		hint: 'Each interview’s answers together.'
 	},
 	{
 		value: 'guide',
 		label: 'Guide',
-		hint: 'One question at a time: every respondent’s answer to the first question, then every answer to the second. The order then decides whose answer comes first inside each question.'
+		hint: 'All answers to one question together, question by question.'
 	}
 ];
 

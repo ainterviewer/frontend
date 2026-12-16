@@ -385,7 +385,7 @@
 			>
 				Clusters
 				<HoverInfo
-					text="HDBSCAN has no names for what it finds, so a cluster is an id and the chunks nearest its centre. Read those to name it."
+					text="Clusters have no names. Read the answers nearest the centre to name one."
 				/>
 			</h2>
 		</header>

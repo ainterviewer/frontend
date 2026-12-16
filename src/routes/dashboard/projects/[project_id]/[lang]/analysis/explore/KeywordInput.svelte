@@ -122,10 +122,7 @@
 	<Info>
 		<div class="space-y-3">
 			<p class="text-sm text-gray-700">
-				A filter, applied before anything is scored, so it narrows the corpus rather than the result
-				list — it moves the map and the clusters too, not just this list. Matched against what
-				respondents wrote, never against the question they were asked: a chunk restates its
-				question, and a word the interviewer said is not a word anybody answered.
+				Narrows everything — the list, the map and the clusters — to chunks with these words.
 			</p>
 			<div>
 				<p class="mb-1 text-xs font-medium text-gray-900">Building a query</p>
@@ -152,21 +149,19 @@
 					>
 						red
 					</mark>
-					is one you excluded with <span class="font-mono">-</span>, showing up somewhere the search
-					did not look — in a question when you are searching answers, or in another turn of the
-					same Q&amp;A pair. It is not why the chunk is here.
+					is one you excluded with <span class="font-mono">-</span>, found where the search did not
+					look (say, in a question while searching answers). It is not why the chunk is shown.
 				</p>
 			</div>
 			<p class="text-xs text-gray-500">
-				<strong class="font-medium text-gray-900">Answers</strong> searches what respondents wrote, which
-				is almost always what you want: the guide's own wording repeats across every interview, so searching
-				questions finds where you asked about something rather than who talked about it.
+				<strong class="font-medium text-gray-900">Answers</strong> is usually what you want: questions
+				repeat in every interview, so searching them finds where you asked about something, not who talked
+				about it.
 			</p>
 			<p class="text-xs text-gray-500">
-				Case is ignored, and a term matches a whole word — <span class="font-mono">kat</span> finds
-				“kat” but not “katalog”. Danish inflections are why
-				<span class="font-mono">*</span> is worth reaching for:
-				<span class="font-mono">arbejd*</span> catches arbejde, arbejdet and arbejdsplads at once.
+				Case is ignored and terms match whole words: <span class="font-mono">kat</span> finds “kat”
+				but not “katalog”. Use <span class="font-mono">*</span> for inflections:
+				<span class="font-mono">arbejd*</span> finds arbejde, arbejdet and arbejdsplads.
 			</p>
 		</div>
 	</Info>
