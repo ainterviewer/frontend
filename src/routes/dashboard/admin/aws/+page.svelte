@@ -427,9 +427,23 @@
 					sortUndefined: 'last',
 					filterFn: matchesSelection
 				}),
+				helper.accessor((i) => i.backup ?? 0, {
+					id: 'backup',
+					header: 'Backup',
+					sortFn: 'basic',
+					meta: { align: 'center', class: 'tabular-nums text-gray-600' }
+				}),
 				helper.accessor((i) => sortableText(i.instance_type), {
 					id: 'instance_type',
 					header: 'Type',
+					sortFn: 'text',
+					sortUndefined: 'last',
+					filterFn: matchesSelection,
+					meta: { class: 'whitespace-nowrap text-gray-600' }
+				}),
+				helper.accessor((i) => sortableText(i.zone), {
+					id: 'zone',
+					header: 'Zone',
 					sortFn: 'text',
 					sortUndefined: 'last',
 					filterFn: matchesSelection,
@@ -499,7 +513,8 @@
 		},
 		getRowId: (i) => i.id,
 		globalFilterFn: 'includesString',
-		getColumnCanGlobalFilter: (column) => ['name', 'id', 'model', 'service'].includes(column.id),
+		getColumnCanGlobalFilter: (column) =>
+			['name', 'id', 'model', 'service', 'zone'].includes(column.id),
 		initialState: { pagination: NO_PAGINATION, sorting: [{ id: 'name', desc: false }] }
 	});
 
@@ -512,7 +527,9 @@
 		name: 'Instance name',
 		service: 'Service',
 		state: 'State',
+		backup: 'Backup',
 		instance_type: 'Type',
+		zone: 'Zone',
 		id: 'ID',
 		model: 'Model',
 		server: 'Inference server',
@@ -566,7 +583,7 @@
 	loading={isLoading}
 	search
 	rowLabel="instance"
-	searchPlaceholder="Search name, ID, model or service..."
+	searchPlaceholder="Search name, ID, model, service or zone..."
 	emptyTitle="No instances"
 	emptyDescription="Nothing is running right now."
 >
@@ -618,6 +635,9 @@
 		{#if table.getColumn('state')}
 			<FacetedFilter title="State" column={table.getColumn('state')!} />
 		{/if}
+		{#if table.getColumn('zone')}
+			<FacetedFilter title="Zone" column={table.getColumn('zone')!} />
+		{/if}
 		{#if table.getColumn('server_status')}
 			<FacetedFilter title="Server status" column={table.getColumn('server_status')!} />
 		{/if}
@@ -663,8 +683,18 @@
 					</span>
 				{/if}
 			</div>
+		{:else if columnId === 'backup'}
+			{#if instance.backup}
+				<span
+					title="Backup rank {instance.backup}: started only when no instance of a lower rank can be"
+				>
+					{instance.backup}
+				</span>
+			{:else}<span class="text-gray-300">&ndash;</span>{/if}
 		{:else if columnId === 'instance_type'}
 			{instance.instance_type}
+		{:else if columnId === 'zone'}
+			{#if instance.zone}{instance.zone}{:else}<span class="text-gray-300">&ndash;</span>{/if}
 		{:else if columnId === 'id'}
 			{instance.id}
 		{:else if columnId === 'model'}
