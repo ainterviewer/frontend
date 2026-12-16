@@ -2,6 +2,7 @@
 	import { Switch } from 'bits-ui';
 	import { format } from 'd3-format';
 
+	import { page } from '$app/state';
 	import {
 		buildGateMap,
 		combineSummaries,
@@ -9,8 +10,7 @@
 		questionNumber,
 		summarizeConditions
 	} from '$lib/analysis/conditions';
-	import { Report } from '$lib/api';
-	import type { ItemDistribution, ItemDistributions } from '$lib/api/types.gen';
+	import type { ItemDistribution, ItemDistributions, SamplePublic } from '$lib/api/types.gen';
 	import HoverInfo from '$lib/components/HoverInfo.svelte';
 	import { ANSWER_STATE_COLORS, languageColor } from '$lib/config/chartColors';
 	import { formatDay } from '$lib/utils/datetime';
@@ -18,11 +18,12 @@
 	import { reveal } from '$lib/utils/reveal';
 	import { sanitizeMarkup } from '$lib/utils/sanitize';
 
+	import SamplePicker from '../SamplePicker.svelte';
+	import { ruleChips, type RuleNames } from '../samples/rules';
 	import type { PageData } from './$types';
 	import AnswerRateBar from './AnswerRateBar.svelte';
 	import ChartSkeleton from './ChartSkeleton.svelte';
 	import ClampedText from './ClampedText.svelte';
-	import { DISTRIBUTED_ONLY, isDefaultQuery, WITH_TESTS } from './filters';
 	import ItemCard from './ItemCard.svelte';
 
 	let { data }: { data: PageData } = $props();
@@ -31,149 +32,48 @@
 	let error = $state<string | null>(null);
 	let loading = $derived(!stats && !error);
 
-	// Filters. An empty language selection means "every language" rather than
-	// "none": the distributions are over the same authored items either way, so
-	// pooling the languages is the useful default.
-	let selectedLanguages = $state<string[]>([]);
-	let completedOnly = $state(false);
-	let includeTests = $state(false);
-
-	// Whether a respondent who restarted counts once or once per visit. Off by
-	// default, because the raw count is what was measured; on, a repeat visitor
-	// contributes the interview that got furthest, so a question they answered
-	// twice stops reading as two respondents agreeing.
-	let deduplicateByPid = $state(false);
-
 	// Whether every bar is broken down by the language the interview ran in.
 	// Off by default, pooling the languages into a single series: the shape of
 	// the answers is what the card is for, and the same items were asked either
 	// way. On, every bar is split by the language the interview ran in, for a
 	// reader who suspects two languages mean two recruitment channels.
+	//
+	// Which interviews count -- languages, completion, test runs, one per
+	// participant -- is the analysis sample's to say (the bar above the page),
+	// so the page has no filters of its own.
 	let splitByLanguage = $state(false);
-
-	// Held across refetches so the language chips do not disappear while a
-	// filtered response is in flight.
-	let availableLanguages = $state<string[]>([]);
 
 	const formatNumber = format(',');
 	const formatPercent = format('.0%');
 
-	// Tracked outside the effect so re-running it for a changed filter does not
-	// read as a project switch.
-	let loadedProjectId: string | null = null;
-
-	// `load` has already sent the request for the filters the page opens on, so
-	// the first pass through the effect adopts it instead of sending a second.
-	// Tracked by identity: a new one arrives with every navigation, and every
-	// filter change from there on issues its own.
-	let seenPreload: PageData['distributions'] | null = null;
-
-	// The filters belong to the reader, so they survive a refetch -- but not a
-	// switch to a different project, whose respondents are different people and
-	// whose languages need not overlap at all. Carrying them over also wastes
-	// the preload: `load` has just asked for the default cohort, and a filter
-	// held over from the last project means nothing can adopt it.
-	//
-	// Its own effect, declared before the one that fetches, so that one runs
-	// once with the filters already back at their defaults instead of firing a
-	// request for the old cohort and then a second for the new.
-	let filteredProjectId: string | null = null;
-	$effect(() => {
-		const projectId = data.project_id;
-		if (filteredProjectId === projectId) return;
-
-		const firstProject = filteredProjectId === null;
-		filteredProjectId = projectId;
-		// Nothing to clear on the first pass, and writing the defaults over
-		// themselves would only re-run the fetch below for no reason.
-		if (firstProject) return;
-
-		selectedLanguages = [];
-		completedOnly = false;
-		includeTests = false;
-		deduplicateByPid = false;
-		splitByLanguage = false;
-		availableLanguages = [];
-	});
-
 	// The response is applied here rather than awaited in `load` so navigation
 	// never waits on it: the page mounts with its skeletons and fills in when
-	// the response lands.
+	// the response lands. One request per mount: the page is remounted when
+	// the project or the sample changes.
 	$effect(() => {
-		const projectId = data.project_id;
-		const preloaded = data.distributions;
-		const query = {
-			interview_types: [...(includeTests ? WITH_TESTS : DISTRIBUTED_ONLY)],
-			completed_only: completedOnly,
-			// The generated client omits an empty array, which is exactly the
-			// "no language filter" the backend expects.
-			languages: selectedLanguages,
-			deduplicate_by_pid: deduplicateByPid
-		};
-
-		// Switching projects: never show the previous project's distributions as
-		// if they belonged to this one. Changing a filter keeps the current
-		// charts up until the recount lands, since they describe the same guide.
-		if (loadedProjectId !== projectId) {
-			loadedProjectId = projectId;
-			stats = null;
-			error = null;
-		}
-
 		let disposed = false;
-		// Filters can be toggled faster than the recount comes back; the stale
-		// request is not just ignored but dropped, so it stops occupying a
-		// connection the request the user is actually waiting on could use.
-		const controller = new AbortController();
-
-		// The preloaded request went out before this component existed, so it
-		// has no signal to abort; toggling a filter straight away leaves it to
-		// finish and discards the result. It only answers the filters `load`
-		// sent, so anything else -- filters restored from the URL, say -- has to
-		// ask for itself rather than quietly showing the default cohort.
-		const adopting = preloaded !== seenPreload && isDefaultQuery(query);
-		seenPreload = preloaded;
-
-		const request = adopting
-			? preloaded
-			: Report.getProjectItemDistributions({
-					path: { project_id: projectId },
-					query,
-					signal: controller.signal
-				});
-
 		(async () => {
-			const { data: body, error: fetchError } = await request;
+			const { data: body, error: fetchError } = await data.distributions;
 			if (disposed) return;
-
 			if (fetchError || !body) {
-				// Only surface a hard error when there is nothing to show; a failed
-				// recount after a filter change leaves the previous charts up.
-				if (!stats) error = 'Failed to load answer distributions';
+				error = 'Failed to load answer distributions';
 				return;
 			}
-
 			stats = body;
-			availableLanguages = body.languages;
 			error = null;
 		})();
-
 		return () => {
 			disposed = true;
-			controller.abort();
 		};
 	});
 
-	// Colour is fixed by a language's position in the project's full list, so
-	// narrowing the cohort never recolours the languages left on screen.
-	function colorFor(language: string) {
-		return languageColor(language, availableLanguages);
-	}
+	// Colour is fixed by a language's position among every language the
+	// project has interviews in (`languages`, sorted), so switching samples
+	// never recolours the languages left on screen.
+	let projectLanguages = $derived(stats?.languages ?? []);
 
-	// The languages actually behind the numbers on screen, taken from the
-	// response rather than from the filter: a language can be selected and
-	// still contribute nothing, and a bar stacked on an empty series is a lie
-	// about what was measured.
+	// The languages actually behind the numbers on screen, in the order of
+	// their colours, so the legend and the stack segments run the same way.
 	let presentLanguages = $derived.by(() => {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- local to this computation, never escapes
 		const seen = new Set<string>();
@@ -188,10 +88,12 @@
 			for (const sample of item.samples ?? []) seen.add(sample.language);
 		}
 
-		// Ordered by the palette assignment, not alphabetically, so the legend
-		// and the stack segments run the same way.
-		return availableLanguages.filter((language) => seen.has(language));
+		return projectLanguages.filter((language) => seen.has(language));
 	});
+
+	function colorFor(language: string) {
+		return languageColor(language, projectLanguages);
+	}
 
 	// What the charts split by: the split being off is the same thing to them
 	// as a single-language cohort, which is what an empty list means here.
@@ -300,23 +202,36 @@
 	// clamped descriptions all have to be opened before the snapshot is taken.
 	$effect(() => watchPrinting());
 
-	// The cohort the numbers describe, spelled out for the printed header. On
-	// screen the toggles say this themselves; on paper they are gone, and a
-	// distribution without its filters is not a finding anyone can cite.
-	let filterSummary = $derived([
-		selectedLanguages.length > 0
-			? `Languages: ${selectedLanguages.map((l) => l.toUpperCase()).join(', ')}`
-			: 'All languages pooled',
-		completedOnly ? 'Completed interviews only' : 'Completed and partial interviews',
-		deduplicateByPid ? 'One interview per participant' : 'Every interview counted',
-		includeTests ? 'Test runs included' : 'Test runs excluded'
-	]);
-
-	function toggleLanguage(language: string) {
-		selectedLanguages = selectedLanguages.includes(language)
-			? selectedLanguages.filter((l) => l !== language)
-			: [...selectedLanguages, language];
-	}
+	// The sample the numbers describe, on the printed cover: its name, and who
+	// it holds -- its rules, pins and whether it is frozen. On screen the bar
+	// above says it; on paper it is gone, a name says nothing checkable, and
+	// a sample can be edited after the report is printed.
+	let sample = $derived<SamplePublic | null | undefined>(page.data.sample);
+	let names = $state<RuleNames | null>(null);
+	$effect(() => {
+		let disposed = false;
+		data.ruleNames?.then((loaded) => {
+			if (!disposed) names = loaded;
+		});
+		return () => {
+			disposed = true;
+		};
+	});
+	let sampleRules = $derived(
+		sample && names
+			? ruleChips(sample.rules, names)
+					.map((chip) => (chip.value ? `${chip.label}: ${chip.value}` : chip.label))
+					.join(' · ')
+			: ''
+	);
+	let pins = $derived.by(() => {
+		const overrides = sample?.overrides ?? [];
+		const pinnedIn = overrides.filter((pin) => pin.included).length;
+		const pinnedOut = overrides.length - pinnedIn;
+		return [pinnedIn ? `${pinnedIn} pinned in` : '', pinnedOut ? `${pinnedOut} pinned out` : '']
+			.filter(Boolean)
+			.join(', ');
+	});
 </script>
 
 <!-- `display: contents`, so the wrapper is a hook for the print rules in
@@ -352,9 +267,22 @@
 				</div>
 			{/if}
 			<div class="flex gap-1.5">
-				<dt class="text-gray-500">Filters</dt>
-				<dd class="font-medium">{filterSummary.join(' · ')}</dd>
+				<dt class="text-gray-500">Sample</dt>
+				<dd class="font-medium">
+					{sample?.name ?? ''}
+					{#if sample?.frozen_at}
+						<span class="font-normal text-gray-500">
+							(frozen on {formatDay(sample.frozen_at)})
+						</span>
+					{/if}
+				</dd>
 			</div>
+			{#if sampleRules}
+				<div class="flex basis-full gap-1.5">
+					<dt class="text-gray-500">{sample?.frozen_at ? 'Rules when frozen' : 'Who'}</dt>
+					<dd>{sampleRules}{pins ? ` · ${pins}` : ''}</dd>
+				</div>
+			{/if}
 		</dl>
 	</div>
 
@@ -362,36 +290,26 @@
 		<h1 class="page-title">Report</h1>
 
 		<div class="flex flex-wrap items-center gap-4">
-			{#if availableLanguages.length > 1}
-				<div class="flex items-center gap-1.5">
-					<span class="text-sm text-gray-700">Language</span>
-					{#each availableLanguages as language (language)}
-						{@const active = selectedLanguages.includes(language)}
-						<!-- The swatch is the legend: it is the colour this language takes
-					     in every stacked bar below, so the charts need no legend of
-					     their own. -->
-						<button
-							type="button"
-							onclick={() => toggleLanguage(language)}
-							aria-pressed={active}
-							class="flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors {active
-								? 'border-gray-400 bg-surface-200 text-gray-800'
-								: 'border-gray-200 bg-white text-gray-500 hover:border-gray-300'}"
-						>
+			<SamplePicker />
+			{#if presentLanguages.length > 1}
+				{#if splitByLanguage}
+					<!-- The legend for every stacked bar below, so the charts need none
+					     of their own. -->
+					<div class="flex items-center gap-1.5">
+						{#each presentLanguages as language (language)}
 							<span
-								class="h-2 w-2 shrink-0 rounded-full"
-								style="background-color: {colorFor(language)}"
-							></span>
-							{language.toUpperCase()}
-						</button>
-					{/each}
-					<HoverInfo
-						text="Pool answers across every language, or pick the ones to count. The items are the same either way — only their wording is translated."
-					/>
-				</div>
-			{/if}
+								class="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-xs font-medium text-gray-600"
+							>
+								<span
+									class="h-2 w-2 shrink-0 rounded-full"
+									style="background-color: {colorFor(language)}"
+								></span>
+								{language.toUpperCase()}
+							</span>
+						{/each}
+					</div>
+				{/if}
 
-			{#if availableLanguages.length > 1}
 				<div class="flex items-center gap-2">
 					<Switch.Root
 						id="split-by-language"
@@ -410,60 +328,6 @@
 					/>
 				</div>
 			{/if}
-
-			<div class="flex items-center gap-2">
-				<Switch.Root
-					id="completed-only"
-					bind:checked={completedOnly}
-					class="inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-gray-200 bg-gray-200 transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-				>
-					<Switch.Thumb
-						class="pointer-events-none block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[1.375rem]"
-					/>
-				</Switch.Root>
-				<label for="completed-only" class="cursor-pointer text-sm text-gray-700">
-					Completed only
-				</label>
-				<HoverInfo
-					text="Count only interviews that reached the end. Turn off to include answers from interviews that were abandoned part-way."
-				/>
-			</div>
-
-			<div class="flex items-center gap-2">
-				<Switch.Root
-					id="deduplicate-by-pid"
-					bind:checked={deduplicateByPid}
-					class="inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-gray-200 bg-gray-200 transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-				>
-					<Switch.Thumb
-						class="pointer-events-none block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[1.375rem]"
-					/>
-				</Switch.Root>
-				<label for="deduplicate-by-pid" class="cursor-pointer text-sm text-gray-700">
-					Deduplicate by participant
-				</label>
-				<HoverInfo
-					text="Counts one interview per participant ID, keeping the one with most progress. Turn off to count every interview, including repeat visits from the same participant."
-				/>
-			</div>
-
-			<div class="flex items-center gap-2">
-				<Switch.Root
-					id="include-tests"
-					bind:checked={includeTests}
-					class="inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-gray-200 bg-gray-200 transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary"
-				>
-					<Switch.Thumb
-						class="pointer-events-none block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[1.375rem]"
-					/>
-				</Switch.Root>
-				<label for="include-tests" class="cursor-pointer text-sm text-gray-700">
-					Include test runs
-				</label>
-				<HoverInfo
-					text="Adds your own manual test interviews and synthetic ones to the counts. Off by default, so the distributions describe real respondents."
-				/>
-			</div>
 		</div>
 	</div>
 
@@ -483,7 +347,7 @@
 							<div class="mt-2 text-3xl font-bold">
 								{formatNumber(stats?.total_interviews ?? 0)}
 							</div>
-							<div class="mt-1 text-xs text-gray-500">In the current filter</div>
+							<div class="mt-1 text-xs text-gray-500">In the sample</div>
 						{/if}
 					</div>
 					<div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">

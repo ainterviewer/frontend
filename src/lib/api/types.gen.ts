@@ -2600,7 +2600,7 @@ export type EmbeddingTurn = {
  * Only errors a client handles differently carry one. Values are part of
  * the API -- the frontend matches on them -- so rename none without it.
  */
-export type ErrorCode = 'internal' | 'model_unavailable' | 'rate_limited' | 'not_published' | 'cannot_publish' | 'not_distributable' | 'stale_revision' | 'revision_required' | 'project_language' | 'section_not_found' | 'invalid_link_params' | 'test_share_invalid' | 'invalid_codebook' | 'invalid_coding' | 'invalid_comment_thread' | 'invalid_keyword_query' | 'alias_taken' | 'email_taken' | 'email_not_verified' | 'account_expired' | 'email_send_failed' | 'email_link_invalid' | 'invite_required' | 'invite_invalid' | 'invite_expired' | 'already_collaborator' | 'role_above_own' | 'last_admin' | 'preview_features_required' | 'demo_restricted' | 'api_key_invalid' | 'api_key_scope' | 'webhook_url_invalid';
+export type ErrorCode = 'internal' | 'model_unavailable' | 'rate_limited' | 'not_published' | 'cannot_publish' | 'not_distributable' | 'stale_revision' | 'revision_required' | 'project_language' | 'section_not_found' | 'invalid_link_params' | 'test_share_invalid' | 'invalid_codebook' | 'invalid_coding' | 'invalid_comment_thread' | 'invalid_keyword_query' | 'alias_taken' | 'email_taken' | 'email_not_verified' | 'account_expired' | 'email_send_failed' | 'email_link_invalid' | 'invite_required' | 'invite_invalid' | 'invite_expired' | 'already_collaborator' | 'role_above_own' | 'last_admin' | 'preview_features_required' | 'demo_restricted' | 'api_key_invalid' | 'api_key_scope' | 'webhook_url_invalid' | 'default_sample' | 'sample_frozen' | 'sample_name_taken';
 
 /**
  * ExperimentAllocation
@@ -2895,8 +2895,15 @@ export type Feedback = 'positive' | 'negative';
 
 /**
  * FilteredMessagesRequest
+ *
+ * The coding page's message list: the analysis sample it reads, narrowed
+ * by codes, text and questions.
  */
 export type FilteredMessagesRequest = {
+    /**
+     * Sample Id
+     */
+    sample_id: string;
     /**
      * Code Ids
      */
@@ -5563,6 +5570,20 @@ export type PaginatedResponseContentVersionSummaryPublic = {
 };
 
 /**
+ * PaginatedResponse[SampleInterview]
+ */
+export type PaginatedResponseSampleInterview = {
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Items
+     */
+    items: Array<SampleInterview>;
+};
+
+/**
  * PaginatedResponse[WebhookDeliveryPublic]
  */
 export type PaginatedResponseWebhookDeliveryPublic = {
@@ -6817,6 +6838,319 @@ export type SafetyFlag = {
 };
 
 /**
+ * SampleCreate
+ */
+export type SampleCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string;
+    rules?: SampleRules;
+};
+
+/**
+ * SampleFunnel
+ *
+ * How a sample comes to its size, step by step in the order the rules
+ * apply (see `app/services/analysis/samples.py`). Each step counts what is
+ * left after it, so a step whose rule is unset repeats the one before.
+ *
+ * The rule steps are null for a frozen sample, which holds its snapshot
+ * whatever the rules match now.
+ */
+export type SampleFunnel = {
+    /**
+     * Columns
+     */
+    columns: number | null;
+    /**
+     * Survey
+     */
+    survey: number | null;
+    /**
+     * One Per Participant
+     */
+    one_per_participant: number | null;
+    /**
+     * Base
+     */
+    base: number;
+    /**
+     * Pinned In
+     */
+    pinned_in: number;
+    /**
+     * Pinned Out
+     */
+    pinned_out: number;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * SampleInterview
+ *
+ * One interview of a sample, as its member list shows it.
+ */
+export type SampleInterview = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Number
+     */
+    number: number | null;
+    type: InterviewType;
+    status: InterviewStatus;
+    /**
+     * Language
+     */
+    language: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Participant Pid
+     */
+    participant_pid: string | null;
+    /**
+     * Pinned
+     */
+    pinned: boolean;
+};
+
+/**
+ * SampleOverride
+ */
+export type SampleOverride = {
+    /**
+     * Interview Id
+     */
+    interview_id: string;
+    /**
+     * Included
+     */
+    included: boolean;
+};
+
+/**
+ * SampleOverrideRequest
+ *
+ * Pin an interview into the sample (`included`) or out of it.
+ */
+export type SampleOverrideRequest = {
+    /**
+     * Included
+     */
+    included: boolean;
+};
+
+/**
+ * SamplePreview
+ *
+ * What a set of rules would hold, for the sample editor.
+ *
+ * `facets` are the survey items with their counts. Each item is counted over
+ * the interviews the other rules leave, so choosing an option shows what
+ * the rest of the item would add (see `survey_facets`).
+ */
+export type SamplePreview = {
+    stats: SampleStats;
+    facets: SurveyFacets;
+    /**
+     * Stale
+     */
+    stale?: Array<StaleSurveyRule>;
+    /**
+     * Unversioned
+     */
+    unversioned?: number;
+};
+
+/**
+ * SamplePreviewRequest
+ *
+ * Rules not yet saved, to see what they would hold.
+ *
+ * `sample_id` names the saved sample being edited, if any: its pins apply,
+ * as they would once the rules are saved.
+ */
+export type SamplePreviewRequest = {
+    rules: SampleRules;
+    /**
+     * Sample Id
+     */
+    sample_id?: string | null;
+};
+
+/**
+ * SamplePublic
+ */
+export type SamplePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Project Id
+     */
+    project_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description: string;
+    rules: SampleRules;
+    /**
+     * Is Default
+     */
+    is_default: boolean;
+    /**
+     * Frozen At
+     */
+    frozen_at: string | null;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Created By Id
+     */
+    created_by_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Overrides
+     */
+    overrides?: Array<SampleOverride>;
+    /**
+     * Stale
+     */
+    stale?: Array<StaleSurveyRule>;
+};
+
+/**
+ * SampleRules
+ *
+ * What an interview must be to be in the sample. Every rule set must hold
+ * (AND); the values within one rule are alternatives (OR). A rule left
+ * unset does not narrow.
+ *
+ * The defaults are the "All respondents" sample: distributed interviews,
+ * whatever their status.
+ */
+export type SampleRules = {
+    /**
+     * Interview Types
+     */
+    interview_types?: Array<InterviewType>;
+    /**
+     * Statuses
+     */
+    statuses?: Array<InterviewStatus> | null;
+    /**
+     * Languages
+     */
+    languages?: Array<LanguageCode> | null;
+    /**
+     * Created From
+     */
+    created_from?: string | null;
+    /**
+     * Created Before
+     */
+    created_before?: string | null;
+    /**
+     * Versions
+     */
+    versions?: Array<number | null> | null;
+    /**
+     * Deduplicate By Pid
+     */
+    deduplicate_by_pid?: boolean;
+    /**
+     * Survey
+     */
+    survey?: Array<SurveyRule>;
+};
+
+/**
+ * SampleStats
+ *
+ * Who a sample holds, for the Sample page.
+ *
+ * The breakdowns count interviews; one with no language or no version is
+ * left out of that breakdown. The completion rate is the status breakdown's
+ * `completed` over `funnel.size`.
+ */
+export type SampleStats = {
+    funnel: SampleFunnel;
+    /**
+     * Type
+     */
+    type?: Array<FacetCount>;
+    /**
+     * Status
+     */
+    status?: Array<FacetCount>;
+    /**
+     * Language
+     */
+    language?: Array<FacetCount>;
+    /**
+     * Version
+     */
+    version?: Array<FacetCount>;
+    /**
+     * First Created At
+     */
+    first_created_at?: string | null;
+    /**
+     * Last Created At
+     */
+    last_created_at?: string | null;
+};
+
+/**
+ * SampleUpdate
+ *
+ * A patch: an omitted field is left as it is. `rules` is refused on a
+ * frozen sample (`sample_frozen`).
+ */
+export type SampleUpdate = {
+    /**
+     * Name
+     */
+    name?: string;
+    /**
+     * Description
+     */
+    description?: string;
+    rules?: SampleRules;
+};
+
+/**
  * Scope
  */
 export type Scope = 'admin' | 'user' | 'demo';
@@ -7018,6 +7352,33 @@ export type StaleRevisionError = {
 };
 
 /**
+ * StaleSurveyRule
+ *
+ * A survey rule naming what the current guide no longer has.
+ *
+ * `option_ids` are the options it names that the question no longer offers;
+ * empty when it is the question itself that has gone. Such a rule still
+ * runs: an answer to a removed question is still an answer, and a write-in
+ * or a range is matched without the guide. An option that is gone, though,
+ * matches nobody, so the editor shows the rule rather than letting it go
+ * quiet.
+ */
+export type StaleSurveyRule = {
+    /**
+     * Question Id
+     */
+    question_id: string;
+    /**
+     * Question Missing
+     */
+    question_missing: boolean;
+    /**
+     * Option Ids
+     */
+    option_ids?: Array<string>;
+};
+
+/**
  * SurveyFacet
  *
  * One survey item, as something to filter a cohort by.
@@ -7095,6 +7456,40 @@ export type SurveyFacets = {
      * Items
      */
     items?: Array<SurveyFacet>;
+};
+
+/**
+ * SurveyRule
+ *
+ * Which answers to one survey item keep a respondent in the sample.
+ *
+ * By id, never by position: the rule is stored, and outlives edits to the
+ * guide that would move a question or reorder its options. `option_ids` and
+ * `texts` (write-ins, as typed) are alternatives -- any of them keeps the
+ * respondent -- and `low`/`high` a range for a numeric, date or time item,
+ * either end open. A rule asks for values or for a range, not both.
+ */
+export type SurveyRule = {
+    /**
+     * Question Id
+     */
+    question_id: string;
+    /**
+     * Option Ids
+     */
+    option_ids?: Array<string>;
+    /**
+     * Texts
+     */
+    texts?: Array<string>;
+    /**
+     * Low
+     */
+    low?: string | null;
+    /**
+     * High
+     */
+    high?: string | null;
 };
 
 /**
@@ -8839,7 +9234,11 @@ export type GetCodeCountsData = {
          */
         project_id: string | null;
     };
-    query?: {
+    query: {
+        /**
+         * Sample Id
+         */
+        sample_id: string;
         /**
          * Folder Id
          */
@@ -9537,6 +9936,10 @@ export type SearchEmbeddingsData = {
          */
         folder_id?: string | null;
         /**
+         * Sample Id
+         */
+        sample_id: string;
+        /**
          * Language
          */
         language?: Array<LanguageCode> | null;
@@ -9544,26 +9947,6 @@ export type SearchEmbeddingsData = {
          * Status
          */
         status?: InterviewStatus | null;
-        /**
-         * Participant Id
-         */
-        participant_id?: string | null;
-        /**
-         * Created After
-         */
-        created_after?: string | null;
-        /**
-         * Created Before
-         */
-        created_before?: string | null;
-        /**
-         * Interview Id
-         */
-        interview_id?: Array<string> | null;
-        /**
-         * Include Synthetic
-         */
-        include_synthetic?: boolean;
         /**
          * Question
          */
@@ -9648,7 +10031,7 @@ export type BrowseEmbeddingsData = {
          */
         project_id: string;
     };
-    query?: {
+    query: {
         /**
          * Offset
          */
@@ -9679,6 +10062,10 @@ export type BrowseEmbeddingsData = {
          */
         folder_id?: string | null;
         /**
+         * Sample Id
+         */
+        sample_id: string;
+        /**
          * Language
          */
         language?: Array<LanguageCode> | null;
@@ -9686,26 +10073,6 @@ export type BrowseEmbeddingsData = {
          * Status
          */
         status?: InterviewStatus | null;
-        /**
-         * Participant Id
-         */
-        participant_id?: string | null;
-        /**
-         * Created After
-         */
-        created_after?: string | null;
-        /**
-         * Created Before
-         */
-        created_before?: string | null;
-        /**
-         * Interview Id
-         */
-        interview_id?: Array<string> | null;
-        /**
-         * Include Synthetic
-         */
-        include_synthetic?: boolean;
         /**
          * Question
          */
@@ -9790,11 +10157,15 @@ export type ReadSurveyFacetsData = {
          */
         project_id: string;
     };
-    query?: {
+    query: {
         /**
          * Folder Id
          */
         folder_id?: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
         /**
          * Language
          */
@@ -9803,26 +10174,6 @@ export type ReadSurveyFacetsData = {
          * Status
          */
         status?: InterviewStatus | null;
-        /**
-         * Participant Id
-         */
-        participant_id?: string | null;
-        /**
-         * Created After
-         */
-        created_after?: string | null;
-        /**
-         * Created Before
-         */
-        created_before?: string | null;
-        /**
-         * Interview Id
-         */
-        interview_id?: Array<string> | null;
-        /**
-         * Include Synthetic
-         */
-        include_synthetic?: boolean;
         /**
          * Question
          */
@@ -9907,12 +10258,16 @@ export type ReadCodeFacetsData = {
          */
         project_id: string;
     };
-    query?: {
+    query: {
         kind?: EmbeddingKind;
         /**
          * Folder Id
          */
         folder_id?: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
         /**
          * Language
          */
@@ -9921,26 +10276,6 @@ export type ReadCodeFacetsData = {
          * Status
          */
         status?: InterviewStatus | null;
-        /**
-         * Participant Id
-         */
-        participant_id?: string | null;
-        /**
-         * Created After
-         */
-        created_after?: string | null;
-        /**
-         * Created Before
-         */
-        created_before?: string | null;
-        /**
-         * Interview Id
-         */
-        interview_id?: Array<string> | null;
-        /**
-         * Include Synthetic
-         */
-        include_synthetic?: boolean;
         /**
          * Question
          */
@@ -10084,7 +10419,7 @@ export type FindEmbeddingsLikeCodeData = {
          */
         code_id: string;
     };
-    query?: {
+    query: {
         /**
          * Offset
          */
@@ -10107,6 +10442,10 @@ export type FindEmbeddingsLikeCodeData = {
          */
         folder_id?: string | null;
         /**
+         * Sample Id
+         */
+        sample_id: string;
+        /**
          * Language
          */
         language?: Array<LanguageCode> | null;
@@ -10114,26 +10453,6 @@ export type FindEmbeddingsLikeCodeData = {
          * Status
          */
         status?: InterviewStatus | null;
-        /**
-         * Participant Id
-         */
-        participant_id?: string | null;
-        /**
-         * Created After
-         */
-        created_after?: string | null;
-        /**
-         * Created Before
-         */
-        created_before?: string | null;
-        /**
-         * Interview Id
-         */
-        interview_id?: Array<string> | null;
-        /**
-         * Include Synthetic
-         */
-        include_synthetic?: boolean;
         /**
          * Question
          */
@@ -10222,7 +10541,7 @@ export type FindSimilarEmbeddingsData = {
          */
         embedding_id: string;
     };
-    query?: {
+    query: {
         /**
          * Offset
          */
@@ -10240,6 +10559,10 @@ export type FindSimilarEmbeddingsData = {
          */
         folder_id?: string | null;
         /**
+         * Sample Id
+         */
+        sample_id: string;
+        /**
          * Language
          */
         language?: Array<LanguageCode> | null;
@@ -10247,26 +10570,6 @@ export type FindSimilarEmbeddingsData = {
          * Status
          */
         status?: InterviewStatus | null;
-        /**
-         * Participant Id
-         */
-        participant_id?: string | null;
-        /**
-         * Created After
-         */
-        created_after?: string | null;
-        /**
-         * Created Before
-         */
-        created_before?: string | null;
-        /**
-         * Interview Id
-         */
-        interview_id?: Array<string> | null;
-        /**
-         * Include Synthetic
-         */
-        include_synthetic?: boolean;
         /**
          * Question
          */
@@ -10351,7 +10654,7 @@ export type ClusterEmbeddingsData = {
          */
         project_id: string;
     };
-    query?: {
+    query: {
         kind?: EmbeddingKind;
         projection?: Projection;
         /**
@@ -10387,6 +10690,10 @@ export type ClusterEmbeddingsData = {
          */
         folder_id?: string | null;
         /**
+         * Sample Id
+         */
+        sample_id: string;
+        /**
          * Language
          */
         language?: Array<LanguageCode> | null;
@@ -10394,26 +10701,6 @@ export type ClusterEmbeddingsData = {
          * Status
          */
         status?: InterviewStatus | null;
-        /**
-         * Participant Id
-         */
-        participant_id?: string | null;
-        /**
-         * Created After
-         */
-        created_after?: string | null;
-        /**
-         * Created Before
-         */
-        created_before?: string | null;
-        /**
-         * Interview Id
-         */
-        interview_id?: Array<string> | null;
-        /**
-         * Include Synthetic
-         */
-        include_synthetic?: boolean;
         /**
          * Question
          */
@@ -10498,7 +10785,11 @@ export type GetEmbeddingStatusData = {
          */
         project_id: string | null;
     };
-    query?: {
+    query: {
+        /**
+         * Sample Id
+         */
+        sample_id: string;
         /**
          * Folder Id
          */
@@ -10645,29 +10936,11 @@ export type GetProjectItemDistributionsData = {
          */
         project_id: string | null;
     };
-    query?: {
+    query: {
         /**
-         * Interview Types
+         * Sample Id
          */
-        interview_types?: Array<InterviewType>;
-        /**
-         * Deduplicate By Pid
-         *
-         * Count one interview per participant ID, keeping the one that got furthest
-         */
-        deduplicate_by_pid?: boolean;
-        /**
-         * Languages
-         *
-         * Restrict to interviews conducted in these languages
-         */
-        languages?: Array<string> | null;
-        /**
-         * Completed Only
-         *
-         * Count only interviews that reached the end
-         */
-        completed_only?: boolean;
+        sample_id: string;
         /**
          * Folder Id
          */
@@ -10701,6 +10974,627 @@ export type GetProjectItemDistributionsResponses = {
 };
 
 export type GetProjectItemDistributionsResponse = GetProjectItemDistributionsResponses[keyof GetProjectItemDistributionsResponses];
+
+export type ListSamplesData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples';
+};
+
+export type ListSamplesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type ListSamplesError = ListSamplesErrors[keyof ListSamplesErrors];
+
+export type ListSamplesResponses = {
+    /**
+     * Response List Samples
+     *
+     * Successful Response
+     */
+    200: Array<SamplePublic>;
+};
+
+export type ListSamplesResponse = ListSamplesResponses[keyof ListSamplesResponses];
+
+export type CreateSampleData = {
+    body: SampleCreate;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples';
+};
+
+export type CreateSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type CreateSampleError = CreateSampleErrors[keyof CreateSampleErrors];
+
+export type CreateSampleResponses = {
+    /**
+     * Successful Response
+     */
+    201: SamplePublic;
+};
+
+export type CreateSampleResponse = CreateSampleResponses[keyof CreateSampleResponses];
+
+export type PreviewSampleData = {
+    body: SamplePreviewRequest;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/preview';
+};
+
+export type PreviewSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type PreviewSampleError = PreviewSampleErrors[keyof PreviewSampleErrors];
+
+export type PreviewSampleResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePreview;
+};
+
+export type PreviewSampleResponse = PreviewSampleResponses[keyof PreviewSampleResponses];
+
+export type DeleteSampleData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}';
+};
+
+export type DeleteSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type DeleteSampleError = DeleteSampleErrors[keyof DeleteSampleErrors];
+
+export type DeleteSampleResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSampleResponse = DeleteSampleResponses[keyof DeleteSampleResponses];
+
+export type GetSampleData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}';
+};
+
+export type GetSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type GetSampleError = GetSampleErrors[keyof GetSampleErrors];
+
+export type GetSampleResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePublic;
+};
+
+export type GetSampleResponse = GetSampleResponses[keyof GetSampleResponses];
+
+export type UpdateSampleData = {
+    body: SampleUpdate;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}';
+};
+
+export type UpdateSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type UpdateSampleError = UpdateSampleErrors[keyof UpdateSampleErrors];
+
+export type UpdateSampleResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePublic;
+};
+
+export type UpdateSampleResponse = UpdateSampleResponses[keyof UpdateSampleResponses];
+
+export type GetSampleStatsData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}/stats';
+};
+
+export type GetSampleStatsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type GetSampleStatsError = GetSampleStatsErrors[keyof GetSampleStatsErrors];
+
+export type GetSampleStatsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SampleStats;
+};
+
+export type GetSampleStatsResponse = GetSampleStatsResponses[keyof GetSampleStatsResponses];
+
+export type SetDefaultSampleData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}/default';
+};
+
+export type SetDefaultSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type SetDefaultSampleError = SetDefaultSampleErrors[keyof SetDefaultSampleErrors];
+
+export type SetDefaultSampleResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePublic;
+};
+
+export type SetDefaultSampleResponse = SetDefaultSampleResponses[keyof SetDefaultSampleResponses];
+
+export type UnfreezeSampleData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}/freeze';
+};
+
+export type UnfreezeSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type UnfreezeSampleError = UnfreezeSampleErrors[keyof UnfreezeSampleErrors];
+
+export type UnfreezeSampleResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePublic;
+};
+
+export type UnfreezeSampleResponse = UnfreezeSampleResponses[keyof UnfreezeSampleResponses];
+
+export type FreezeSampleData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}/freeze';
+};
+
+export type FreezeSampleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type FreezeSampleError = FreezeSampleErrors[keyof FreezeSampleErrors];
+
+export type FreezeSampleResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePublic;
+};
+
+export type FreezeSampleResponse = FreezeSampleResponses[keyof FreezeSampleResponses];
+
+export type UnpinInterviewData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+        /**
+         * Interview Id
+         */
+        interview_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}/overrides/{interview_id}';
+};
+
+export type UnpinInterviewErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type UnpinInterviewError = UnpinInterviewErrors[keyof UnpinInterviewErrors];
+
+export type UnpinInterviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePublic;
+};
+
+export type UnpinInterviewResponse = UnpinInterviewResponses[keyof UnpinInterviewResponses];
+
+export type PinInterviewData = {
+    body: SampleOverrideRequest;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+        /**
+         * Interview Id
+         */
+        interview_id: string;
+    };
+    query?: {
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}/overrides/{interview_id}';
+};
+
+export type PinInterviewErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type PinInterviewError = PinInterviewErrors[keyof PinInterviewErrors];
+
+export type PinInterviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: SamplePublic;
+};
+
+export type PinInterviewResponse = PinInterviewResponses[keyof PinInterviewResponses];
+
+export type ListSampleInterviewsData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: string | null;
+        /**
+         * Sample Id
+         */
+        sample_id: string;
+    };
+    query?: {
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Outside
+         */
+        outside?: boolean;
+        /**
+         * Folder Id
+         */
+        folder_id?: string | null;
+    };
+    url: '/api/projects/{project_id}/analysis/samples/{sample_id}/interviews';
+};
+
+export type ListSampleInterviewsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Client error
+     */
+    '4XX': ApiError;
+    /**
+     * Server error
+     */
+    '5XX': ApiError;
+};
+
+export type ListSampleInterviewsError = ListSampleInterviewsErrors[keyof ListSampleInterviewsErrors];
+
+export type ListSampleInterviewsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaginatedResponseSampleInterview;
+};
+
+export type ListSampleInterviewsResponse = ListSampleInterviewsResponses[keyof ListSampleInterviewsResponses];
 
 export type ResetSessionData = {
     body?: never;
@@ -17187,6 +18081,10 @@ export type ListContentVersionsData = {
          * Sorting order
          */
         order?: 'asc' | 'desc';
+        /**
+         * Kind
+         */
+        kind?: Array<ContentVersionKind> | null;
         /**
          * Folder Id
          */

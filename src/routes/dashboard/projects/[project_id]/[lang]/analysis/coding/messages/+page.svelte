@@ -20,8 +20,17 @@
 	import { getContrastColor } from '$lib/utils/colors';
 	import { plainMarkup } from '$lib/utils/sanitize';
 
+	import SamplePicker from '../../SamplePicker.svelte';
+
 	// State
 	let projectId = $derived(page.params.project_id ?? '');
+	// The analysis sample the messages are drawn from, settled by the layout;
+	// the page is remounted when it changes. Empty for a demo account, whose
+	// requests are refused (and held) whatever they name.
+	const sampleId = page.data.sample?.id ?? '';
+	const withoutTests = !(page.data.sample?.rules.interview_types ?? ['distributed']).some(
+		(type: string) => type !== 'distributed'
+	);
 	let lang = $derived(page.params.lang ?? '');
 
 	// Query params
@@ -370,6 +379,7 @@
 			Analysis.getFilteredMessages({
 				path: { project_id: projectId },
 				body: {
+					sample_id: sampleId,
 					code_ids: codeIdsParam.length > 0 ? codeIdsParam : null,
 					search_text: searchTextParam || null,
 					exact_match: exactMatchParam || undefined,
@@ -419,6 +429,7 @@
 		const { data, error: err } = await Analysis.getFilteredMessages({
 			path: { project_id: projectId },
 			body: {
+				sample_id: sampleId,
 				code_ids: codeIdsParam.length > 0 ? codeIdsParam : null,
 				search_text: searchTextParam || null,
 				exact_match: exactMatchParam || undefined,
@@ -693,6 +704,7 @@
 					</h1>
 				</div>
 			</div>
+			<SamplePicker />
 		</div>
 
 		<!-- Search Bar -->
@@ -977,6 +989,19 @@
 								No messages found.
 							{/if}
 						</p>
+						<!-- A project still being piloted has only test interviews, which
+						     the default sample leaves out. -->
+						{#if !searchTextParam && selectedCodes.length === 0 && withoutTests}
+							<p class="mt-2 text-sm text-gray-500">
+								“{page.data.sample?.name}” holds no test interviews.
+								<a
+									href={resolve(`/dashboard/projects/${projectId}/${lang}/analysis/samples`)}
+									class="text-primary underline underline-offset-2"
+								>
+									Choose or define a sample
+								</a> to code them.
+							</p>
+						{/if}
 					</div>
 				{:else}
 					{#each groupedMessages as group (group.interviewId)}

@@ -4,9 +4,16 @@
 	import { page } from '$app/state';
 	import DemoRestrictionOverlay from '$lib/components/DemoRestrictionOverlay.svelte';
 
-	let { children }: { children: Snippet } = $props();
+	import type { LayoutData } from './$types';
+
+	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
 	let isDemo = $derived(page.data.user?.scope === 'demo');
+
+	// The Sample page is not remounted on a change of sample: choosing one
+	// there is a selection on the page, not a new view. Each view shows the
+	// sample it counts over in its own title row (`SamplePicker`).
+	let onSamplePage = $derived(page.route.id?.endsWith('/analysis/samples') ?? false);
 </script>
 
 <!-- The backend refuses demo accounts the analysis routes; `demo-interceptor`
@@ -18,4 +25,9 @@
 	/>
 {/if}
 
-{@render children()}
+<!-- A view counts over one sample from mount to unmount: changing the sample
+	starts it afresh rather than leaving every request and cache it holds to
+	notice the change. Its own filters are in the URL, so they carry over. -->
+{#key onSamplePage ? 'samples' : data.sample?.id}
+	{@render children()}
+{/key}

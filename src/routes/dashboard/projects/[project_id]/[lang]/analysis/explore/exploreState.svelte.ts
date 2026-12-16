@@ -175,7 +175,6 @@ export class ExploreState {
 	kind = $state<Unit>(DEFAULT_KIND);
 	interviewStatus = $state<InterviewStatus | null>(defaultFilters().status);
 	filterLanguages = $state<LanguageCode[]>(defaultFilters().languages);
-	includeSynthetic = $state(defaultFilters().include_synthetic);
 	/**
 	 * Where in the guide the chunks come from, empty for all of it.
 	 *
@@ -339,7 +338,6 @@ export class ExploreState {
 	filters = $derived<ExploreFilters>({
 		status: this.interviewStatus,
 		languages: this.filterLanguages,
-		include_synthetic: this.includeSynthetic,
 		questions: this.filterQuestions,
 		coded_mine: this.coverage.mine,
 		coded_others: this.coverage.others,
@@ -389,7 +387,6 @@ export class ExploreState {
 		this.listGrouping = initial.listGrouping;
 		this.interviewStatus = initial.filters.status;
 		this.filterLanguages = initial.filters.languages;
-		this.includeSynthetic = initial.filters.include_synthetic;
 		this.filterQuestions = initial.filters.questions;
 		this.coverage = initial.coverage;
 		// Straight to both halves: a link arrives complete, and letting it settle

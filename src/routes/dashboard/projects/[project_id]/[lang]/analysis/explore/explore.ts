@@ -194,7 +194,6 @@ export const N_REPRESENTATIVES = 3;
 export type ExploreFilters = {
 	status: InterviewStatus | null;
 	languages: LanguageCode[];
-	include_synthetic: boolean;
 	/**
 	 * Which places in the interview guide the chunks are drawn from, as
 	 * `[section, main_question]` pairs — the same coordinates the coding view
@@ -367,7 +366,6 @@ export function defaultFilters(): ExploreFilters {
 	return {
 		status: null,
 		languages: [],
-		include_synthetic: false,
 		questions: [],
 		coded_mine: null,
 		coded_others: null,
@@ -458,8 +456,8 @@ export function questionParam([section, question]: [number, number]) {
  * different unit — and because a picker that renumbered itself on every
  * keystroke in the keyword box would be unreadable.
  */
-export function cohortQuery(filters: ExploreFilters) {
-	const { keyword, keyword_scope, question, ...rest } = filterQuery(filters);
+export function cohortQuery(filters: ExploreFilters, sampleId: string) {
+	const { keyword, keyword_scope, question, ...rest } = filterQuery(filters, sampleId);
 	// Referenced so the destructuring reads as the removal it is rather than as
 	// three unused names.
 	void keyword;
@@ -468,13 +466,12 @@ export function cohortQuery(filters: ExploreFilters) {
 	return rest;
 }
 
-/** Whether a cohort query asks for anything the preloaded one did not. */
-export function isWholeCorpus(query: ReturnType<typeof cohortQuery>) {
-	const { include_synthetic, ...narrowing } = query;
-	return include_synthetic === false && Object.keys(narrowing).length === 0;
-}
-
-export function filterQuery(filters: ExploreFilters) {
+/**
+ * `sampleId` is the analysis sample the page counts over (`$lib/analysis/samples`):
+ * the population every filter here narrows. It is the page's, not one of these
+ * filters -- the page is remounted when it changes -- so it is passed in.
+ */
+export function filterQuery(filters: ExploreFilters, sampleId: string) {
 	return {
 		...(filters.status ? { status: filters.status } : {}),
 		...(filters.languages.length > 0 ? { language: filters.languages } : {}),
@@ -515,7 +512,7 @@ export function filterQuery(filters: ExploreFilters) {
 					)
 				}
 			: {}),
-		include_synthetic: filters.include_synthetic
+		sample_id: sampleId
 	};
 }
 
@@ -591,7 +588,7 @@ export function defaultClusterSettings(): ClusterSettings {
 	};
 }
 
-export function clusterQuery(settings: ClusterSettings) {
+export function clusterQuery(settings: ClusterSettings, sampleId: string) {
 	return {
 		...unitQuery(settings.kind),
 		projection: settings.projection,
@@ -604,7 +601,7 @@ export function clusterQuery(settings: ClusterSettings) {
 		center_by_question: settings.center_by_question,
 		center_by_language: settings.center_by_language,
 		n_representatives: N_REPRESENTATIVES,
-		...filterQuery(settings.filters)
+		...filterQuery(settings.filters, sampleId)
 	};
 }
 
@@ -663,8 +660,7 @@ export function offDefaultCount(settings: ClusterSettings, multilingual: boolean
 			settings.filters.coded_others !== fallback.filters.coded_others,
 		// One, however many items are chosen: the badge counts controls a
 		// reader has moved, and the survey filter is one control to open.
-		surveyItemCount(settings.filters) > 0,
-		settings.filters.include_synthetic !== fallback.filters.include_synthetic
+		surveyItemCount(settings.filters) > 0
 	].filter(Boolean).length;
 }
 
@@ -688,8 +684,7 @@ export function sameClusterSettings(settings: ClusterSettings, fallback: Cluster
 		sameLanguages(settings.filters.languages, fallback.filters.languages) &&
 		sameQuestions(settings.filters.questions, fallback.filters.questions) &&
 		settings.filters.keyword.trim() === fallback.filters.keyword &&
-		sameSurvey(settings.filters, fallback.filters) &&
-		settings.filters.include_synthetic === fallback.filters.include_synthetic
+		sameSurvey(settings.filters, fallback.filters)
 	);
 }
 

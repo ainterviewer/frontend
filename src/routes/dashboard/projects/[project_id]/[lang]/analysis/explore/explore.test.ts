@@ -23,6 +23,9 @@ import {
 	unitQuery
 } from './explore';
 
+/** The analysis sample every request is counted over. */
+const SAMPLE = 'sample-1';
+
 describe('toggleQuestion', () => {
 	it('adds a question that was not selected', () => {
 		expect(toggleQuestion([], 1, 2)).toEqual([[1, 2]]);
@@ -123,20 +126,27 @@ describe('sameQuestions', () => {
 });
 
 describe('filterQuery', () => {
+	it('always names the sample, which every filter narrows within', () => {
+		expect(filterQuery(defaultFilters(), SAMPLE).sample_id).toBe(SAMPLE);
+	});
+
 	it('leaves the parameter off entirely when nothing is selected', () => {
 		// The API reads a missing `question` as "every one"; sending an empty
 		// list would be a request for none.
-		expect('question' in filterQuery(defaultFilters())).toBe(false);
+		expect('question' in filterQuery(defaultFilters(), SAMPLE)).toBe(false);
 	});
 
 	it('writes the pairs the API parses, zero-based', () => {
-		const query = filterQuery({
-			...defaultFilters(),
-			questions: [
-				[0, 2],
-				[1, 0]
-			]
-		});
+		const query = filterQuery(
+			{
+				...defaultFilters(),
+				questions: [
+					[0, 2],
+					[1, 0]
+				]
+			},
+			SAMPLE
+		);
 
 		expect(query.question).toEqual(['0,2', '1,0']);
 	});
@@ -145,11 +155,11 @@ describe('filterQuery', () => {
 describe('filterQuery keyword', () => {
 	it('is left off entirely when blank', () => {
 		// Sending `keyword=''` would be a request for chunks containing nothing.
-		expect('keyword' in filterQuery(defaultFilters())).toBe(false);
+		expect('keyword' in filterQuery(defaultFilters(), SAMPLE)).toBe(false);
 	});
 
 	it('is trimmed', () => {
-		const query = filterQuery({ ...defaultFilters(), keyword: '  funding  ' });
+		const query = filterQuery({ ...defaultFilters(), keyword: '  funding  ' }, SAMPLE);
 
 		expect(query.keyword).toBe('funding');
 	});
@@ -157,7 +167,7 @@ describe('filterQuery keyword', () => {
 	it('carries the operators through untouched', () => {
 		// The backend parses the query, so the client sends what was typed
 		// rather than anything it has taken apart.
-		const query = filterQuery({ ...defaultFilters(), keyword: '(hund OR kat) -fisk' });
+		const query = filterQuery({ ...defaultFilters(), keyword: '(hund OR kat) -fisk' }, SAMPLE);
 
 		expect(query.keyword).toBe('(hund OR kat) -fisk');
 	});
@@ -235,18 +245,21 @@ describe('the survey cohort filter', () => {
 	});
 
 	it('sends one parameter per value, each carrying its coordinate', () => {
-		const query = filterQuery({
-			...defaultFilters(),
-			survey: { '0,2': ['option:1', 'option:2'], '1,0': ['text:kayaking'] },
-			survey_ranges: { '0,3': ['25', '34'] }
-		});
+		const query = filterQuery(
+			{
+				...defaultFilters(),
+				survey: { '0,2': ['option:1', 'option:2'], '1,0': ['text:kayaking'] },
+				survey_ranges: { '0,3': ['25', '34'] }
+			},
+			SAMPLE
+		);
 
 		expect(query.survey).toEqual(['0,2=option:1', '0,2=option:2', '1,0=text:kayaking']);
 		expect(query.survey_range).toEqual(['0,3=25..34']);
 	});
 
 	it('sends nothing at all when nothing is chosen', () => {
-		const query = filterQuery(defaultFilters());
+		const query = filterQuery(defaultFilters(), SAMPLE);
 
 		expect('survey' in query).toBe(false);
 		expect('survey_range' in query).toBe(false);
@@ -408,7 +421,7 @@ describe('the main-question unit', () => {
 	});
 
 	it('reaches the map request too', () => {
-		const query = clusterQuery({ ...defaultClusterSettings(), kind: 'main_question' });
+		const query = clusterQuery({ ...defaultClusterSettings(), kind: 'main_question' }, SAMPLE);
 		expect(query.kind).toBe('message');
 		expect(query.main_answers_only).toBe(true);
 	});

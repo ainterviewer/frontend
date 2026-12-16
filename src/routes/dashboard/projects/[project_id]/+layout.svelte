@@ -31,9 +31,11 @@
 		const safetyCheck = hasPreview(user, 'safety');
 		const codebook = hasPreview(user, 'codebook');
 		const report = hasPreview(user, 'report');
-		const analysis = codebook
-			? `<u>Explore</u> your transcripts by wording or by meaning, build a <u>codebook</u>, and <u>code</u> the answers with it${report ? ', and see the result in a <u>report</u>' : ''}.`
-			: 'See the answers to your interview summarised in a <u>report</u>.';
+		const analysis =
+			'Choose a <u>sample</u> — who the analysis is about — and every view counts over it. ' +
+			(codebook
+				? `<u>Explore</u> your transcripts by wording or by meaning, build a <u>codebook</u>, and <u>code</u> the answers with it${report ? ', and see the result in a <u>report</u>' : ''}.`
+				: 'See the answers to your interview summarised in a <u>report</u>.');
 		const steps = tourSteps(
 			'project',
 			[
@@ -92,8 +94,9 @@
 				...(codebook || report
 					? [
 							{
-								id: 'analysis',
+								id: 'analysis-v2',
 								element: '[data-tour="analysis"]',
+								whatsNew: 'define who the analysis is about once, as a sample, for every view.',
 								popover: {
 									title: `Analysis ${PREVIEW_BADGE}`,
 									description: analysis

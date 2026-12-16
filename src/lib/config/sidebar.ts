@@ -182,6 +182,13 @@ export const projectSidebarItems: SidebarItem[] = [
 		dataTour: 'analysis',
 		children: [
 			{
+				// First: the sample is who every view below counts over.
+				label: 'Samples',
+				href: '/dashboard/projects/{projectId}/{languageCode}/analysis/samples',
+				icon: 'fas fa-users',
+				previewFeature: ['codebook', 'report']
+			},
+			{
 				label: 'Explore',
 				href: '/dashboard/projects/{projectId}/{languageCode}/analysis/explore',
 				icon: 'fas fa-compass',

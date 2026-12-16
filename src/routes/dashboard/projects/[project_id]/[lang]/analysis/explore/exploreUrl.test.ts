@@ -41,7 +41,6 @@ describe('the round trip', () => {
 				...defaultFilters(),
 				status: 'completed',
 				languages: ['DA', 'EN'],
-				include_synthetic: true,
 				questions: [
 					[0, 2],
 					[1, 0]

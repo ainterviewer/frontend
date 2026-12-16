@@ -7,6 +7,8 @@
 	import { codebookFor } from '$lib/coding/store.svelte';
 	import { getContrastColor } from '$lib/utils/colors';
 
+	import SamplePicker from '../SamplePicker.svelte';
+
 	/**
 	 * The codebook, and how much of the corpus each code has reached.
 	 *
@@ -30,7 +32,11 @@
 		// counts change as people code, and a stale one reads as "nobody has
 		// used this code" -- the single claim this page exists to make.
 		void (async () => {
-			const { data } = await Analysis.getCodeCounts({ path: { project_id: project } });
+			const { data } = await Analysis.getCodeCounts({
+				path: { project_id: project },
+				// Counted within the analysis sample, settled by the layout.
+				query: { sample_id: page.data.sample?.id ?? '' }
+			});
 			if (data) counts = data;
 		})();
 	});
@@ -41,7 +47,8 @@
 <div data-fill-viewport class="flex min-h-0 flex-1 flex-col">
 	<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
 		<h1 class="text-2xl font-semibold text-gray-800">Coding</h1>
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2">
+			<SamplePicker />
 			<a
 				href={resolve(`/dashboard/projects/${projectId}/${lang}/analysis/codebook`)}
 				class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
@@ -60,8 +67,8 @@
 	</div>
 
 	<p class="mb-6 max-w-2xl text-gray-600">
-		The project's codebook, and how many passages each code has been applied to. A code's count is
-		its own — a passage coded <em>Cost</em> is not thereby coded the group it sits under.
+		The project's codebook, and how many passages of the sample each code has been applied to. A
+		code's count is its own — a passage coded <em>Cost</em> is not thereby coded the group it sits under.
 	</p>
 
 	<CodebookGate {book}>

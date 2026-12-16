@@ -994,7 +994,10 @@ export const zErrorCode = z.enum([
     'demo_restricted',
     'api_key_invalid',
     'api_key_scope',
-    'webhook_url_invalid'
+    'webhook_url_invalid',
+    'default_sample',
+    'sample_frozen',
+    'sample_name_taken'
 ]);
 
 /**
@@ -1152,8 +1155,12 @@ export const zFeedback = z.enum(['positive', 'negative']);
 
 /**
  * FilteredMessagesRequest
+ *
+ * The coding page's message list: the analysis sample it reads, narrowed
+ * by codes, text and questions.
  */
 export const zFilteredMessagesRequest = z.object({
+    sample_id: z.string(),
     code_ids: z.array(z.string()).nullish(),
     search_text: z.string().nullish(),
     exact_match: z.boolean().optional().default(false),
@@ -2988,6 +2995,86 @@ export const zRetentionWeek = z.object({
 });
 
 /**
+ * SampleFunnel
+ *
+ * How a sample comes to its size, step by step in the order the rules
+ * apply (see `app/services/analysis/samples.py`). Each step counts what is
+ * left after it, so a step whose rule is unset repeats the one before.
+ *
+ * The rule steps are null for a frozen sample, which holds its snapshot
+ * whatever the rules match now.
+ */
+export const zSampleFunnel = z.object({
+    columns: z.int().nullable(),
+    survey: z.int().nullable(),
+    one_per_participant: z.int().nullable(),
+    base: z.int(),
+    pinned_in: z.int(),
+    pinned_out: z.int(),
+    size: z.int()
+});
+
+/**
+ * SampleInterview
+ *
+ * One interview of a sample, as its member list shows it.
+ */
+export const zSampleInterview = z.object({
+    id: z.uuid(),
+    number: z.int().nullable(),
+    type: zInterviewType,
+    status: zInterviewStatus,
+    language: z.string().nullable(),
+    created_at: z.iso.datetime(),
+    participant_pid: z.string().nullable(),
+    pinned: z.boolean()
+});
+
+/**
+ * PaginatedResponse[SampleInterview]
+ */
+export const zPaginatedResponseSampleInterview = z.object({
+    total: z.int(),
+    items: z.array(zSampleInterview)
+});
+
+/**
+ * SampleOverride
+ */
+export const zSampleOverride = z.object({
+    interview_id: z.string(),
+    included: z.boolean()
+});
+
+/**
+ * SampleOverrideRequest
+ *
+ * Pin an interview into the sample (`included`) or out of it.
+ */
+export const zSampleOverrideRequest = z.object({
+    included: z.boolean()
+});
+
+/**
+ * SampleStats
+ *
+ * Who a sample holds, for the Sample page.
+ *
+ * The breakdowns count interviews; one with no language or no version is
+ * left out of that breakdown. The completion rate is the status breakdown's
+ * `completed` over `funnel.size`.
+ */
+export const zSampleStats = z.object({
+    funnel: zSampleFunnel,
+    type: z.array(zFacetCount).optional().default([]),
+    status: z.array(zFacetCount).optional().default([]),
+    language: z.array(zFacetCount).optional().default([]),
+    version: z.array(zFacetCount).optional().default([]),
+    first_created_at: z.iso.datetime().nullish(),
+    last_created_at: z.iso.datetime().nullish()
+});
+
+/**
  * Scope
  */
 export const zScope = z.enum([
@@ -3313,6 +3400,24 @@ export const zStaleRevisionError = z.object({
 });
 
 /**
+ * StaleSurveyRule
+ *
+ * A survey rule naming what the current guide no longer has.
+ *
+ * `option_ids` are the options it names that the question no longer offers;
+ * empty when it is the question itself that has gone. Such a rule still
+ * runs: an answer to a removed question is still an answer, and a write-in
+ * or a range is matched without the guide. An option that is gone, though,
+ * matches nobody, so the editor shows the rule rather than letting it go
+ * quiet.
+ */
+export const zStaleSurveyRule = z.object({
+    question_id: z.string(),
+    question_missing: z.boolean(),
+    option_ids: z.array(z.string()).optional().default([])
+});
+
+/**
  * SurveyFacetValue
  *
  * One answer on offer in the survey filter, with how many gave it.
@@ -3348,6 +3453,116 @@ export const zSurveyFacet = z.object({
  */
 export const zSurveyFacets = z.object({
     items: z.array(zSurveyFacet).optional().default([])
+});
+
+/**
+ * SamplePreview
+ *
+ * What a set of rules would hold, for the sample editor.
+ *
+ * `facets` are the survey items with their counts. Each item is counted over
+ * the interviews the other rules leave, so choosing an option shows what
+ * the rest of the item would add (see `survey_facets`).
+ */
+export const zSamplePreview = z.object({
+    stats: zSampleStats,
+    facets: zSurveyFacets,
+    stale: z.array(zStaleSurveyRule).optional().default([]),
+    unversioned: z.int().optional().default(0)
+});
+
+/**
+ * SurveyRule
+ *
+ * Which answers to one survey item keep a respondent in the sample.
+ *
+ * By id, never by position: the rule is stored, and outlives edits to the
+ * guide that would move a question or reorder its options. `option_ids` and
+ * `texts` (write-ins, as typed) are alternatives -- any of them keeps the
+ * respondent -- and `low`/`high` a range for a numeric, date or time item,
+ * either end open. A rule asks for values or for a range, not both.
+ */
+export const zSurveyRule = z.object({
+    question_id: z.string(),
+    option_ids: z.array(z.string()).optional().default([]),
+    texts: z.array(z.string()).optional().default([]),
+    low: z.string().nullish(),
+    high: z.string().nullish()
+});
+
+/**
+ * SampleRules
+ *
+ * What an interview must be to be in the sample. Every rule set must hold
+ * (AND); the values within one rule are alternatives (OR). A rule left
+ * unset does not narrow.
+ *
+ * The defaults are the "All respondents" sample: distributed interviews,
+ * whatever their status.
+ */
+export const zSampleRules = z.object({
+    interview_types: z.array(zInterviewType).min(1).optional(),
+    statuses: z.array(zInterviewStatus).nullish(),
+    languages: z.array(zLanguageCode).nullish(),
+    created_from: z.iso.datetime().nullish(),
+    created_before: z.iso.datetime().nullish(),
+    versions: z.array(z.union([z.int(), z.null()])).nullish(),
+    deduplicate_by_pid: z.boolean().optional().default(false),
+    survey: z.array(zSurveyRule).optional().default([])
+});
+
+/**
+ * SampleCreate
+ */
+export const zSampleCreate = z.object({
+    name: z.string().min(1).max(120),
+    description: z.string().optional().default(''),
+    rules: zSampleRules.optional()
+});
+
+/**
+ * SamplePreviewRequest
+ *
+ * Rules not yet saved, to see what they would hold.
+ *
+ * `sample_id` names the saved sample being edited, if any: its pins apply,
+ * as they would once the rules are saved.
+ */
+export const zSamplePreviewRequest = z.object({
+    rules: zSampleRules,
+    sample_id: z.string().nullish()
+});
+
+/**
+ * SamplePublic
+ */
+export const zSamplePublic = z.object({
+    id: z.string(),
+    project_id: z.string(),
+    name: z.string(),
+    description: z.string(),
+    rules: zSampleRules,
+    is_default: z.boolean(),
+    frozen_at: z.iso.datetime().nullable(),
+    revision: z.int(),
+    created_by_id: z.string().nullable(),
+    created_at: z.iso.datetime(),
+    updated_at: z.iso.datetime(),
+    size: z.int(),
+    overrides: z.array(zSampleOverride).optional().default([]),
+    stale: z.array(zStaleSurveyRule).optional().default([])
+});
+
+/**
+ * SampleUpdate
+ *
+ * A patch: an omitted field is left as it is. `rules` is refused on a
+ * frozen sample (`sample_frozen`).
+ */
+export const zSampleUpdate = z.object({
+    name: z.string().min(1).max(120).optional(),
+    description: z.string().optional(),
+    rules: zSampleRules.optional()
 });
 
 /**
@@ -4857,6 +5072,7 @@ export const zGetCodeCountsPath = z.object({
 });
 
 export const zGetCodeCountsQuery = z.object({
+    sample_id: z.string(),
     folder_id: z.string().nullish()
 });
 
@@ -5080,13 +5296,9 @@ export const zSearchEmbeddingsQuery = z.object({
     task: zQueryTask.optional().default('retrieval'),
     whole_interviews: z.boolean().optional().default(false),
     folder_id: z.string().nullish(),
+    sample_id: z.string(),
     language: z.array(zLanguageCode).nullish(),
     status: zInterviewStatus.nullish(),
-    participant_id: z.string().nullish(),
-    created_after: z.iso.datetime().nullish(),
-    created_before: z.iso.datetime().nullish(),
-    interview_id: z.array(z.string()).nullish(),
-    include_synthetic: z.boolean().optional().default(false),
     question: z.array(z.string()).nullish(),
     keyword: z.string().max(2000).nullish(),
     keyword_scope: z.enum([
@@ -5125,13 +5337,9 @@ export const zBrowseEmbeddingsQuery = z.object({
     seed: z.string().max(64).regex(/^[A-Za-z0-9_-]*$/).optional().default(''),
     whole_interviews: z.boolean().optional().default(false),
     folder_id: z.string().nullish(),
+    sample_id: z.string(),
     language: z.array(zLanguageCode).nullish(),
     status: zInterviewStatus.nullish(),
-    participant_id: z.string().nullish(),
-    created_after: z.iso.datetime().nullish(),
-    created_before: z.iso.datetime().nullish(),
-    interview_id: z.array(z.string()).nullish(),
-    include_synthetic: z.boolean().optional().default(false),
     question: z.array(z.string()).nullish(),
     keyword: z.string().max(2000).nullish(),
     keyword_scope: z.enum([
@@ -5159,13 +5367,9 @@ export const zReadSurveyFacetsPath = z.object({
 
 export const zReadSurveyFacetsQuery = z.object({
     folder_id: z.string().nullish(),
+    sample_id: z.string(),
     language: z.array(zLanguageCode).nullish(),
     status: zInterviewStatus.nullish(),
-    participant_id: z.string().nullish(),
-    created_after: z.iso.datetime().nullish(),
-    created_before: z.iso.datetime().nullish(),
-    interview_id: z.array(z.string()).nullish(),
-    include_synthetic: z.boolean().optional().default(false),
     question: z.array(z.string()).nullish(),
     keyword: z.string().max(2000).nullish(),
     keyword_scope: z.enum([
@@ -5194,13 +5398,9 @@ export const zReadCodeFacetsPath = z.object({
 export const zReadCodeFacetsQuery = z.object({
     kind: zEmbeddingKind.optional().default('qa_pair'),
     folder_id: z.string().nullish(),
+    sample_id: z.string(),
     language: z.array(zLanguageCode).nullish(),
     status: zInterviewStatus.nullish(),
-    participant_id: z.string().nullish(),
-    created_after: z.iso.datetime().nullish(),
-    created_before: z.iso.datetime().nullish(),
-    interview_id: z.array(z.string()).nullish(),
-    include_synthetic: z.boolean().optional().default(false),
     question: z.array(z.string()).nullish(),
     keyword: z.string().max(2000).nullish(),
     keyword_scope: z.enum([
@@ -5254,13 +5454,9 @@ export const zFindEmbeddingsLikeCodeQuery = z.object({
     subtree: z.boolean().optional().default(false),
     whole_interviews: z.boolean().optional().default(false),
     folder_id: z.string().nullish(),
+    sample_id: z.string(),
     language: z.array(zLanguageCode).nullish(),
     status: zInterviewStatus.nullish(),
-    participant_id: z.string().nullish(),
-    created_after: z.iso.datetime().nullish(),
-    created_before: z.iso.datetime().nullish(),
-    interview_id: z.array(z.string()).nullish(),
-    include_synthetic: z.boolean().optional().default(false),
     question: z.array(z.string()).nullish(),
     keyword: z.string().max(2000).nullish(),
     keyword_scope: z.enum([
@@ -5292,13 +5488,9 @@ export const zFindSimilarEmbeddingsQuery = z.object({
     limit: z.int().gte(1).lte(100).optional().default(10),
     whole_interviews: z.boolean().optional().default(false),
     folder_id: z.string().nullish(),
+    sample_id: z.string(),
     language: z.array(zLanguageCode).nullish(),
     status: zInterviewStatus.nullish(),
-    participant_id: z.string().nullish(),
-    created_after: z.iso.datetime().nullish(),
-    created_before: z.iso.datetime().nullish(),
-    interview_id: z.array(z.string()).nullish(),
-    include_synthetic: z.boolean().optional().default(false),
     question: z.array(z.string()).nullish(),
     keyword: z.string().max(2000).nullish(),
     keyword_scope: z.enum([
@@ -5335,13 +5527,9 @@ export const zClusterEmbeddingsQuery = z.object({
     center_by_language: z.boolean().optional().default(false),
     n_representatives: z.int().gte(1).lte(10).optional().default(3),
     folder_id: z.string().nullish(),
+    sample_id: z.string(),
     language: z.array(zLanguageCode).nullish(),
     status: zInterviewStatus.nullish(),
-    participant_id: z.string().nullish(),
-    created_after: z.iso.datetime().nullish(),
-    created_before: z.iso.datetime().nullish(),
-    interview_id: z.array(z.string()).nullish(),
-    include_synthetic: z.boolean().optional().default(false),
     question: z.array(z.string()).nullish(),
     keyword: z.string().max(2000).nullish(),
     keyword_scope: z.enum([
@@ -5368,6 +5556,7 @@ export const zGetEmbeddingStatusPath = z.object({
 });
 
 export const zGetEmbeddingStatusQuery = z.object({
+    sample_id: z.string(),
     folder_id: z.string().nullish()
 });
 
@@ -5411,10 +5600,7 @@ export const zGetProjectItemDistributionsPath = z.object({
 });
 
 export const zGetProjectItemDistributionsQuery = z.object({
-    interview_types: z.array(zInterviewType).optional(),
-    deduplicate_by_pid: z.boolean().optional().default(false),
-    languages: z.array(z.string()).nullish(),
-    completed_only: z.boolean().optional().default(false),
+    sample_id: z.string(),
     folder_id: z.string().nullish()
 });
 
@@ -5422,6 +5608,200 @@ export const zGetProjectItemDistributionsQuery = z.object({
  * Successful Response
  */
 export const zGetProjectItemDistributionsResponse = zItemDistributions;
+
+export const zListSamplesPath = z.object({
+    project_id: z.string().nullable()
+});
+
+export const zListSamplesQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Response List Samples
+ *
+ * Successful Response
+ */
+export const zListSamplesResponse = z.array(zSamplePublic);
+
+export const zCreateSampleBody = zSampleCreate;
+
+export const zCreateSamplePath = z.object({
+    project_id: z.string().nullable()
+});
+
+export const zCreateSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zCreateSampleResponse = zSamplePublic;
+
+export const zPreviewSampleBody = zSamplePreviewRequest;
+
+export const zPreviewSamplePath = z.object({
+    project_id: z.string().nullable()
+});
+
+export const zPreviewSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zPreviewSampleResponse = zSamplePreview;
+
+export const zDeleteSamplePath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zDeleteSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteSampleResponse = z.void();
+
+export const zGetSamplePath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zGetSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetSampleResponse = zSamplePublic;
+
+export const zUpdateSampleBody = zSampleUpdate;
+
+export const zUpdateSamplePath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zUpdateSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateSampleResponse = zSamplePublic;
+
+export const zGetSampleStatsPath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zGetSampleStatsQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetSampleStatsResponse = zSampleStats;
+
+export const zSetDefaultSamplePath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zSetDefaultSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zSetDefaultSampleResponse = zSamplePublic;
+
+export const zUnfreezeSamplePath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zUnfreezeSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zUnfreezeSampleResponse = zSamplePublic;
+
+export const zFreezeSamplePath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zFreezeSampleQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zFreezeSampleResponse = zSamplePublic;
+
+export const zUnpinInterviewPath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string(),
+    interview_id: z.string()
+});
+
+export const zUnpinInterviewQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zUnpinInterviewResponse = zSamplePublic;
+
+export const zPinInterviewBody = zSampleOverrideRequest;
+
+export const zPinInterviewPath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string(),
+    interview_id: z.string()
+});
+
+export const zPinInterviewQuery = z.object({
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zPinInterviewResponse = zSamplePublic;
+
+export const zListSampleInterviewsPath = z.object({
+    project_id: z.string().nullable(),
+    sample_id: z.string()
+});
+
+export const zListSampleInterviewsQuery = z.object({
+    offset: z.int().gte(0).optional().default(0),
+    limit: z.int().gte(1).lte(100).optional().default(20),
+    outside: z.boolean().optional().default(false),
+    folder_id: z.string().nullish()
+});
+
+/**
+ * Successful Response
+ */
+export const zListSampleInterviewsResponse = zPaginatedResponseSampleInterview;
 
 export const zResetSessionPath = z.object({
     project_id: z.string().nullable(),
@@ -7380,6 +7760,7 @@ export const zListContentVersionsQuery = z.object({
     limit: z.int().gte(1).lte(100).optional().default(20),
     column: z.string().optional().default('created_at'),
     order: z.enum(['asc', 'desc']).optional().default('desc'),
+    kind: z.array(zContentVersionKind).nullish(),
     folder_id: z.string().nullish()
 });
 

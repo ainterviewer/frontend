@@ -12,11 +12,14 @@
 	let {
 		status,
 		projectId,
+		sampleId,
 		canBackfill,
 		onstatus
 	}: {
 		status: EmbeddingStatus;
 		projectId: string;
+		/** The analysis sample the coverage is counted over. */
+		sampleId: string;
 		/** Backfill is an editor's action; a viewer is not shown a button the API would refuse. */
 		canBackfill: boolean;
 		onstatus: (next: EmbeddingStatus) => void;
@@ -90,7 +93,10 @@
 		for (let attempt = 0; attempt < POLL_LIMIT; attempt++) {
 			await new Promise((resolve) => setTimeout(resolve, POLL_MS));
 			if (gone) return;
-			const { data } = await Analysis.getEmbeddingStatus({ path: { project_id: projectId } });
+			const { data } = await Analysis.getEmbeddingStatus({
+				path: { project_id: projectId },
+				query: { sample_id: sampleId }
+			});
 			if (gone) return;
 			if (!data) continue;
 			onstatus(data);

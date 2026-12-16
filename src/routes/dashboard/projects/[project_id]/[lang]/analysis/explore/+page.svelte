@@ -4,6 +4,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { guideConditions } from '$lib/analysis/conditions';
+	import { searchWithSample } from '$lib/analysis/samples';
 	import { Analysis } from '$lib/api';
 	import type {
 		CodeFacet,
@@ -29,6 +30,7 @@
 	import { mapColor, OUTLIER_COLOR } from '$lib/config/chartColors';
 	import { MessageCodings } from '$lib/stores/messageCodings.svelte';
 
+	import SamplePicker from '../SamplePicker.svelte';
 	import type { PageData } from './$types';
 	import CodePanel from './CodePanel.svelte';
 	import { appliedCodes, type CodeMenuRequest, provideCodingSurface } from './codingSurface.svelte';
@@ -81,6 +83,7 @@
 	// dropping every page the reader had loaded past the first. A `$derived`
 	// only passes a change on when its value is a different one.
 	const projectId = $derived(data.project_id);
+	const sampleId = $derived(data.sampleId);
 	const statusRequest = $derived(data.status);
 	const guideRequest = $derived(data.guide);
 	const surveyFacetsRequest = $derived(data.surveyFacets);
@@ -557,7 +560,7 @@
 	 */
 	$effect(() => {
 		const project = projectId;
-		const query = cohortQuery(filters);
+		const query = cohortQuery(filters, sampleId);
 		const preloaded = surveyFacetsRequest;
 
 		let disposed = false;
@@ -603,7 +606,7 @@
 	$effect(() => {
 		const project = projectId;
 		const currentKind = kind;
-		const query = filterQuery(filters);
+		const query = filterQuery(filters, sampleId);
 
 		let disposed = false;
 		(async () => {
@@ -665,7 +668,7 @@
 	$effect(() => {
 		const project = projectId;
 		const preloaded = clustersRequest;
-		const query = clusterQuery(settings);
+		const query = clusterQuery(settings, sampleId);
 
 		// Never show one project's map as if it were another's. A settings change
 		// within a project keeps the current scatter up until the recompute lands,
@@ -796,7 +799,7 @@
 		return {
 			projectId,
 			kind,
-			filters: filterQuery(filters),
+			filters: filterQuery(filters, sampleId),
 			whole: wholeInterviews
 		};
 	}
@@ -1296,7 +1299,12 @@
 	 * that would quietly clobber it.
 	 */
 	$effect(() => {
-		const search = exploreUrlSearch(explore.urlState(submitted, groupMode));
+		// The sample rides along so a copied link names the population it shows;
+		// the layout reads it, and nothing on this page changes it.
+		const search = searchWithSample(
+			exploreUrlSearch(explore.urlState(submitted, groupMode)),
+			sampleId
+		);
 		if (search === page.url.search) return;
 
 		// Held for a beat first. Every letter typed into the keyword box is a
@@ -1385,17 +1393,20 @@
 </script>
 
 <div data-fill-viewport class="flex min-h-0 flex-1 flex-col gap-3">
-	<header>
-		<h1 class="text-2xl font-semibold text-gray-800">Explore</h1>
-		<!-- What the page is for, in one line and in every state. The controls
+	<header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+		<div>
+			<h1 class="text-2xl font-semibold text-gray-800">Explore</h1>
+			<!-- What the page is for, in one line and in every state. The controls
 		     say what is available right now -- a disabled query box, an
 		     unindexed map -- and a subtitle that also tried to would be two
 		     things to keep true instead of one. It no longer says "by meaning
 		     rather than by wording": keyword search is a real half of the page,
 		     not the thing the page is an alternative to. -->
-		<p class="mt-1 max-w-2xl text-sm text-gray-500">
-			Search the transcripts by wording or by meaning, and see how the answers group.
-		</p>
+			<p class="mt-1 max-w-2xl text-sm text-gray-500">
+				Search the transcripts by wording or by meaning, and see how the answers group.
+			</p>
+		</div>
+		<SamplePicker />
 	</header>
 
 	<!-- Nothing here gates the page. The status says what is *available* -- the
@@ -1411,7 +1422,8 @@
 	{#if status}
 		<StatusStrip
 			{status}
-			projectId={data.project_id}
+			{projectId}
+			{sampleId}
 			{canBackfill}
 			onstatus={(next) => (status = next)}
 		/>
@@ -1574,7 +1586,6 @@
 			bind:centerByLanguage={explore.centerByLanguage}
 			bind:interviewStatus={explore.interviewStatus}
 			bind:filterLanguages={explore.filterLanguages}
-			bind:includeSynthetic={explore.includeSynthetic}
 			bind:filterQuestions={explore.filterQuestions}
 			bind:keyword={explore.keyword}
 			bind:keywordScope={explore.keywordScope}

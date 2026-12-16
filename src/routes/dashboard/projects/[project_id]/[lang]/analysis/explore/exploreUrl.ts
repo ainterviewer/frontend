@@ -250,7 +250,6 @@ export function readExploreUrl(params: URLSearchParams): ExploreUrlState {
 					''
 				) || null,
 			languages: readLanguages(params.getAll('language')),
-			include_synthetic: flag(params.get('synthetic'), filters.include_synthetic),
 			questions: readQuestions(params.getAll('question')),
 			coded_mine: readCoded(params.get('mine')),
 			coded_others: readCoded(params.get('others')),
@@ -323,9 +322,6 @@ export function exploreUrlParams(state: ExploreUrlState): URLSearchParams {
 	const { filters } = state;
 	if (filters.status) params.set('status', filters.status);
 	for (const code of filters.languages) params.append('language', code);
-	if (filters.include_synthetic !== fallback.filters.include_synthetic) {
-		params.set('synthetic', '1');
-	}
 	for (const [section, question] of filters.questions) {
 		params.append('question', `${section},${question}`);
 	}

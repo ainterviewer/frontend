@@ -53,7 +53,6 @@
 		centerByLanguage = $bindable(),
 		interviewStatus = $bindable(),
 		filterLanguages = $bindable(),
-		includeSynthetic = $bindable(),
 		filterQuestions = $bindable(),
 		keyword = $bindable(),
 		keywordScope = $bindable(),
@@ -89,7 +88,6 @@
 		 * projection is fitted to what is left.
 		 */
 		filterLanguages: LanguageCode[];
-		includeSynthetic: boolean;
 		/**
 		 * Places in the interview guide the corpus is narrowed to, as
 		 * `[section, main_question]` pairs, empty for all of them. Like the
@@ -178,7 +176,6 @@
 		centerByLanguage = DEFAULT_CENTER_BY_LANGUAGE;
 		interviewStatus = defaultFilters().status;
 		filterLanguages = defaultFilters().languages;
-		includeSynthetic = defaultFilters().include_synthetic;
 		filterQuestions = defaultFilters().questions;
 		surveyValues = defaultFilters().survey;
 		surveyRanges = defaultFilters().survey_ranges;
@@ -390,10 +387,6 @@
 		<option value="active">Active</option>
 		<option value="inactive">Inactive</option>
 	</select>
-{/snippet}
-
-{#snippet syntheticControl()}
-	{@render toggle('Include test runs', includeSynthetic, (value) => (includeSynthetic = value))}
 {/snippet}
 
 {#snippet projectionControl()}
@@ -833,16 +826,11 @@
 			{#if facets.length > 0}
 				{@render stacked(
 					'Survey answers',
-					'Who the chunks come from, rather than which question they answer. Filtering on an answer keeps every chunk of every interview whose respondent gave it — "what did the dissatisfied ones talk about" — so it narrows the corpus before it is projected, exactly as the language and question filters do. Values within one item are OR-ed and items are AND-ed. The number beside each value is how many interviews gave it, over the whole corpus rather than what is currently filtered: a count that moved as you filtered would let an option vanish from under the selection that produced it.',
+					'Who the chunks come from, rather than which question they answer. Filtering on an answer keeps every chunk of every interview whose respondent gave it — "what did the dissatisfied ones talk about" — so it narrows the corpus before it is projected, exactly as the language and question filters do. Values within one item are OR-ed and items are AND-ed. The number beside each value is how many interviews of the sample gave it, with every other filter applied but this item’s own selection: choosing a value never makes the rest of the item vanish.',
 					surveyItems === 0 ? 'All' : `${surveyItems} of ${facets.length}`,
 					surveyControl
 				)}
 			{/if}
-			{@render inline(
-				'Include test runs',
-				'Synthetic interviews, run to try the guide out rather than answered by a respondent. Off by default: they are rarely findings.',
-				syntheticControl
-			)}
 
 			<!-- Everything below shapes a scatter: how it is projected, how tightly
 			     it packs, and what HDBSCAN calls a cluster. A list has none of it. -->
