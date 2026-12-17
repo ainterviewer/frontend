@@ -5,6 +5,7 @@ import { env } from '$env/dynamic/private';
 import { client } from '$lib/api/client.gen';
 import { textDir } from '$lib/respondentText';
 import { clearAuthCookies, currentAccessToken } from '$lib/server/auth';
+import { applyFramingPolicy } from '$lib/server/framing';
 import { loginUrl } from '$lib/utils/urls';
 
 const API_BASE = () => env.API_URL || `http://localhost:${env.BACKEND_PORT || '8666'}`;
@@ -141,7 +142,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	// Read when the page is rendered, after its load has set the language.
-	return resolve(event, {
+	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => {
 			// The whole tag, so a page's own text can never be matched.
 			const code = event.locals.contentLang;
@@ -151,4 +152,5 @@ export const handle: Handle = async ({ event, resolve }) => {
 			);
 		}
 	});
+	return applyFramingPolicy(event.url.pathname, response);
 };
