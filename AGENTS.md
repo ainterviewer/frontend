@@ -32,6 +32,27 @@ with a 403 carrying `code: demo_restricted`; test for it with
 - Outside those sections a refusal is an ordinary error. Disable the
   control for demo accounts instead (the Publish button).
 
+## Analysis samples
+
+Every analysis view counts over one sample of the project's respondents,
+which the backend requires as `sample_id` (see its AGENTS.md, "Analysis
+samples"). `src/lib/analysis/samples.ts` holds the client side.
+
+- **The sample is in the URL** as `?sample=`. The analysis `+layout.ts`
+  resolves it (the link's sample, else the one last chosen in this project,
+  else the default) and redirects to the URL naming it, so a copied link
+  carries its population. A view reads it from the layout's data (`parent()`
+  in a `load`) and sends its id with every request. It must not keep its own
+  default.
+- **Show it.** `analysis/SamplePicker.svelte` sits in the title row of each
+  view that counts something, so the population is never implicit.
+- **After changing a sample**, `invalidate(SAMPLES_DEPENDENCY)`. Give child
+  components derived _strings_ (the sample's id), not fields of a derived
+  object: the object is new on every invalidate, which reruns the child's
+  effects.
+- Demo accounts get no sample (the layout returns none rather than awaiting
+  a refused request; see "Demo accounts").
+
 ## Onboarding tours (driver.js)
 
 Guided tours are driver.js, built through `src/lib/onboarding.ts`. There are
