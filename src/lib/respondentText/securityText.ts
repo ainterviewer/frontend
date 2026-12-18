@@ -145,6 +145,20 @@ const TEXT: Record<Lang, SecurityText> = {
 			skip_section: 'Rete sou sijè sa a',
 			skip_probes: 'Kontinye reponn kesyon sa a'
 		}
+	},
+	PT: {
+		title: 'Verificação de segurança',
+		acknowledge: 'OK',
+		accept: {
+			end_interview: 'Terminar a entrevista',
+			skip_section: 'Seguir para o próximo tema',
+			skip_probes: 'Seguir para a próxima pergunta'
+		},
+		override: {
+			end_interview: 'Continuar a entrevista',
+			skip_section: 'Continuar com este tema',
+			skip_probes: 'Continuar a responder a esta pergunta'
+		}
 	}
 };
 

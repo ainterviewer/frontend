@@ -261,6 +261,31 @@ const REPORT: Record<Lang, ReportText> = {
 		skip_confirm: 'Sote kesyon an',
 		skip_decline: 'Reponn li kanmenm',
 		close: 'Fèmen'
+	},
+	PT: {
+		trigger_label: 'Denunciar esta pergunta',
+		title: 'Denunciar esta pergunta',
+		intro:
+			'Diga aos responsáveis pelo estudo o que está errado nesta pergunta. A sua denúncia é lida juntamente com a entrevista.',
+		reasons: {
+			inappropriate: 'Inapropriada',
+			offensive: 'Ofensiva',
+			irrelevant: 'Irrelevante',
+			other: 'Outro motivo'
+		},
+		comment_label: 'Quer acrescentar alguma coisa? (opcional)',
+		comment_placeholder: 'Conte-nos mais sobre o que está errado nesta pergunta…',
+		comment_required_hint: 'Diga-nos brevemente o que está errado.',
+		cancel: 'Cancelar',
+		submit: 'Denunciar',
+		submitting: 'Envio em curso…',
+		error: 'Não foi possível enviar a sua denúncia. Tente novamente.',
+		thanks_title: 'Obrigado',
+		thanks_text: 'A sua denúncia foi recebida e será analisada.',
+		skip_prompt: 'Quer passar esta pergunta?',
+		skip_confirm: 'Passar a pergunta',
+		skip_decline: 'Responder mesmo assim',
+		close: 'Fechar'
 	}
 };
 

@@ -15,7 +15,7 @@ describe('toLang', () => {
 });
 
 describe('isFullySupported', () => {
-	it.each(['da', 'DA', 'EN'])('holds for %s, whose fixed text is written', (code) => {
+	it.each(['da', 'DA', 'EN', 'pt', 'PT'])('holds for %s, whose fixed text is written', (code) => {
 		expect(isFullySupported(code)).toBe(true);
 	});
 

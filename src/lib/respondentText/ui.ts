@@ -972,6 +972,101 @@ const UI: Record<Lang, UiText> = {
 			notRanked: 'Pa klase',
 			submit: 'Voye klasman an'
 		}
+	},
+	PT: {
+		welcome: {
+			withdraw:
+				'Se pretender retirar o seu consentimento ou alterar as suas respostas, escreva para {email} indicando o seguinte código:',
+			store_code:
+				'É da sua responsabilidade guardar este código em local seguro antes de iniciar a entrevista. É a única forma de identificarmos e alterarmos ou eliminarmos os seus dados.',
+			start: 'Iniciar a entrevista',
+			video_unsupported: 'O seu navegador não consegue reproduzir este vídeo.'
+		},
+		consent: { accept: 'Aceitar', decline: 'Recusar' },
+		chat: {
+			send: 'Enviar',
+			send_title: (shortcut) => `Enviar mensagem (${shortcut})`,
+			skip: 'Passar',
+			skip_title: 'Passar esta pergunta',
+			upload_image: 'Enviar imagem',
+			image_upload_failed: 'Não foi possível enviar a imagem.',
+			read_aloud: 'Ler as perguntas em voz alta',
+			stop_reading_aloud: 'Parar de ler as perguntas em voz alta',
+			show_help: 'Mostrar ajuda',
+			end_interview: 'Terminar a entrevista',
+			record_audio: 'Gravar áudio',
+			test_banner:
+				'Entrevista de teste — as suas respostas não farão parte dos resultados do estudo.',
+			dismiss_notice: 'OK',
+			paste_blocked: 'Colar texto está desativado nesta entrevista.'
+		},
+		connection: {
+			reconnecting: 'Reconexão em curso...',
+			lost: 'Conexão perdida. Não foi possível restabelecê-la.',
+			retry: 'Tentar novamente',
+			unavailable_title: 'A entrevista não pode continuar',
+			unavailable_text:
+				'Um problema do nosso lado impede o funcionamento da entrevista. As suas respostas até agora foram guardadas. Tente novamente mais tarde ou fale com a pessoa que lhe enviou esta entrevista.',
+			expired_title: 'A sua sessão expirou',
+			expired_text:
+				'Não foi possível retomar a sua entrevista — isto pode acontecer se tiver passado muito tempo ou se o seu navegador tiver apagado os seus dados. Não pode continuar esta entrevista a partir do ponto onde parou.',
+			start_over: 'Iniciar uma nova entrevista',
+			busy: 'O serviço de entrevistas está ocupado. Nova tentativa em instantes…',
+			starting: (m) =>
+				`Preparação da entrevista em curso. Demora cerca de ${m === 1 ? 'um minuto' : `${m} minutos`} e prossegue automaticamente.`,
+			redirecting: (s) =>
+				`O redirecionamento acontece em ${s} ${s === 1 ? 'segundo' : 'segundos'}.`,
+			continue_now: 'Continuar agora'
+		},
+		speech: {
+			discard: 'Descartar gravação',
+			send: 'Enviar gravação',
+			could_not_start: 'Não foi possível iniciar a gravação.',
+			transcribing: 'Transcrição em curso...',
+			recording: 'Gravação em curso',
+			transcription_unavailable: 'Transcrição indisponível'
+		},
+		survey: {
+			pickValue: 'Escolha um valor',
+			chooseOne: 'Escolha uma opção',
+			enterNumber: 'Indique um número',
+			pickDate: 'Escolha uma data',
+			pickDateTime: 'Escolha uma data e hora',
+			pickTime: 'Escolha uma hora',
+			selectMultiple: 'Selecione várias opções',
+			other: 'Outro',
+			pleaseSpecify: 'Especifique, por favor...',
+			mustBeAtLeast: 'Deve ser no mínimo',
+			mustBeAtMost: 'Deve ser no máximo',
+			nearestAllowed: 'Valores permitidos mais próximos:',
+			pleaseProvideValue: 'Indique um valor, por favor'
+		},
+		grid: {
+			rateEach: 'Avalie cada item',
+			required: 'Obrigatório',
+			submit: 'Enviar respostas',
+			clear: 'Limpar'
+		},
+		list: {
+			legend: 'Escreva as suas respostas',
+			legendExactly: (n) => `Dê ${n} respostas`,
+			entry: (n) => `Resposta ${n}`,
+			add: 'Adicionar outra',
+			remove: 'Remover',
+			submit: 'Enviar respostas'
+		},
+		ranking: {
+			legend: 'Ordene todas as opções',
+			legendTop: (n) => `Ordene as suas ${n} opções preferidas`,
+			legendBetween: (min, max) => `Ordene entre ${min} e ${max} opções`,
+			empty: 'Escolha as opções abaixo por ordem de preferência',
+			add: 'Classificar',
+			remove: 'Remover',
+			moveUp: 'Mover para cima',
+			moveDown: 'Mover para baixo',
+			notRanked: 'Não classificado',
+			submit: 'Enviar classificação'
+		}
 	}
 };
 

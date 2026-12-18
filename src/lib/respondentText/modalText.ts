@@ -87,6 +87,11 @@ const MODEL_SECTION: Record<
 		base: 'Pou nou fè entèvyou sa a, nou itilize yon gwo modèl lang ki kreye kesyon yo selon enstriksyon nou yo ak konvèsasyon k ap fèt la. Modèl sa yo depann tou de done yo te itilize pou antrene yo okòmansman ak de achitekti espesifik yo itilize a.',
 		intro: (noun) => `Pou entèvyou sa a, nou chwazi ${noun}:`,
 		noun: ['modèl lang sa a', 'modèl lang sa yo']
+	},
+	PT: {
+		base: 'Para realizar esta entrevista, utilizamos um grande modelo de linguagem que gera perguntas com base nas nossas instruções e na conversa em curso. Estes modelos dependem também dos dados com que foram originalmente treinados e da arquitetura específica utilizada.',
+		intro: (noun) => `Para esta entrevista, escolhemos ${noun}:`,
+		noun: ['o seguinte modelo de linguagem', 'os seguintes modelos de linguagem']
 	}
 };
 
@@ -117,7 +122,9 @@ const CONTACT: Record<Lang, (email: string) => string> = {
 	RW: (email) =>
 		`<p>Niba ufite ibibazo, ibikosorwa cyangwa impungenge ku byerekeye ikiganiro gikorwa na AI, twandikire kuri <a href="mailto:${email}">${email}</a>.</p>`,
 	HT: (email) =>
-		`<p>Si ou gen nenpòt kesyon, koreksyon oswa enkyetid sou sistèm AI ki fè entèvyou a, tanpri kontakte nou nan <a href="mailto:${email}">${email}</a>.</p>`
+		`<p>Si ou gen nenpòt kesyon, koreksyon oswa enkyetid sou sistèm AI ki fè entèvyou a, tanpri kontakte nou nan <a href="mailto:${email}">${email}</a>.</p>`,
+	PT: (email) =>
+		`<p>Se tiver dúvidas, correções ou preocupações relativamente ao entrevistador de IA, escreva-nos para <a href="mailto:${email}">${email}</a>.</p>`
 };
 
 // Per-language modal copy. `help_text` receives the model section and the
@@ -284,6 +291,24 @@ const MODAL: Record<Lang, (modelHtml: string, contactHtml: string) => ModalText>
 			'<p>Si ou sòti kounye a, ou p ap ka kontinye entèvyou a pita.</p>'
 		].join(''),
 		exit_button: 'Sòti'
+	}),
+	PT: (modelHtml, contactHtml) => ({
+		help_title: 'Ajuda',
+		help_text: [
+			'<p>Para responder a cada pergunta, escreva a sua resposta na caixa de texto e clique no botão "Enviar", ou use o atalho de teclado indicado ao lado.</p>',
+			'<p>Para passar uma pergunta, coloque o cursor sobre a pergunta do entrevistador (ou toque nela num telefone ou tablet) e clique no botão "Passar" que aparece.</p>',
+			'<p>Se uma pergunta lhe parecer inapropriada, ofensiva ou irrelevante, pode denunciá-la: coloque o cursor sobre a pergunta ou toque nela e clique no botão da bandeira. Pode dizer-nos o que está errado e, em seguida, terá a opção de passar a pergunta.</p>',
+			'<p>Pode pausar a entrevista e continuar mais tarde — as suas respostas são guardadas automaticamente. Se quiser terminar a entrevista definitivamente, clique no botão de saída no canto inferior esquerdo.</p>',
+			modelHtml,
+			contactHtml
+		].join(''),
+		exit_title: 'Sair da entrevista',
+		exit_text: [
+			'<p>Deseja mesmo sair da entrevista?</p>',
+			'<p>As respostas que deu até agora já foram guardadas.</p>',
+			'<p>Se sair agora, não poderá continuar a entrevista mais tarde.</p>'
+		].join(''),
+		exit_button: 'Sair'
 	})
 };
 
