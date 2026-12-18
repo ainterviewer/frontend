@@ -4,6 +4,12 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Releases older than the earliest entry below
 predate this changelog — see `git log` for their history.
 
+## [0.9.57] - 2026-12-18
+
+### Features
+
+- (interview) Show buttons and messages in Indonesian to respondents
+
 ## [0.9.56] - 2026-12-18
 
 ### Features
