@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { LocalizedInterviewGuide } from '$lib/api/types.gen';
 import { zLocalizedQuestion } from '$lib/api/zod.gen';
 
-import { mayGoUnasked, newCondition, validateGuideConditions } from './conditions';
+import {
+	conditionRowLabel,
+	mayGoUnasked,
+	newCondition,
+	validateGuideConditions
+} from './conditions';
 import { countUntranslated, isUntranslated, pick, QUESTION_TEXT_FIELDS } from './localized';
 import { localGuide, localizeRenderedQuestion, mapToLocal, newQuestion } from './normalize';
 import { renderLocal } from './render';
@@ -415,5 +420,89 @@ describe('exclusive checkbox blocks', () => {
 	it('start off', () => {
 		const condition = newCondition([], {}, { sectionId: SECTION, questionId: GATED });
 		expect(condition.blocks[0].exclusive).toBe(false);
+	});
+});
+
+const ROW = 'aaaaaaaa-0000-4000-8000-000000000007';
+
+// The guide's first question as a one-row grid rated on its options, and the
+// gated question's block reading `row` of it.
+function gridGuide(row: string | null, operator: '==' | '<' | '<=' | '>' | '>=' = '==') {
+	const { top, sections, questions } = mapToLocal(guide());
+	const [grid, gated] = questions[SECTION];
+	if (grid.survey_item && 'options' in grid.survey_item) {
+		grid.survey_item = {
+			type: 'likert_grid',
+			options: grid.survey_item.options,
+			rows: [{ id: ROW, text: { EN: 'Sandbags', DA: 'Sandsække' }, required: true }],
+			shuffle_rows: false
+		} as typeof grid.survey_item;
+	}
+	const block = gated.conditions[0].blocks[0];
+	block.question_context.row = row;
+	block.evaluation[0].comparison_operator = operator;
+	return { top, sections, questions };
+}
+
+describe('grid conditions', () => {
+	it('keep their row and scale on save and in the rendering', () => {
+		const { top, sections, questions } = gridGuide(ROW, '>=');
+		const saved = localGuide(top, sections, questions);
+		const { guide: rendered } = renderLocal(top, sections, questions, ['DA', 'EN']);
+
+		const savedBlock = saved.question_sections![0].questions![1].conditions![0].blocks[0];
+		expect(savedBlock.question_context.row).toBe(ROW);
+		expect(savedBlock.evaluation[0]).toMatchObject({ option_id: NEVER, comparison_operator: '>=' });
+
+		const renderedBlock = rendered.question_sections![0].questions![1].conditions![0].blocks[0];
+		expect(renderedBlock.question_context.row).toBe(ROW);
+		expect(renderedBlock.evaluation[0]).toMatchObject({
+			trigger_value: 'Aldrig',
+			scale: ['Ofte', 'Aldrig']
+		});
+	});
+
+	it.each(['any', 'every'])('read %s row, and load back', (row) => {
+		const { top, sections, questions } = gridGuide(row);
+		const reloaded = mapToLocal(localGuide(top, sections, questions));
+
+		expect(reloaded.questions[SECTION][1].conditions[0].blocks[0].question_context.row).toBe(row);
+		expect(
+			validateGuideConditions(reloaded.sections, reloaded.questions).invalidQuestionIds
+		).toEqual([]);
+	});
+
+	it('are flagged without a row, or with one that was deleted', () => {
+		const unpicked = gridGuide(null);
+		expect(
+			validateGuideConditions(unpicked.sections, unpicked.questions).invalidQuestionIds
+		).toEqual([GATED]);
+
+		const deleted = gridGuide('aaaaaaaa-0000-4000-8000-0000000000ff');
+		expect(validateGuideConditions(deleted.sections, deleted.questions).invalidQuestionIds).toEqual(
+			[GATED]
+		);
+	});
+
+	it('drop the row when the target is no longer a grid', () => {
+		const { top, sections, questions } = gridGuide(ROW);
+		const radio = questions[SECTION][0];
+		radio.survey_item = guide().question_sections![0].questions![0]
+			.survey_item as typeof radio.survey_item;
+		const [, saved] = localGuide(top, sections, questions).question_sections![0].questions!;
+
+		expect(saved.conditions![0].blocks[0].question_context.row).toBeNull();
+	});
+
+	it('label the row they read', () => {
+		const { questions } = gridGuide(ROW);
+		const item = questions[SECTION][0].survey_item;
+
+		expect(conditionRowLabel(ROW, item, ['DA'])).toBe('row “Sandsække”');
+		expect(conditionRowLabel('every', item)).toBe('every row');
+		expect(conditionRowLabel('nope', item)).toBe('missing row');
+		expect(conditionRowLabel(null, guide().question_sections![0].questions![0].survey_item)).toBe(
+			undefined
+		);
 	});
 });

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import {
 		conditionOptions,
-		isConditionOptionValid,
+		conditionRowLabel,
+		isConditionBlockComplete,
 		isConditionTargetValid,
 		isMultiChoiceItem,
 		isOrdinalItem,
@@ -61,11 +62,10 @@
 		return isConditionTargetValid(sectionIndex, index, ctx, allSections, allQuestions);
 	}
 
-	// ...or when it matches a choice but names no option of it: none picked yet,
-	// or the option was deleted.
+	// ...or when it matches a choice but names no option of it, or reads a grid
+	// but names no row of it: none picked yet, or the one picked was deleted.
 	function hasMissingOption(block: LocalConditionBlock): boolean {
-		const target = resolveTarget(block.question_context).question;
-		return block.evaluation.some((e) => !isConditionOptionValid(e, target));
+		return !isConditionBlockComplete(block, resolveTarget(block.question_context).question);
 	}
 
 	let hasInvalidTarget = $derived(
@@ -127,8 +127,8 @@
 					<div class="flex items-start gap-1.5 text-xs text-red-600">
 						<i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
 						<span>
-							References a later or missing question, or no option of it. Pick a question that comes
-							before this one, and one of its options.
+							References a later or missing question, or none of its options or rows. Pick a
+							question that comes before this one, and one of its options (and a row, for a grid).
 						</span>
 					</div>
 				{:else}
@@ -138,8 +138,14 @@
 						{:else if question.conditions[0].blocks.length === 1}
 							{@const block = question.conditions[0].blocks[0]}
 							{@const target = resolveTarget(block.question_context)}
+							{@const row = conditionRowLabel(
+								block.question_context.row,
+								target.question?.survey_item,
+								guideStore.languages
+							)}
+							{@const rowSuffix = row ? `, ${row}` : ''}
 							{actionLabel(question.conditions[0].action)} based on Section {target.sectionIdx + 1},
-							Question {target.questionIdx + 1}{#if block.evaluation.length > 1}
+							Question {target.questionIdx + 1}{rowSuffix}{#if block.evaluation.length > 1}
 								<span class="ml-1">({block.evaluation.length} rules)</span>
 							{/if}
 						{:else}
@@ -229,18 +235,20 @@
 									<label class="mb-2 block text-sm text-gray-500">
 										Based on answer to
 										<select
-											class="mt-1 w-full rounded border-gray-200 bg-white p-1.5 text-sm focus:border-primary focus:ring-primary/20"
+											class="mt-1 w-full rounded border-gray-200 bg-white p-1.5 pr-7 text-sm focus:border-primary focus:ring-primary/20"
 											value={`${resolved.sectionId}|${block.question_context.questionId}`}
 											onchange={(e) => {
 												const [sId, qId] = (e.target as HTMLSelectElement).value.split('|');
 												block.question_context.sectionId = sId;
 												block.question_context.questionId = qId;
+												// A row belongs to the grid it was picked on.
+												block.question_context.row = null;
 											}}
 										>
 											{#each allSections as sec, sIdx (sec.id)}
 												{#if sIdx <= sectionIndex}
 													{#each allQuestions[sec.id] || [] as q, qIdx (q.id)}
-														{#if (sIdx < sectionIndex || qIdx <= index) && q.survey_item?.type !== 'likert_grid'}
+														{#if sIdx < sectionIndex || qIdx <= index}
 															<option value={`${sec.id}|${q.id}`}>
 																Section {sIdx + 1} > Question {qIdx + 1}
 																{pick(q.main_question, guideStore.languages)
@@ -253,6 +261,39 @@
 											{/each}
 										</select>
 									</label>
+
+									{#if referencedQuestion?.survey_item?.type === 'likert_grid'}
+										{@const grid = referencedQuestion.survey_item}
+										<!-- A grid is rated a row at a time: the block reads one row,
+										     or all of them, each matched on its own. -->
+										<label class="mb-2 block text-sm text-gray-500">
+											Row
+											<select
+												class="mt-1 w-full rounded border-gray-200 bg-white p-1.5 pr-7 text-sm focus:border-primary focus:ring-primary/20"
+												bind:value={block.question_context.row}
+											>
+												<option value={null}>Select a row...</option>
+												<option value="every">Every row</option>
+												<option value="any">Any row</option>
+												{#each grid.rows as row, rIdx (row.id)}
+													<option value={row.id}>
+														{pick(row.text, guideStore.languages) || `Row ${rIdx + 1}`}
+													</option>
+												{/each}
+											</select>
+										</label>
+										{#if block.question_context.row === 'every' || block.question_context.row === 'any'}
+											<p class="-mt-1 text-xs text-gray-500">
+												Met when {block.question_context.row === 'every' ? 'every' : 'at least one'} row
+												the respondent rated matches. Rows left blank are not counted; with none rated,
+												the block is unknown, like a question never asked.
+											</p>
+										{:else if block.question_context.row}
+											<p class="-mt-1 text-xs text-gray-500">
+												A row the respondent leaves blank is unknown, like a question never asked.
+											</p>
+										{/if}
+									{/if}
 
 									{#if targetValid && referencedQuestion?.id !== question.id && mayGoUnasked(block.question_context, allSections, allQuestions)}
 										<p class="flex items-start gap-1.5 text-xs text-amber-600">

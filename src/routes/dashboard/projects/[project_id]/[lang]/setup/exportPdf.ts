@@ -1,5 +1,5 @@
 import type { Consent, Image, InterviewGuide, TimedMessage, Welcome } from '$lib/api/types.gen';
-import { resolveConditionTarget } from '$lib/guide/conditions';
+import { conditionRowLabel, resolveConditionTarget } from '$lib/guide/conditions';
 import { probeSteering } from '$lib/guide/probing';
 import type {
 	RenderedCondition,
@@ -206,11 +206,11 @@ function buildBlockText(
 	questions: Record<string, GuideQuestion[]>
 ): string {
 	const { question_context, evaluation, negated, exclusive, trigger_type, combine_next } = block;
-	const { sectionIndex: sectionIdx, questionIndex: questionIdx } = resolveConditionTarget(
-		question_context,
-		sections,
-		questions
-	);
+	const {
+		sectionIndex: sectionIdx,
+		questionIndex: questionIdx,
+		question: target
+	} = resolveConditionTarget(question_context, sections, questions);
 	// A target that no longer exists would otherwise print as "[S0 Q0]".
 	const ref =
 		sectionIdx < 0
@@ -218,6 +218,8 @@ function buildBlockText(
 			: `[S${sectionIdx + 1} Q${questionIdx + 1}] (${
 					sections[sectionIdx].description?.slice(0, 40) || `Section ${sectionIdx + 1}`
 				})`;
+	// A grid is read a row at a time.
+	const row = conditionRowLabel(question_context.row, target?.survey_item);
 	const trigger = trigger_type === 'classification' ? 'Classification' : 'Match';
 	const neg = negated ? ' NOT' : '';
 	const evals = evaluation
@@ -228,7 +230,7 @@ function buildBlockText(
 		})
 		.join(' ');
 
-	let text = `${trigger}${neg}: ${ref} ${exclusive ? `(${evals}, nothing else)` : evals}`;
+	let text = `${trigger}${neg}: ${ref}${row ? `, ${row}` : ''} ${exclusive ? `(${evals}, nothing else)` : evals}`;
 	if (combine_next) text += ` ${combine_next}`;
 	return text;
 }

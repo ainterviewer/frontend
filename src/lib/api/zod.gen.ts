@@ -2682,78 +2682,6 @@ export const zQuestionGenerationRequest = z.object({
 export const zQuestionIndex = z.tuple([z.int(), z.int()]);
 
 /**
- * QuestionContext
- *
- * The question a condition block reads its answer from.
- *
- * `question_id` is the source of truth. `question_index` is its position,
- * which the interview loop reads; the guide derives it from the id whenever
- * it is validated or shuffled, so a client may send a stale one.
- */
-export const zQuestionContext = z.object({
-    question_index: zQuestionIndex,
-    question_id: z.uuid(),
-    part: z.enum([
-        'main',
-        'probes',
-        'both'
-    ]).optional().default('main')
-});
-
-/**
- * ConditionBlock
- *
- * One part of a condition: the answer to one question, checked by its
- * evaluations.
- *
- * A checkbox answer is read as the options ticked, and an option matches
- * when it is one of them, whatever else was ticked. `exclusive` narrows
- * that to "and nothing else".
- */
-export const zConditionBlock = z.object({
-    question_context: zQuestionContext,
-    evaluation: z.array(zConditionEvaluation),
-    negated: z.boolean().optional().default(false),
-    exclusive: z.boolean().optional().default(false),
-    trigger_type: zConditionTrigger.optional().default('match'),
-    combine_next: z.enum(['AND', 'OR']).nullish()
-});
-
-/**
- * Condition
- *
- * Blocks combined into one verdict, and the action taken when it is True.
- * A question may carry several conditions, each with its own action (see
- * `Question.conditions`).
- */
-export const zCondition = z.object({
-    id: z.uuid().optional(),
-    blocks: z.array(zConditionBlock),
-    action: zConditionAction
-});
-
-/**
- * LocalizedConditionBlock
- */
-export const zLocalizedConditionBlock = z.object({
-    question_context: zQuestionContext,
-    evaluation: z.array(zLocalizedConditionEvaluation),
-    negated: z.boolean().optional().default(false),
-    exclusive: z.boolean().optional().default(false),
-    trigger_type: zConditionTrigger.optional().default('match'),
-    combine_next: z.enum(['AND', 'OR']).nullish()
-});
-
-/**
- * LocalizedCondition
- */
-export const zLocalizedCondition = z.object({
-    id: z.uuid().optional(),
-    blocks: z.array(zLocalizedConditionBlock),
-    action: zConditionAction
-});
-
-/**
  * QuestionSectionGenerationRequest
  */
 export const zQuestionSectionGenerationRequest = z.object({
@@ -2992,6 +2920,88 @@ export const zRetentionWeek = z.object({
     week: z.int(),
     eligible: z.int(),
     retained: z.int()
+});
+
+export const zRowQuantifier = z.enum(['any', 'every']);
+
+/**
+ * QuestionContext
+ *
+ * The question a condition block reads its answer from.
+ *
+ * `question_id` is the source of truth. `question_index` is its position,
+ * which the interview loop reads; the guide derives it from the id whenever
+ * it is validated or shuffled, so a client may send a stale one.
+ */
+export const zQuestionContext = z.object({
+    question_index: zQuestionIndex,
+    question_id: z.uuid(),
+    part: z.enum([
+        'main',
+        'probes',
+        'both'
+    ]).optional().default('main'),
+    row: z.union([
+        z.uuid(),
+        zRowQuantifier
+    ]).nullish()
+});
+
+/**
+ * ConditionBlock
+ *
+ * One part of a condition: the answer to one question, checked by its
+ * evaluations.
+ *
+ * A checkbox answer is read as the options ticked, and an option matches
+ * when it is one of them, whatever else was ticked. `exclusive` narrows
+ * that to "and nothing else".
+ *
+ * A Likert grid is read a row at a time (`QuestionContext.row`): one row's
+ * rating, matched like a Likert answer, or every rated row's, each matched
+ * on its own and met when any (every) of them is.
+ */
+export const zConditionBlock = z.object({
+    question_context: zQuestionContext,
+    evaluation: z.array(zConditionEvaluation),
+    negated: z.boolean().optional().default(false),
+    exclusive: z.boolean().optional().default(false),
+    trigger_type: zConditionTrigger.optional().default('match'),
+    combine_next: z.enum(['AND', 'OR']).nullish()
+});
+
+/**
+ * Condition
+ *
+ * Blocks combined into one verdict, and the action taken when it is True.
+ * A question may carry several conditions, each with its own action (see
+ * `Question.conditions`).
+ */
+export const zCondition = z.object({
+    id: z.uuid().optional(),
+    blocks: z.array(zConditionBlock),
+    action: zConditionAction
+});
+
+/**
+ * LocalizedConditionBlock
+ */
+export const zLocalizedConditionBlock = z.object({
+    question_context: zQuestionContext,
+    evaluation: z.array(zLocalizedConditionEvaluation),
+    negated: z.boolean().optional().default(false),
+    exclusive: z.boolean().optional().default(false),
+    trigger_type: zConditionTrigger.optional().default('match'),
+    combine_next: z.enum(['AND', 'OR']).nullish()
+});
+
+/**
+ * LocalizedCondition
+ */
+export const zLocalizedCondition = z.object({
+    id: z.uuid().optional(),
+    blocks: z.array(zLocalizedConditionBlock),
+    action: zConditionAction
 });
 
 /**

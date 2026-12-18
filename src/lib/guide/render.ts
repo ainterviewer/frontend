@@ -60,8 +60,8 @@ export function renderSurveyItem(
 }
 
 // A condition naming an option matches that option's text in the language. One
-// comparing a Likert option by order also carries the scale, the item's options
-// in order, which the answer is compared on.
+// comparing a Likert or grid option by order also carries the scale, the
+// item's options in order, which the answer is compared on.
 function renderConditions(
 	conditions: LocalCondition[],
 	sections: GuideSection[],

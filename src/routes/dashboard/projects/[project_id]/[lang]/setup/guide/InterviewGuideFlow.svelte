@@ -15,7 +15,7 @@
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
 	import { findAlternatives } from '$lib/guide/branches';
-	import { conditionOptions, mayGoUnasked } from '$lib/guide/conditions';
+	import { conditionOptions, conditionRowLabel, mayGoUnasked } from '$lib/guide/conditions';
 	import { pick } from '$lib/guide/localized';
 	import type { GuideQuestion, GuideSection, GuideTop } from '$lib/guide/types';
 
@@ -150,8 +150,10 @@
 
 	function conditionBlocks(condition: Condition) {
 		return condition.blocks.map((block, index) => {
-			const { questionId, part } = block.question_context;
+			const { questionId, part, row } = block.question_context;
 			const source = questionById(questionId)?.question;
+			// A grid is read a row at a time: "every row", or the row's text.
+			const rowLabel = conditionRowLabel(row, source?.survey_item, languages);
 			const classifying = block.trigger_type === 'classification';
 			// "Only" is part of what NOT denies, so an exclusive block keeps the NOT
 			// in front of the group rather than folding it into the comparison.
@@ -189,7 +191,10 @@
 				sharedVerb,
 				number: questionIndex.get(questionId)?.number,
 				name: title(pick(source?.main_question, languages), 'Missing question'),
-				part: part === 'both' ? 'answer and probes' : part === 'main' ? 'main answer' : 'probes',
+				part:
+					rowLabel ??
+					(part === 'both' ? 'answer and probes' : part === 'main' ? 'main answer' : 'probes'),
+				row: rowLabel,
 				checks
 			};
 		});
@@ -200,12 +205,12 @@
 	// The compact form on a rule card in the canvas, e.g. `Q1.2 == “No”`.
 	function conditionSummary(condition: Condition) {
 		return conditionBlocks(condition)
-			.map(({ number, combine, negated, exclusive, checks }, index) => {
+			.map(({ number, row, combine, negated, exclusive, checks }, index) => {
 				const expression =
 					checks
 						.map(
 							(check) =>
-								`${check.combine ? `${check.combine} ` : ''}${number ?? 'Missing question'} ${check.symbol} ${quoted(check)}`
+								`${check.combine ? `${check.combine} ` : ''}${number ?? 'Missing question'}${row ? ` (${row})` : ''} ${check.symbol} ${quoted(check)}`
 						)
 						.join(' ') + (exclusive && checks.length ? ', nothing else' : '');
 				const connector = index ? `${combine} ` : '';

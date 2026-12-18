@@ -2,9 +2,11 @@ import type {
 	LocalizedCondition,
 	LocalizedConditionEvaluation,
 	LocalizedOption,
+	LocalizedText,
 	QuestionContext
 } from '$lib/api/types.gen';
 
+import { pick } from './localized';
 import type {
 	GuideQuestion,
 	GuideSection,
@@ -96,17 +98,20 @@ export function newCondition(
 }
 
 // The editor's target in the API's shape: the question's id with its current
-// position. The server derives the position from the id anyway.
-export function locateContext<Q extends { id: string }>(
+// position. The server derives the position from the id anyway. A row is
+// kept only while the target is a grid: one picked on a grid stays behind
+// when another question is picked instead.
+export function locateContext<Q extends { id: string; survey_item?: GuideQuestion['survey_item'] }>(
 	ctx: LocalQuestionContext,
 	sections: { id: string }[],
 	questionsMap: Record<string, Q[]>
 ): QuestionContext {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const { sectionId, questionId, ...rest } = ctx;
+	const { sectionId, questionId, row, ...rest } = ctx;
 	const target = resolveConditionTarget(ctx, sections, questionsMap);
 	return {
 		...rest,
+		row: isGridItem(target.question) ? (row ?? null) : null,
 		question_id: questionId,
 		question_index: [target.sectionIndex, target.questionIndex]
 	};
@@ -134,6 +139,7 @@ export function localizeConditions(
 				...rest,
 				question_context: {
 					part: question_context.part,
+					row: question_context.row ?? null,
 					sectionId: target.sectionId,
 					questionId: question_context.question_id
 				}
@@ -143,15 +149,59 @@ export function localizeConditions(
 }
 
 // The options a condition reading `item` names one of: a radio, checkbox or
-// Likert item's. A ranking has options too, but its answer is an order, which
-// a condition reads as text (a classification instruction), like the library.
+// Likert item's, or the scale a grid's rows are rated on. A ranking has
+// options too, but its answer is an order, which a condition reads as text (a
+// classification instruction), like the library.
 export function conditionOptions(
 	item: GuideQuestion['survey_item'] | null | undefined
 ): LocalizedOption[] | undefined {
-	return item?.type === 'radio' || item?.type === 'checkbox' || item?.type === 'likert'
+	return item?.type === 'radio' ||
+		item?.type === 'checkbox' ||
+		item?.type === 'likert' ||
+		item?.type === 'likert_grid'
 		? item.options
 		: undefined;
 }
+
+// A grid's answer is a rating per row, so a block reading one names the row it
+// reads (`row`): one by id, or 'any' / 'every' for a block met when any (every)
+// row the respondent rated matches. A row left blank is unknown to the library,
+// like a question never asked.
+export function isGridItem(
+	target: { survey_item?: GuideQuestion['survey_item'] } | null | undefined
+): boolean {
+	return target?.survey_item?.type === 'likert_grid';
+}
+
+// A block reading a grid names one of its rows, or any or every row. One whose
+// row was deleted -- or that never had one picked -- reads nothing.
+export function isConditionRowValid(
+	row: string | null | undefined,
+	target: GuideQuestion | null
+): boolean {
+	const item = target?.survey_item;
+	if (item?.type !== 'likert_grid') return true;
+	return row === 'any' || row === 'every' || item.rows.some((r) => r.id === row);
+}
+
+// The row a block reads, for display: "every row", or the row's text. Takes
+// the grid of the editor's guide, its text per language, or of one rendering,
+// its text a string. Undefined when the block reads no grid.
+export function conditionRowLabel(
+	row: string | null | undefined,
+	item: { type?: string; rows?: GridRowText[] } | null | undefined,
+	languages: string[] = []
+): string | undefined {
+	if (item?.type !== 'likert_grid') return undefined;
+	if (row === 'any') return 'any row';
+	if (row === 'every') return 'every row';
+	const index = item.rows?.findIndex((r) => r.id === row) ?? -1;
+	if (index < 0) return row ? 'missing row' : 'no row';
+	const text = item.rows![index].text;
+	return `row “${(typeof text === 'string' ? text : pick(text, languages)) || `Row ${index + 1}`}”`;
+}
+
+type GridRowText = { id?: string | null; text?: string | LocalizedText | null };
 
 // An evaluation names an option when its target has a choice item, and holds a
 // `trigger_value` otherwise -- a number, a date or a classification
@@ -175,10 +225,11 @@ function evaluationFor(
 	};
 }
 
-// A Likert scale's options are ordered, so a condition can compare an answer
-// with one of them ("at least Agree") as well as match it.
+// A Likert scale's options are ordered, and so are a grid's, so a condition
+// can compare an answer with one of them ("at least Agree") as well as match
+// it.
 export function isOrdinalItem(target: GuideQuestion | null | undefined): boolean {
-	return target?.survey_item?.type === 'likert';
+	return target?.survey_item?.type === 'likert' || target?.survey_item?.type === 'likert_grid';
 }
 
 // A checkbox answer may tick several options, so a block reading one can ask
@@ -225,9 +276,6 @@ export function isConditionTargetValid(
 	// Target must still exist somewhere in the guide.
 	const { sectionIndex: s, questionIndex: q } = resolveConditionTarget(ctx, sections, questionsMap);
 	if (s < 0 || q < 0) return false;
-	// A grid's answer is a rating per row, which conditions cannot read (yet);
-	// the library refuses it too.
-	if (questionsMap[sections[s].id]?.[q]?.survey_item?.type === 'likert_grid') return false;
 	// No forward references (same question is allowed).
 	if (s > ownSectionIndex) return false;
 	if (s === ownSectionIndex && q > ownQuestionIndex) return false;
@@ -279,9 +327,22 @@ export function isConditionOptionValid(
 	return options.some((option) => option.id === evaluation.option_id);
 }
 
+// Whether a block names everything its target needs: an option of a choice
+// question, and a row of a grid. See isConditionOptionValid and
+// isConditionRowValid.
+export function isConditionBlockComplete(
+	block: LocalConditionBlock,
+	target: GuideQuestion | null
+): boolean {
+	return (
+		isConditionRowValid(block.question_context.row, target) &&
+		block.evaluation.every((e) => isConditionOptionValid(e, target))
+	);
+}
+
 // Collects the ids of questions whose conditions target a future/invalid
-// question or section, or a choice option that is gone, so callers can block
-// the save and highlight them.
+// question or section, or a choice option or grid row that is gone, so callers
+// can block the save and highlight them.
 export function validateGuideConditions(
 	sections: GuideSection[],
 	questionsMap: Record<string, GuideQuestion[]>
@@ -296,7 +357,7 @@ export function validateGuideConditions(
 					return true;
 				}
 				const target = resolveConditionTarget(block.question_context, sections, questionsMap);
-				return block.evaluation.some((e) => !isConditionOptionValid(e, target.question));
+				return !isConditionBlockComplete(block, target.question);
 			});
 			if (hasInvalid) invalidQuestionIds.push(question.id);
 		});

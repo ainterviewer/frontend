@@ -180,7 +180,8 @@ function candidateAnswers(source: GuideQuestion, rules: LocalCondition[]): Answe
 
 // The question a condition skips `owner` on, when the condition can be proven
 // about: skip-question, every block a match on the main answer of one question
-// asked before `owner`.
+// asked before `owner`. A grid's rows are rated independently, which the
+// enumeration of answers does not cover, so a block reading one never counts.
 function readsOneQuestion(rule: LocalCondition, owner: GuideQuestion) {
 	if (rule.action !== 'skip_question' || !rule.blocks.length) return undefined;
 	const sourceId = rule.blocks[0].question_context.questionId;
@@ -189,6 +190,7 @@ function readsOneQuestion(rule: LocalCondition, owner: GuideQuestion) {
 			block.trigger_type !== 'classification' &&
 			block.question_context.questionId === sourceId &&
 			(block.question_context.part ?? 'main') === 'main' &&
+			!block.question_context.row &&
 			block.evaluation.length > 0
 	);
 	return provable && sourceId !== owner.id ? sourceId : undefined;

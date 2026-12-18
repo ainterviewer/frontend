@@ -1335,6 +1335,10 @@ export type ConditionAction = 'end_interview' | 'skip_section' | 'skip_question'
  * A checkbox answer is read as the options ticked, and an option matches
  * when it is one of them, whatever else was ticked. `exclusive` narrows
  * that to "and nothing else".
+ *
+ * A Likert grid is read a row at a time (`QuestionContext.row`): one row's
+ * rating, matched like a Likert answer, or every rated row's, each matched
+ * on its own and met when any (every) of them is.
  */
 export type ConditionBlock = {
     question_context: QuestionContext;
@@ -6368,6 +6372,12 @@ export type QuestionContext = {
      * The part of the question to include.
      */
     part?: 'main' | 'probes' | 'both';
+    /**
+     * Row
+     *
+     * For a Likert grid matched by its options: the row whose rating is read, by id, or 'any' / 'every' for a block met when any (every) row the respondent rated matches. A row left blank is unknown, and so is 'any' / 'every' when no row was rated. Unset for any other question.
+     */
+    row?: string | RowQuantifier | null;
 };
 
 /**
@@ -6782,6 +6792,8 @@ export type RetentionWeek = {
      */
     retained: number;
 };
+
+export type RowQuantifier = 'any' | 'every';
 
 /**
  * RunComparison
