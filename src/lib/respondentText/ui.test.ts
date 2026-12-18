@@ -15,9 +15,12 @@ describe('toLang', () => {
 });
 
 describe('isFullySupported', () => {
-	it.each(['da', 'DA', 'EN', 'pt', 'PT'])('holds for %s, whose fixed text is written', (code) => {
-		expect(isFullySupported(code)).toBe(true);
-	});
+	it.each(['da', 'DA', 'EN', 'pt', 'PT', 'id', 'ID'])(
+		'holds for %s, whose fixed text is written',
+		(code) => {
+			expect(isFullySupported(code)).toBe(true);
+		}
+	);
 
 	it.each(['JA', '', null, undefined])('does not hold for %s', (code) => {
 		expect(isFullySupported(code)).toBe(false);

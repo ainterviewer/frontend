@@ -159,6 +159,20 @@ const TEXT: Record<Lang, SecurityText> = {
 			skip_section: 'Continuar com este tema',
 			skip_probes: 'Continuar a responder a esta pergunta'
 		}
+	},
+	ID: {
+		title: 'Pemeriksaan keamanan',
+		acknowledge: 'OK',
+		accept: {
+			end_interview: 'Akhiri wawancara',
+			skip_section: 'Lanjut ke topik berikutnya',
+			skip_probes: 'Lanjut ke pertanyaan berikutnya'
+		},
+		override: {
+			end_interview: 'Lanjutkan wawancara',
+			skip_section: 'Tetap di topik ini',
+			skip_probes: 'Lanjutkan menjawab pertanyaan ini'
+		}
 	}
 };
 

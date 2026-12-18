@@ -286,6 +286,31 @@ const REPORT: Record<Lang, ReportText> = {
 		skip_confirm: 'Passar a pergunta',
 		skip_decline: 'Responder mesmo assim',
 		close: 'Fechar'
+	},
+	ID: {
+		trigger_label: 'Laporkan pertanyaan ini',
+		title: 'Laporkan pertanyaan ini',
+		intro:
+			'Beri tahu tim peneliti apa yang salah dengan pertanyaan ini. Laporan Anda dibaca bersama dengan wawancara.',
+		reasons: {
+			inappropriate: 'Tidak pantas',
+			offensive: 'Menyinggung',
+			irrelevant: 'Tidak relevan',
+			other: 'Alasan lain'
+		},
+		comment_label: 'Ada yang ingin Anda tambahkan? (opsional)',
+		comment_placeholder: 'Ceritakan lebih lanjut apa yang salah dengan pertanyaan ini…',
+		comment_required_hint: 'Mohon jelaskan secara singkat apa yang salah.',
+		cancel: 'Batal',
+		submit: 'Laporkan',
+		submitting: 'Mengirim laporan…',
+		error: 'Laporan Anda tidak dapat dikirim. Silakan coba lagi.',
+		thanks_title: 'Terima kasih',
+		thanks_text: 'Laporan Anda telah dicatat dan akan ditinjau.',
+		skip_prompt: 'Apakah Anda ingin melewati pertanyaan ini?',
+		skip_confirm: 'Lewati pertanyaan',
+		skip_decline: 'Tetap jawab',
+		close: 'Tutup'
 	}
 };
 

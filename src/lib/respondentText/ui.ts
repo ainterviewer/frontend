@@ -1067,6 +1067,100 @@ const UI: Record<Lang, UiText> = {
 			notRanked: 'Não classificado',
 			submit: 'Enviar classificação'
 		}
+	},
+	ID: {
+		welcome: {
+			withdraw:
+				'Jika Anda ingin menarik persetujuan atau mengubah jawaban Anda, silakan hubungi {email} dengan menyebutkan kode berikut:',
+			store_code:
+				'Anda bertanggung jawab menyimpan kode ini dengan aman sebelum memulai wawancara. Hanya dengan kode ini kami dapat menemukan data Anda serta mengubah atau menghapusnya.',
+			start: 'Mulai wawancara',
+			video_unsupported: 'Browser Anda tidak dapat memutar video ini.'
+		},
+		consent: { accept: 'Setuju', decline: 'Tidak setuju' },
+		chat: {
+			send: 'Kirim',
+			send_title: (shortcut) => `Kirim pesan (${shortcut})`,
+			skip: 'Lewati',
+			skip_title: 'Lewati pertanyaan ini',
+			upload_image: 'Unggah gambar',
+			image_upload_failed: 'Gambar tidak dapat diunggah.',
+			read_aloud: 'Bacakan pertanyaan',
+			stop_reading_aloud: 'Berhenti membacakan pertanyaan',
+			show_help: 'Tampilkan bantuan',
+			end_interview: 'Akhiri wawancara',
+			record_audio: 'Rekam suara',
+			test_banner:
+				'Wawancara uji coba — jawaban Anda tidak akan menjadi bagian dari hasil penelitian.',
+			dismiss_notice: 'OK',
+			paste_blocked: 'Fitur tempel dinonaktifkan untuk wawancara ini.'
+		},
+		connection: {
+			reconnecting: 'Menyambungkan kembali...',
+			lost: 'Koneksi terputus. Tidak dapat tersambung kembali.',
+			retry: 'Coba lagi',
+			unavailable_title: 'Wawancara tidak dapat dilanjutkan',
+			unavailable_text:
+				'Ada masalah di pihak kami yang membuat wawancara tidak dapat berjalan. Jawaban Anda sejauh ini sudah tersimpan. Silakan coba lagi nanti, atau hubungi orang yang membagikan wawancara ini kepada Anda.',
+			expired_title: 'Sesi Anda telah berakhir',
+			expired_text:
+				'Kami tidak dapat melanjutkan wawancara Anda — hal ini dapat terjadi jika sudah terlalu lama atau jika browser Anda menghapus datanya. Anda tidak dapat melanjutkan wawancara ini dari bagian terakhir yang Anda tinggalkan.',
+			start_over: 'Mulai wawancara baru',
+			busy: 'Layanan wawancara sedang sibuk. Sebentar lagi akan dicoba kembali…',
+			starting: (m) =>
+				`Wawancara sedang disiapkan. Ini memerlukan waktu sekitar ${m === 1 ? 'satu' : m} menit dan akan berlanjut dengan sendirinya.`,
+			redirecting: (s) => `Anda akan dialihkan dalam ${s} detik.`,
+			continue_now: 'Lanjutkan sekarang'
+		},
+		speech: {
+			discard: 'Buang rekaman',
+			send: 'Kirim rekaman',
+			could_not_start: 'Perekaman tidak dapat dimulai.',
+			transcribing: 'Mentranskripsi...',
+			recording: 'Merekam',
+			transcription_unavailable: 'Transkripsi tidak tersedia'
+		},
+		survey: {
+			pickValue: 'Pilih nilai',
+			chooseOne: 'Pilih satu',
+			enterNumber: 'Masukkan angka',
+			pickDate: 'Pilih tanggal',
+			pickDateTime: 'Pilih tanggal dan waktu',
+			pickTime: 'Pilih waktu',
+			selectMultiple: 'Pilih beberapa',
+			other: 'Lainnya',
+			pleaseSpecify: 'Mohon sebutkan...',
+			mustBeAtLeast: 'Harus minimal',
+			mustBeAtMost: 'Harus maksimal',
+			nearestAllowed: 'Nilai terdekat yang diizinkan:',
+			pleaseProvideValue: 'Mohon isi nilai'
+		},
+		grid: {
+			rateEach: 'Beri nilai untuk setiap butir',
+			required: 'Wajib diisi',
+			submit: 'Kirim jawaban',
+			clear: 'Hapus'
+		},
+		list: {
+			legend: 'Tuliskan jawaban Anda',
+			legendExactly: (n) => `Berikan ${n} jawaban`,
+			entry: (n) => `Jawaban ${n}`,
+			add: 'Tambah jawaban',
+			remove: 'Hapus',
+			submit: 'Kirim jawaban'
+		},
+		ranking: {
+			legend: 'Urutkan semua pilihan',
+			legendTop: (n) => `Urutkan ${n} pilihan teratas Anda`,
+			legendBetween: (min, max) => `Urutkan antara ${min} dan ${max} pilihan`,
+			empty: 'Pilih opsi di bawah ini sesuai urutan yang paling Anda sukai',
+			add: 'Masukkan ke urutan',
+			remove: 'Keluarkan dari urutan',
+			moveUp: 'Pindahkan ke atas',
+			moveDown: 'Pindahkan ke bawah',
+			notRanked: 'Belum diurutkan',
+			submit: 'Kirim urutan'
+		}
 	}
 };
 

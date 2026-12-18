@@ -92,6 +92,11 @@ const MODEL_SECTION: Record<
 		base: 'Para realizar esta entrevista, utilizamos um grande modelo de linguagem que gera perguntas com base nas nossas instruções e na conversa em curso. Estes modelos dependem também dos dados com que foram originalmente treinados e da arquitetura específica utilizada.',
 		intro: (noun) => `Para esta entrevista, escolhemos ${noun}:`,
 		noun: ['o seguinte modelo de linguagem', 'os seguintes modelos de linguagem']
+	},
+	ID: {
+		base: 'Untuk melakukan wawancara ini, kami menggunakan model bahasa besar yang menghasilkan pertanyaan berdasarkan instruksi kami dan percakapan yang sedang berlangsung. Model semacam ini juga bergantung pada data yang awalnya digunakan untuk melatihnya serta pada arsitektur khusus yang digunakan.',
+		intro: (noun) => `Untuk wawancara ini, kami memilih ${noun}:`,
+		noun: ['model bahasa berikut', 'model-model bahasa berikut']
 	}
 };
 
@@ -124,7 +129,9 @@ const CONTACT: Record<Lang, (email: string) => string> = {
 	HT: (email) =>
 		`<p>Si ou gen nenpòt kesyon, koreksyon oswa enkyetid sou sistèm AI ki fè entèvyou a, tanpri kontakte nou nan <a href="mailto:${email}">${email}</a>.</p>`,
 	PT: (email) =>
-		`<p>Se tiver dúvidas, correções ou preocupações relativamente ao entrevistador de IA, escreva-nos para <a href="mailto:${email}">${email}</a>.</p>`
+		`<p>Se tiver dúvidas, correções ou preocupações relativamente ao entrevistador de IA, escreva-nos para <a href="mailto:${email}">${email}</a>.</p>`,
+	ID: (email) =>
+		`<p>Jika Anda memiliki pertanyaan, koreksi, atau kekhawatiran terkait pewawancara AI, silakan hubungi kami di <a href="mailto:${email}">${email}</a>.</p>`
 };
 
 // Per-language modal copy. `help_text` receives the model section and the
@@ -309,6 +316,24 @@ const MODAL: Record<Lang, (modelHtml: string, contactHtml: string) => ModalText>
 			'<p>Se sair agora, não poderá continuar a entrevista mais tarde.</p>'
 		].join(''),
 		exit_button: 'Sair'
+	}),
+	ID: (modelHtml, contactHtml) => ({
+		help_title: 'Bantuan',
+		help_text: [
+			'<p>Jawab setiap pertanyaan dengan mengetik jawaban Anda di kotak teks lalu menekan tombol "Kirim", atau dengan pintasan keyboard yang ditampilkan di sebelahnya.</p>',
+			'<p>Jika Anda ingin melewati sebuah pertanyaan, arahkan kursor ke pertanyaan pewawancara (atau ketuk pertanyaan itu di ponsel atau tablet) lalu klik tombol "Lewati" yang muncul.</p>',
+			'<p>Jika sebuah pertanyaan terasa tidak pantas, menyinggung, atau tidak relevan, Anda dapat melaporkannya: arahkan kursor ke pertanyaan itu atau ketuk pertanyaannya, lalu klik tombol bendera. Anda dapat memberi tahu kami apa yang salah, lalu Anda akan diberi pilihan untuk melewatinya.</p>',
+			'<p>Anda dapat menjeda wawancara dan melanjutkannya nanti — jawaban Anda tersimpan secara otomatis. Jika Anda ingin mengakhiri wawancara sepenuhnya, klik tombol keluar di pojok kiri bawah.</p>',
+			modelHtml,
+			contactHtml
+		].join(''),
+		exit_title: 'Keluar dari wawancara',
+		exit_text: [
+			'<p>Apakah Anda yakin ingin keluar dari wawancara?</p>',
+			'<p>Jawaban Anda sejauh ini sudah tersimpan.</p>',
+			'<p>Jika Anda keluar sekarang, Anda tidak dapat lagi melanjutkan wawancara ini di lain waktu.</p>'
+		].join(''),
+		exit_button: 'Keluar'
 	})
 };
 
